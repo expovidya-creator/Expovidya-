@@ -26,6 +26,16 @@ A working **prototype** of the ExpoVidya student web app. The whole site is one 
 - Only Chapter 1 of each subject has notes and summary; videos and solved papers are placeholders.
 - `hello@expovidya.com` and invite links are placeholders.
 
+## Live site
+
+https://expovidya-creator.github.io/Expovidya-/ (GitHub Pages, served from the `gh-pages` branch)
+
+## Project notes
+
+- [Website build status](notes/website-status.md)
+- [Logo guidelines](notes/logo-guidelines.md)
+- [Video explainer concept](notes/video-explainer-concept.md)
+
 ## Run locally
 
 Open `index.html` in a browser, or serve the folder:
