@@ -222,6 +222,7 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .reel.play .a-draw{animation:rdraw 1.4s ease forwards}.reel.play .a-drop path{animation:rdrop 2.4s ease-in infinite}.reel.play .a-bub>g{animation:rbub 4s ease-in-out infinite}
 .reel.play .a-ship{animation:rship 8.5s ease-in-out forwards}.reel.play .a-plant{animation:rplant 1.8s cubic-bezier(.3,1.3,.5,1) forwards}
 .reel.paused *{animation-play-state:paused!important}
+.vreel{background:#000}.vreel::after{height:38%}.vreel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:0}.vreel .rpill{background:#E4572E!important;color:#fff!important}
 @keyframes rgrow{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}@keyframes rfade{to{opacity:1}}@keyframes rpop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @keyframes rdraw{to{stroke-dashoffset:0}}@keyframes rdrop{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(300px)}}
 @keyframes rbub{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
@@ -1041,10 +1042,30 @@ const REELS=[
   <g class="a-plant" style="animation-delay:7s" transform-origin="180 432"><path d="M180 432V300" stroke="#3F8F4A" stroke-width="6"/><path d="M180 380c-30-10-44-30-40-50 20 4 36 20 40 50zM180 350c30-10 44-30 40-50-20 4-36 20-40 50z" fill="#3F8F4A"/>
    <g fill="#FFFFFF"><circle cx="180" cy="292" r="16"/><circle cx="166" cy="300" r="12"/><circle cx="194" cy="300" r="12"/><circle cx="140" cy="326" r="11"/><circle cx="220" cy="296" r="11"/></g></g>`}
 ];
+/* YouTube channel videos (from @Expovidya). New uploads load automatically on the live site. */
+const YT_SEED=[{id:'6GDB9EQFy5k',title:'What happens if you don’t brush before bed',short:true}];
+let YTV=store.get('ytv',null)||YT_SEED.slice();
+const ytClean=t=>String(t||'').replace(/\s*#\S+/g,'').trim()||'ExpoVidya lesson';
+function ytMerge(list){const seen=new Set(),out=[];[...list,...YT_SEED].forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);out.push({id:v.id,title:ytClean(v.title),short:v.short!==false})}});return out}
+YTV=ytMerge(YTV);
+let ytLoaded=false;
+function loadYT(){if(ytLoaded||!sb)return;ytLoaded=true;fetch(SB_URL+'/functions/v1/yt-feed',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.videos)||!j.videos.length)return;const nv=ytMerge(j.videos);const changed=nv.map(v=>v.id).join()!==YTV.map(v=>v.id).join();YTV=nv;store.set('ytv',YTV);if(changed&&location.hash==='#mini'){const box=document.getElementById('reels'),top=box?box.scrollTop:0;rerender();const b=document.getElementById('reels');if(b)b.scrollTop=top}}).catch(()=>{ytLoaded=false})}
+const ytLink=v=>'https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id;
+function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:f.id}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(_){}}
+function ytPlay(el){const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};go();[300,800,1600,3000].forEach(d=>setTimeout(go,d))}
 st.likes=store.get('likes',{});st.saves=store.get('saves',{});
 const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,reelStart=0,reelPausedAt=0;
 function mini(){
- return shell('mini',`<div class="rwrap"><div class="reels" id="reels" aria-label="Mini lessons. Swipe up for the next one.">${REELS.map((r,i)=>`<article class="reel" data-reel="${i}" style="--b1:${r.bg[0]};--b2:${r.bg[1]}">
+ loadYT();const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
+ return shell('mini',`<div class="rwrap"><div class="reels" id="reels" aria-label="Mini lessons. Swipe up for the next one.">${YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}">
+  <iframe id="ytf${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${i<2?'eager':'lazy'}"></iframe>
+  <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button><span class="rhint" ${st.sound?'hidden':''}>Tap for sound</span>
+  <div class="rmeta"><span class="pill rpill">ExpoVidya · YouTube</span><h2>${esc(v.title)}</h2><a href="${ytLink(v)}" target="_blank" rel="noopener" class="rlink">Watch on YouTube ›</a></div>
+  <div class="rrail"><button data-like="${id}" class="${st.likes[id]?'on':''}" aria-pressed="${!!st.likes[id]}" aria-label="Like">${ic('heart',26,'#fff')}<span>${st.likes[id]?'Liked':'Like'}</span></button>
+   <button data-save="${id}" class="${st.saves[id]?'on':''}" aria-pressed="${!!st.saves[id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[id]?'Saved':'Save'}</span></button>
+   <button data-rshare="${id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
+  <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
+ </article>`}).join('')}${REELS.map((r,i)=>`<article class="reel" data-reel="${i}" style="--b1:${r.bg[0]};--b2:${r.bg[1]}">
   <div class="rprog"><i></i></div>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button><span class="rhint" ${st.sound?'hidden':''}>Tap for sound</span>
   <svg class="rscene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${r.svg}</svg>
@@ -1057,9 +1078,9 @@ function mini(){
  </article>`).join('')}
  <article class="reel rend" style="--b1:#111215;--b2:#2A2D33"><div style="margin:auto;text-align:center;color:#fff;padding:24px"><h2 style="font-size:26px">You're all caught up</h2><p style="opacity:.8;margin:8px 0 18px">More 3D mini lessons are being made.</p><button class="btn" data-rtop style="background:#fff;color:#111215">Watch again from the start</button></div></article></div>
  <div class="rnav desk"><button class="thm" data-rup aria-label="Previous">${ic('back',22)}</button><button class="thm" data-rdown aria-label="Next">${ic('back',22)}</button></div></div>
- <p class="tiny muted rnote">Sample mini lessons · tap to pause · swipe up for next</p>`);
+ <p class="tiny muted rnote">Videos from our YouTube channel + sample lessons · tap to pause · swipe up for next</p>`);
 }
-function stopReels(){if(typeof hush==='function')hush();cancelAnimationFrame(reelRaf);reelRaf=null;reelObs?.disconnect();reelObs=null;reelCur=null}
+function stopReels(){if(typeof hush==='function')hush();if(reelCur&&reelCur.dataset&&reelCur.dataset.yt)ytCmd(reelCur,'pauseVideo');cancelAnimationFrame(reelRaf);reelRaf=null;reelObs?.disconnect();reelObs=null;reelCur=null}
 const TTS='speechSynthesis' in window;let rVoice=null,rSpoken=-1,rBusy=false,rBusyUntil=0,rWord=-1;
 st.sound=store.get('sound',false);
 function pickVoice(){if(!TTS)return null;const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]IN/i.test(x.lang))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
@@ -1071,8 +1092,9 @@ function sayCap(text){if(!TTS)return;speechSynthesis.cancel();const u=new Speech
  u.onend=u.onerror=()=>{rBusy=false;rWord=-1};speechSynthesis.speak(u)}
 function soundBtns(){document.querySelectorAll('[data-sound]').forEach(b=>{b.innerHTML=ic(st.sound?'vol':'mute',22,'#fff');b.setAttribute('aria-label',st.sound?'Turn sound off':'Turn sound on');b.setAttribute('aria-pressed',st.sound)});document.querySelectorAll('.rhint').forEach(h=>h.hidden=st.sound)}
 function playReel(el){
- if(reelCur&&reelCur!==el)reelCur.classList.remove('play','paused');
+ if(reelCur&&reelCur!==el){reelCur.classList.remove('play','paused');if(reelCur.dataset.yt)ytCmd(reelCur,'pauseVideo')}
  hush();reelCur=el;if(el.classList.contains('rend'))return;
+ if(el.dataset.yt){cancelAnimationFrame(reelRaf);el.classList.remove('paused');el.classList.add('play');ytPlay(el);return}
  el.classList.remove('play','paused');void el.offsetWidth;el.classList.add('play');reelStart=performance.now();
  cancelAnimationFrame(reelRaf);const r=REELS[+el.dataset.reel],bar=el.querySelector('.rprog i'),cap=el.querySelector('.rcap');let lastKey='';const n=r.caps.length,SEG=RDUR/n;
  const tick=now=>{if(!el.isConnected)return;if(el.classList.contains('paused')){reelRaf=requestAnimationFrame(tick);return}
@@ -1092,6 +1114,7 @@ function initReels(){
  reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)playReel(e.target)})},{root:box,threshold:[.6]});
  box.querySelectorAll('.reel').forEach(r=>reelObs.observe(r));
  box.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const el=e.target.closest('.reel');if(!el||el.classList.contains('rend'))return;
+  if(el.dataset.yt){if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound)speechSynthesis.resume()}});
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
  box.tabIndex=0;
@@ -1173,11 +1196,12 @@ document.addEventListener('click',e=>{
  if(t.dataset.ssearch!==undefined){const b=$('#ssearch');b.hidden=!b.hidden;t.setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#sq').focus();return}
  if(t.dataset.shint){$('#sq').value=t.dataset.shint;runSearch(t.dataset.shint);return}
  if(t.dataset.sch!==undefined){const [k,c]=t.dataset.sch.split(':');if(SUB[k]&&c!=='')st.ch={...st.ch,[k]:+c}}
- if(t.dataset.sound!==undefined){if(!TTS){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('sound',st.sound);soundBtns();
+ if(t.dataset.sound!==undefined){if(!TTS&&!(reelCur&&reelCur.dataset.yt)){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('sound',st.sound);soundBtns();
+  if(reelCur&&reelCur.dataset.yt){ytCmd(reelCur,st.sound?'unMute':'mute');if(st.sound)ytCmd(reelCur,'playVideo');toast(st.sound?'Sound on':'Sound off');return}
   if(st.sound){rVoice=rVoice||pickVoice();if(reelCur&&!reelCur.classList.contains('rend')){const r=REELS[+reelCur.dataset.reel],t=Math.max(0,performance.now()-reelStart),ci=Math.min(r.caps.length-1,Math.floor(t/(RDUR/r.caps.length)));rSpoken=ci;sayCap(r.caps[ci])}toast('Sound on')}else{hush();toast('Sound off')}return}
  if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);t.classList.toggle('on',st.likes[id]);t.setAttribute('aria-pressed',st.likes[id]);t.querySelector('span').textContent=st.likes[id]?'Liked':'Like';return}
  if(t.dataset.save){const id=t.dataset.save;st.saves[id]=!st.saves[id];store.set('saves',st.saves);t.classList.toggle('on',st.saves[id]);t.setAttribute('aria-pressed',st.saves[id]);t.querySelector('span').textContent=st.saves[id]?'Saved':'Save';toast(st.saves[id]?'Saved to your mini lessons.':'Removed from saved.');return}
- if(t.dataset.rshare){const r=REELS.find(x=>x.id===t.dataset.rshare),v='ExpoVidya mini lesson: '+r.title;try{navigator.clipboard.writeText(v).then(()=>toast('Copied. Share it with a friend.'),()=>toast('Share: '+r.title))}catch(_){toast('Share: '+r.title)}return}
+ if(t.dataset.rshare){const yv=t.dataset.rshare.startsWith('yt-')?YTV.find(x=>'yt-'+x.id===t.dataset.rshare):null,r=yv||REELS.find(x=>x.id===t.dataset.rshare),v='ExpoVidya mini lesson: '+r.title+(yv?' '+ytLink(yv):'');try{navigator.clipboard.writeText(v).then(()=>toast('Copied. Share it with a friend.'),()=>toast('Share: '+r.title))}catch(_){toast('Share: '+r.title)}return}
  if(t.dataset.rtop!==undefined){document.getElementById('reels').scrollTo({top:0,behavior:'smooth'});return}
  if(t.dataset.rup!==undefined){reelStep(-1);return}
  if(t.dataset.rdown!==undefined){reelStep(1);return}
