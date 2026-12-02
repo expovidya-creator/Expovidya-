@@ -275,7 +275,7 @@ const SB_URL='https://bplcotcjkgxgyzbozukb.supabase.co',SB_KEY='sb_publishable_-
 let GOOGLE_ON=false; // turns on by itself once Google is enabled in Supabase
 const sb=(/(\.github\.io|expovidya\.com)$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(sb)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{GOOGLE_ON=!!j?.external?.google}).catch(()=>{});
-const LOCAL_ONLY=['user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','rem-s'];
+const LOCAL_ONLY=['user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','snd','rem-s'];
 const SITE=()=>location.origin+location.pathname;
 let sbUid=null,pT=null;const pend={};
 function cloudPush(k,v){if(!sb||!sbUid||LOCAL_ONLY.includes(k))return;pend[k]=v;clearTimeout(pT);pT=setTimeout(cloudFlush,700)}
@@ -1070,7 +1070,7 @@ window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;le
  if(d.event==='onReady'){if(want)ytPlay(el);else ytCmd(el,'pauseVideo');return}
  if(ps===1||ps===3)el.classList.add('ready');
  if(ps===null)return;if(!want){if(ps===1||ps===3)ytCmd(el,'pauseVideo');return}
- if((ps===2||ps===5||ps===-1)&&(el._fix||0)<6){el._fix=(el._fix||0)+1;if(ps===2&&st.sound){st.sound=false;store.set('sound',false);soundBtns()}ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}});
+ if((ps===2||ps===5||ps===-1)&&(el._fix||0)<6){el._fix=(el._fix||0)+1;if(ps===2&&st.sound){st.sound=false;soundBtns()}ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}});
 st.likes=store.get('likes',{});st.saves=store.get('saves',{});
 const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,reelStart=0,reelPausedAt=0;
 /* Endless feed: one "round" = all channel videos + all sample reels. More rounds are added as you scroll, so the feed never ends. */
@@ -1105,7 +1105,8 @@ function mini(){
 }
 function stopReels(){if(typeof hush==='function')hush();if(reelCur&&reelCur.dataset&&reelCur.dataset.yt)ytCmd(reelCur,'pauseVideo');cancelAnimationFrame(reelRaf);reelRaf=null;reelObs?.disconnect();reelObs=null;reelCur=null}
 const TTS='speechSynthesis' in window;let rVoice=null,rSpoken=-1,rBusy=false,rBusyUntil=0,rWord=-1;
-st.sound=store.get('sound',false);
+/* Sound is ON by default in Mini (new key, so everyone starts with sound on). If the browser blocks sound, that video plays muted with "Tap for sound"; next time sound is tried again. */
+st.sound=store.get('snd',true);
 function pickVoice(){if(!TTS)return null;const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]IN/i.test(x.lang))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if(TTS){rVoice=pickVoice();speechSynthesis.addEventListener?.('voiceschanged',()=>{rVoice=pickVoice()})}
 function hush(){if(TTS)speechSynthesis.cancel();rBusy=false;rSpoken=-1;rWord=-1}
@@ -1225,7 +1226,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.ssearch!==undefined){const b=$('#ssearch');b.hidden=!b.hidden;t.setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#sq').focus();return}
  if(t.dataset.shint){$('#sq').value=t.dataset.shint;runSearch(t.dataset.shint);return}
  if(t.dataset.sch!==undefined){const [k,c]=t.dataset.sch.split(':');if(SUB[k]&&c!=='')st.ch={...st.ch,[k]:+c}}
- if(t.dataset.sound!==undefined){if(!TTS&&!(reelCur&&reelCur.dataset.yt)){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('sound',st.sound);soundBtns();
+ if(t.dataset.sound!==undefined){if(!TTS&&!(reelCur&&reelCur.dataset.yt)){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('snd',st.sound);soundBtns();
   if(reelCur&&reelCur.dataset.yt){ytCmd(reelCur,st.sound?'unMute':'mute');if(st.sound)ytCmd(reelCur,'playVideo');toast(st.sound?'Sound on':'Sound off');return}
   if(st.sound){rVoice=rVoice||pickVoice();if(reelCur&&!reelCur.classList.contains('rend')){const r=REELS[+reelCur.dataset.reel],t=Math.max(0,performance.now()-reelStart),ci=Math.min(r.caps.length-1,Math.floor(t/(RDUR/r.caps.length)));rSpoken=ci;sayCap(r.caps[ci])}toast('Sound on')}else{hush();toast('Sound off')}return}
  if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.likes[id]);b.setAttribute('aria-pressed',st.likes[id]);b.querySelector('span').textContent=st.likes[id]?'Liked':'Like';b.classList.remove('pop');if(st.likes[id]){void b.offsetWidth;b.classList.add('pop')}});return}
