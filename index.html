@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExpoVidya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://bplcotcjkgxgyzbozukb.supabase.co">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="dns-prefetch" href="https://www.google.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly study companion for Class 10 — clear, calm, encouraging.
@@ -209,7 +216,7 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .rcap{position:absolute;left:16px;right:76px;bottom:132px;z-index:3;font:700 clamp(18px,2.2vh,22px)/1.35 Poppins;text-shadow:0 2px 10px rgba(0,0,0,.5)}.rcap span{opacity:.35;transition:opacity .25s}.rcap span.on{opacity:1}
 .rmeta{position:absolute;left:16px;right:80px;bottom:20px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.rmeta h2{font-size:19px}.rlink{color:#fff;font-size:13px;opacity:.9}
 .rrail{position:absolute;right:8px;bottom:110px;display:flex;flex-direction:column;gap:14px;z-index:3}
-.rrail button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px;min-width:56px;min-height:56px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}.rrail button.on svg{fill:#E4572E;stroke:#E4572E}
+.rrail button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px;min-width:56px;min-height:56px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}.rrail button.on svg{fill:#E4572E;stroke:#E4572E}.rrail button[data-like].on svg{fill:#FFC83D;stroke:#FFC83D;filter:drop-shadow(0 0 8px rgba(255,200,61,.9))}.rrail button[data-like].on svg path:first-child{fill:none}.rrail button[data-like].pop svg{animation:bpop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes bpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .rsound{position:absolute;top:26px;right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);display:grid;place-items:center;backdrop-filter:blur(4px)}
 .rhint{position:absolute;top:36px;right:64px;z-index:5;font-size:12px;font-weight:600;background:rgba(0,0,0,.45);color:#fff;padding:4px 10px;border-radius:999px;animation:hintp 2s ease-in-out infinite}
 @keyframes hintp{50%{opacity:.6}}
@@ -222,7 +229,7 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .reel.play .a-draw{animation:rdraw 1.4s ease forwards}.reel.play .a-drop path{animation:rdrop 2.4s ease-in infinite}.reel.play .a-bub>g{animation:rbub 4s ease-in-out infinite}
 .reel.play .a-ship{animation:rship 8.5s ease-in-out forwards}.reel.play .a-plant{animation:rplant 1.8s cubic-bezier(.3,1.3,.5,1) forwards}
 .reel.paused *{animation-play-state:paused!important}
-.vreel{background:#000}.vreel::after{height:38%}.vreel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:0}.vreel .rpill{background:#E4572E!important;color:#fff!important}
+.vreel{background:#000}.vreel .rposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;transition:opacity .35s;background:#000}.vreel.ready .rposter{opacity:0}.vreel .rspin{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:rspin .8s linear infinite;z-index:2;pointer-events:none}.vreel.ready .rspin,.vreel.paused .rspin{display:none}@keyframes rspin{to{transform:rotate(360deg)}}.vreel::after{height:38%}.vreel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:0}.vreel .rpill{background:#E4572E!important;color:#fff!important}
 @keyframes rgrow{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}@keyframes rfade{to{opacity:1}}@keyframes rpop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @keyframes rdraw{to{stroke-dashoffset:0}}@keyframes rdrop{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(300px)}}
 @keyframes rbub{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
@@ -330,6 +337,7 @@ const I={
  out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
  vol:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
  mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+ bulb:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.8.6 1.2 1.4 1.2 2.3V16h5v-.2c0-.9.4-1.7 1.2-2.3A6.2 6.2 0 0 0 12 2.8z"/>',
  heart:'<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.6 3.7 4 6.9C19 15.6 12 20 12 20z"/>',
  bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
  play:'<path d="M8 5v14l11-7z"/>',
@@ -1050,9 +1058,19 @@ function ytMerge(list){const seen=new Set(),out=[];[...list,...YT_SEED].forEach(
 YTV=ytMerge(YTV);
 let ytLoaded=false;
 function loadYT(){if(ytLoaded||!sb)return;ytLoaded=true;fetch(SB_URL+'/functions/v1/yt-feed',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.videos)||!j.videos.length)return;const nv=ytMerge(j.videos);const changed=nv.map(v=>v.id).join()!==YTV.map(v=>v.id).join();YTV=nv;store.set('ytv',YTV);if(changed&&location.hash==='#mini'){const box=document.getElementById('reels'),top=box?box.scrollTop:0;rerender();const b=document.getElementById('reels');if(b)b.scrollTop=top}}).catch(()=>{ytLoaded=false})}
+/* Get Mini ready in the background: fetch the channel list and the first thumbnails a moment after the site opens, so Mini opens instantly. */
+(window.requestIdleCallback||((f)=>setTimeout(f,1200)))(()=>{loadYT();YTV.slice(0,2).forEach(v=>{const im=new Image();im.src='https://i.ytimg.com/vi/'+v.id+'/oar2.jpg'})});
 const ytLink=v=>'https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id;
 function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:f.id}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(_){}}
-function ytPlay(el){const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};go();[300,800,1600,3000].forEach(d=>setTimeout(go,d))}
+function ytPlay(el){const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};el._fix=0;go();[300,800,1600,3000,5000].forEach(d=>setTimeout(go,d))}
+/* Autoplay guard: the current YouTube video always starts by itself (no play button to tap). If the browser blocks playing with sound, it plays muted and shows "Tap for sound". Videos off screen are kept paused. */
+window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d||!d.event)return;
+ const f=[...document.querySelectorAll('.vreel iframe')].find(x=>x.contentWindow===e.source);if(!f)return;const el=f.closest('.reel'),want=el===reelCur&&!el.classList.contains('paused');
+ const ps=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
+ if(d.event==='onReady'){if(want)ytPlay(el);else ytCmd(el,'pauseVideo');return}
+ if(ps===1||ps===3)el.classList.add('ready');
+ if(ps===null)return;if(!want){if(ps===1||ps===3)ytCmd(el,'pauseVideo');return}
+ if((ps===2||ps===5||ps===-1)&&(el._fix||0)<6){el._fix=(el._fix||0)+1;if(ps===2&&st.sound){st.sound=false;store.set('sound',false);soundBtns()}ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}});
 st.likes=store.get('likes',{});st.saves=store.get('saves',{});
 const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,reelStart=0,reelPausedAt=0;
 /* Endless feed: one "round" = all channel videos + all sample reels. More rounds are added as you scroll, so the feed never ends. */
@@ -1060,10 +1078,11 @@ let reelRound=0;const ROUND_MAX=4;
 function reelsRound(rd){
  const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
  return `${YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}" data-rd="${rd}">
-  <iframe id="ytf${rd}_${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${rd===0&&i<2?'eager':'lazy'}"></iframe>
+  <iframe id="ytf${rd}_${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&autoplay=1&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${rd===0&&i<2?'eager':'lazy'}"${rd===0&&i===0?' fetchpriority="high"':''}></iframe>
+  <img class="rposter" src="https://i.ytimg.com/vi/${esc(v.id)}/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'" alt="" decoding="async" ${rd===0&&i===0?'fetchpriority="high"':'loading="lazy"'}><span class="rspin" aria-hidden="true"></span>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button><span class="rhint" ${st.sound?'hidden':''}>Tap for sound</span>
   <div class="rmeta"><span class="pill rpill">ExpoVidya · YouTube</span><h2>${esc(v.title)}</h2><a href="${ytLink(v)}" target="_blank" rel="noopener" class="rlink">Watch on YouTube ›</a></div>
-  <div class="rrail"><button data-like="${id}" class="${st.likes[id]?'on':''}" aria-pressed="${!!st.likes[id]}" aria-label="Like">${ic('heart',26,'#fff')}<span>${st.likes[id]?'Liked':'Like'}</span></button>
+  <div class="rrail"><button data-like="${id}" class="${st.likes[id]?'on':''}" aria-pressed="${!!st.likes[id]}" aria-label="Like">${ic('bulb',26,'#fff')}<span>${st.likes[id]?'Liked':'Like'}</span></button>
    <button data-save="${id}" class="${st.saves[id]?'on':''}" aria-pressed="${!!st.saves[id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[id]?'Saved':'Save'}</span></button>
    <button data-rshare="${id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
@@ -1073,7 +1092,7 @@ function reelsRound(rd){
   <svg class="rscene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${r.svg}</svg>
   <div class="rcap" aria-live="off"></div>
   <div class="rmeta"><span class="pill" style="background:#fff;color:#111215">${SUB[r.k].name}</span><h2>${r.title}</h2><a href="#${r.k}-notes" data-sch="${r.k}:${r.ch}" class="rlink">Open chapter: ${SUB[r.k].chapters[r.ch]} ›</a></div>
-  <div class="rrail"><button data-like="${r.id}" class="${st.likes[r.id]?'on':''}" aria-pressed="${!!st.likes[r.id]}" aria-label="Like">${ic('heart',26,'#fff')}<span>${st.likes[r.id]?'Liked':'Like'}</span></button>
+  <div class="rrail"><button data-like="${r.id}" class="${st.likes[r.id]?'on':''}" aria-pressed="${!!st.likes[r.id]}" aria-label="Like">${ic('bulb',26,'#fff')}<span>${st.likes[r.id]?'Liked':'Like'}</span></button>
    <button data-save="${r.id}" class="${st.saves[r.id]?'on':''}" aria-pressed="${!!st.saves[r.id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[r.id]?'Saved':'Save'}</span></button>
    <button data-rshare="${r.id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
@@ -1120,6 +1139,7 @@ function initReels(){
  box.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const el=e.target.closest('.reel');if(!el||el.classList.contains('rend'))return;
   if(el.dataset.yt){if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound)speechSynthesis.resume()}});
+ box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur)ytCmd(el,'pauseVideo')},t))},true);
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
  box.tabIndex=0;
 }
@@ -1208,7 +1228,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.sound!==undefined){if(!TTS&&!(reelCur&&reelCur.dataset.yt)){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('sound',st.sound);soundBtns();
   if(reelCur&&reelCur.dataset.yt){ytCmd(reelCur,st.sound?'unMute':'mute');if(st.sound)ytCmd(reelCur,'playVideo');toast(st.sound?'Sound on':'Sound off');return}
   if(st.sound){rVoice=rVoice||pickVoice();if(reelCur&&!reelCur.classList.contains('rend')){const r=REELS[+reelCur.dataset.reel],t=Math.max(0,performance.now()-reelStart),ci=Math.min(r.caps.length-1,Math.floor(t/(RDUR/r.caps.length)));rSpoken=ci;sayCap(r.caps[ci])}toast('Sound on')}else{hush();toast('Sound off')}return}
- if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.likes[id]);b.setAttribute('aria-pressed',st.likes[id]);b.querySelector('span').textContent=st.likes[id]?'Liked':'Like'});return}
+ if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.likes[id]);b.setAttribute('aria-pressed',st.likes[id]);b.querySelector('span').textContent=st.likes[id]?'Liked':'Like';b.classList.remove('pop');if(st.likes[id]){void b.offsetWidth;b.classList.add('pop')}});return}
  if(t.dataset.save){const id=t.dataset.save;st.saves[id]=!st.saves[id];store.set('saves',st.saves);document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.saves[id]);b.setAttribute('aria-pressed',st.saves[id]);b.querySelector('span').textContent=st.saves[id]?'Saved':'Save'});toast(st.saves[id]?'Saved to your mini lessons.':'Removed from saved.');return}
  if(t.dataset.rshare){const yv=t.dataset.rshare.startsWith('yt-')?YTV.find(x=>'yt-'+x.id===t.dataset.rshare):null,r=yv||REELS.find(x=>x.id===t.dataset.rshare),v='ExpoVidya mini lesson: '+r.title+(yv?' '+ytLink(yv):'');try{navigator.clipboard.writeText(v).then(()=>toast('Copied. Share it with a friend.'),()=>toast('Share: '+r.title))}catch(_){toast('Share: '+r.title)}return}
  if(t.dataset.rtop!==undefined){document.getElementById('reels').scrollTo({top:0,behavior:'smooth'});return}
