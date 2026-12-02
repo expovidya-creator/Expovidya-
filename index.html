@@ -254,6 +254,7 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 @media(max-width:600px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div id="app" aria-live="polite">Loading ExpoVidya…</div>
@@ -261,7 +262,45 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem('ev-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ev-'+k,JSON.stringify(v))}catch(e){}}};
+/* ---------- Supabase (live site only; inside Claude it stays a local prototype) ---------- */
+const SB_URL='https://bplcotcjkgxgyzbozukb.supabase.co',SB_KEY='sb_publishable_-0omgmZ2UJGZSXBvr9CzXg_p5Euz-2V';
+let GOOGLE_ON=false; // turns on by itself once Google is enabled in Supabase
+const sb=(/(\.github\.io|expovidya\.com)$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
+if(sb)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{GOOGLE_ON=!!j?.external?.google}).catch(()=>{});
+const LOCAL_ONLY=['user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','rem-s'];
+const SITE=()=>location.origin+location.pathname;
+let sbUid=null,pT=null;const pend={};
+function cloudPush(k,v){if(!sb||!sbUid||LOCAL_ONLY.includes(k))return;pend[k]=v;clearTimeout(pT);pT=setTimeout(cloudFlush,700)}
+async function cloudFlush(){clearTimeout(pT);const uid=sbUid,rows=Object.keys(pend).map(key=>({user_id:uid,key,value:pend[key]===undefined?null:pend[key],updated_at:new Date().toISOString()}));Object.keys(pend).forEach(k=>delete pend[k]);if(!rows.length||!uid)return;const {error}=await sb.from('user_data').upsert(rows);if(error)console.warn('ExpoVidya sync:',error.message)}
+addEventListener('pagehide',()=>{if(Object.keys(pend).length)cloudFlush()});
+function wipeLocal(){try{Object.keys(localStorage).filter(k=>k.startsWith('ev-')&&!KEEP_ON_DEVICE.includes(k.slice(3))).forEach(k=>localStorage.removeItem(k))}catch(_){}}
+function sbToUser(u){const m=u.user_metadata||{};return{name:m.name||m.full_name||(u.email||'').split('@')[0],email:u.email,google:u.app_metadata?.provider==='google',id:u.id}}
+async function cloudLoad(u){
+ const owner=(()=>{try{return JSON.parse(localStorage.getItem('ev-owner'))}catch(_){return null}})();
+ if(owner&&owner!==u.id)wipeLocal();
+ const {data,error}=await sb.from('user_data').select('key,value');if(error)throw error;
+ if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}})}
+ else{sbUid=u.id;Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>{const key=k.slice(3);if(!LOCAL_ONLY.includes(key)){try{pend[key]=JSON.parse(localStorage.getItem(k))}catch(_){}}});await cloudFlush()}
+ localStorage.setItem('ev-owner',JSON.stringify(u.id));
+}
+async function afterLogin(u,to='home'){sbUid=u.id;await cloudLoad(u);try{sessionStorage.setItem('ev-synced',u.id)}catch(_){}
+ if(!localStorage.getItem('ev-joined'))localStorage.setItem('ev-joined',JSON.stringify(Date.now()));
+ localStorage.setItem('ev-user',JSON.stringify(sbToUser(u)));history.replaceState(null,'',SITE()+'#'+to);location.reload()}
+function niceErr(x){const m=String(x?.message||x);if(/invalid login/i.test(m))return'Wrong email or password.';if(/not confirmed/i.test(m))return'Please confirm your email first. Check your inbox for our link.';if(/rate limit|too many/i.test(m))return'Too many tries. Please wait a few minutes and try again.';if(/already registered/i.test(m))return'This email already has an account. Please sign in.';if(/failed to fetch|network/i.test(m))return'No internet connection. Please try again.';return m}
+async function cloudStart(){
+ const hs=location.hash;if(/type=recovery/.test(hs))try{sessionStorage.setItem('ev-recover','1')}catch(_){}
+ try{const {data:{session}}=await sb.auth.getSession();
+  if(/access_token|error_description/.test(location.hash))history.replaceState(null,'',SITE()+(session?'#home':'#signin'));
+  if(/error_description/.test(hs)&&!session)setTimeout(()=>toast('That link has expired. Please try again.'),300);
+  if(session){const rec=sessionStorage.getItem('ev-recover');
+   if(rec){sessionStorage.removeItem('ev-recover');await afterLogin(session.user,'newpw');return}
+   if(sessionStorage.getItem('ev-synced')!==session.user.id||store.get('owner',null)!==session.user.id){await afterLogin(session.user,(location.hash||'#home').slice(1)||'home');return}
+   sbUid=session.user.id;st.user={...sbToUser(session.user),...(st.user?.id===session.user.id?{name:st.user.name}:{})};store.set('user',st.user)}
+  else if(st.user){st.user=null;store.set('user',null)}
+ }catch(e){console.warn('ExpoVidya:',e)}
+ render();
+}
+const store={get(k,d){try{const v=localStorage.getItem('ev-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ev-'+k,JSON.stringify(v))}catch(e){}cloudPush(k,v)}};
 
 /* ---------- Logo (from the final kit) ---------- */
 let lid=0;
@@ -445,7 +484,7 @@ function auth(mode){
   <h2 style="font-size:28px">${up?'Create your account':'Sign in'}</h2>
   <div class="tabs" role="tablist"><a href="#signin" class="${up?'':'on'}">Sign in</a><a href="#signup" class="${up?'on':''}">Create account</a></div>
   ${up?`<label class="fl">Your name<input class="in" id="nm" autocomplete="name" placeholder="First name"></label>`:''}
-  <label class="fl">Email or phone<input class="in" id="em" autocomplete="username" placeholder="you@example.com or 98xxxxxxxx"></label>
+  <label class="fl">${sb?'Email':'Email or phone'}<input class="in" id="em" ${sb?'type="email"':''} autocomplete="username" value="${esc(st.prefill||'')}" placeholder="${sb?'you@example.com':'you@example.com or 98xxxxxxxx'}"></label>
   <label class="fl">Password<input class="in" id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="At least 6 characters"></label>
   ${up?`<label class="fl">Class<select class="in" id="cl"><option>Class 10</option><option disabled>PUC — coming soon</option><option disabled>Degree — coming soon</option></select></label>`:`<a href="#forgot" class="small" style="align-self:flex-end">Forgot password?</a>`}
   <div class="err" id="er" role="alert"></div>
@@ -455,8 +494,12 @@ function auth(mode){
   <div id="gbox" hidden class="card" style="padding:16px;background:var(--off)"><p class="small" style="margin-bottom:10px">Google sign-in connects when the app goes live. For this prototype, enter your details to continue.</p>
    <label class="fl">Your name<input class="in" id="gnm" autocomplete="name"></label><label class="fl" style="margin-top:10px">Gmail address<input class="in" id="gem" type="email" placeholder="you@gmail.com" autocomplete="email"></label>
    <div class="err" id="ger" role="alert"></div><button type="button" class="btn b-navy" data-gogo style="width:100%">Continue</button></div>
-  <p class="tiny muted" style="text-align:center">Prototype: no real account is created yet.</p>
+  <p class="tiny muted" style="text-align:center">${sb?'Your progress is saved to your account, on any device.':'Prototype: no real account is created yet.'}</p>
  </form></div></div>`;
+}
+function newPw(){
+ return `<div class="auth"><div class="side-art">${logo(true,32)}<div class="big"><h1 style="font-size:40px">Choose a new password.</h1></div><span></span></div>
+ <div class="formwrap"><form class="f" id="npf" novalidate><h2 style="font-size:28px">Set a new password</h2><label class="fl">New password<input class="in" id="np" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label><div class="err" id="npe" role="alert"></div><button class="btn b-navy">Save password</button></form></div></div>`;
 }
 function forgot(){
  return `<div class="auth"><div class="side-art">${logo(true,32)}<div class="big"><h1 style="font-size:40px">It happens.</h1></div><span></span></div>
@@ -1062,13 +1105,14 @@ function render(){
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
- if(h==='logout'){if(st.user)store.set('rem-s',st.user);st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
+ if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
  const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile)-/.test(h);
  if(needAuth&&!st.user){history.replaceState(null,'','#signin');h='signin'}
  if(h==='games'){history.replaceState(null,'','#science-games');h='science-games'}
  let html,scrollTop=true;
  if(h==='signin'||h==='signup')html=auth(h);
  else if(h==='forgot')html=forgot();
+ else if(h==='newpw'&&sb&&st.user)html=newPw();
  else if(SUB[h])html=subject(h);
  else if(/^(science|maths|social)-/.test(h)){const [k,t]=h.split('-');html=learn(k,t)}
  else if(/^cert-(science|maths|social)$/.test(h)){const k=h.slice(5),t=st.tests[k];html=shell('profile',t&&t.best>=4?certView(st.user?.name||'Student',k,t.best,t.bestAt||Date.now(),['profile','Profile']):`${backLink('profile','Profile')}<section class="card"><h2 style="font-size:20px">Not earned yet</h2><p class="muted small">Score 4 or 5 in the ${SUB[k].name} test to earn this certificate.</p><a class="btn b-navy" href="#${k}-tests" style="margin-top:12px">Take the test</a></section>`)}
@@ -1118,9 +1162,11 @@ document.addEventListener('click',e=>{
    if(m.cards[a].id===m.cards[b].id){m.done.push(m.cards[a].id);m.up=[];if(m.done.length===GAMES[m.k].pairs.length)logAct('game',SUB[m.k].name+' game: '+GAMES[m.k].title+' in '+m.moves+' moves');rerender()}
    else{rerender();setTimeout(()=>{m.up=[];rerender()},900)}}
   else rerender();return}
+ if(t.dataset.quick!==undefined&&sb){const rem=store.get('rem-s',null);if(!rem)return;st.otherAcc=true;st.prefill=rem.email||'';rerender();setTimeout(()=>$('#pw')?.focus(),0);return}
  if(t.dataset.quick!==undefined){const rem=store.get('rem-s',null);if(!rem)return;st.user=rem;store.set('user',rem);go('home');toast('Welcome back, '+rem.name+'!');return}
  if(t.dataset.otheracc!==undefined){st.otherAcc=true;rerender();return}
  if(t.dataset.forget!==undefined){store.set('rem-s',null);toast('Account removed from this device.');rerender();return}
+ if(t.dataset.google!==undefined&&sb){if(!GOOGLE_ON){toast('Google sign-in is coming soon. Please use email for now.');return}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE()}});return}
  if(t.dataset.google!==undefined){const b=$('#gbox');b.hidden=!b.hidden;if(!b.hidden)$('#gnm').focus();return}
  if(t.dataset.gogo!==undefined){st.otherAcc=false;const n=$('#gnm').value.trim(),e=$('#gem').value.trim(),er=$('#ger');if(!n){er.textContent='Please enter your name.';return}if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
   if(!store.get('joined',null))store.set('joined',Date.now());st.user={name:n,email:e,google:true};store.set('user',st.user);go('home');toast('Signed in with Google.');return}
@@ -1149,6 +1195,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.unblock){const id=t.dataset.unblock,b=st.blocked.map(x=>typeof x==='string'?FR0.find(f=>f.id===x)||{id:x,name:x,hue:'#6B7280'}:x).find(x=>x.id===id);st.blocked=st.blocked.filter(x=>(x.id||x)!==id);if(b&&!fr(id))st.friends.push({note:'Class 10',on:false,...b});saveFr();toast(b?b.name+' is unblocked.':'Unblocked.');rerender();return}
  if(t.dataset.delask!==undefined){$('#delbox').hidden=false;return}
  if(t.dataset.delno!==undefined){$('#delbox').hidden=true;return}
+ if(t.dataset.delyes!==undefined&&sb){(async()=>{await sb.from('user_data').delete().eq('user_id',sbUid);await sb.auth.signOut();try{Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>localStorage.removeItem(k))}catch(_){}history.replaceState(null,'',SITE()+'#top');location.reload()})();return}
  if(t.dataset.delyes!==undefined){try{Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>localStorage.removeItem(k))}catch(_){}location.hash='#top';location.reload();return}
  if(t.dataset.invite!==undefined){const v='expovidya.com/invite/'+(st.user?.name||'student').toLowerCase().replace(/[^a-z0-9]/g,'');const fb=()=>toast('Your invite link: '+v);try{navigator.clipboard.writeText(v).then(()=>toast('Invite link copied. Send it to your friends.'),fb)}catch(_){fb()}return}
  if(t.dataset.search!==undefined){const b=$('#fsearch');b.hidden=!b.hidden;t.setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#fq').focus();else{$('#fq').value='';filterFr('')}return}
@@ -1184,19 +1231,34 @@ document.addEventListener('submit',e=>{
  if(f.id==='af'){st.otherAcc=false;
   const up=location.hash==='#signup',nm=$('#nm')?.value.trim(),em=$('#em').value.trim(),pw=$('#pw').value,er=$('#er');
   if(up&&!nm){er.textContent='Please enter your name.';$('#nm').focus();return}
+  if(sb){if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';$('#em').focus();return}
+   if(pw.length<6){er.textContent='Password needs at least 6 characters.';$('#pw').focus();return}
+   const btn=f.querySelector('button[type=submit]');btn.disabled=true;er.style.color='';er.textContent=up?'Creating your account…':'Signing in…';
+   (async()=>{try{
+    if(up){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm,class:'Class 10'},emailRedirectTo:SITE()}});if(error)throw error;
+     if(!data.session){er.style.color='var(--ink)';er.textContent='Almost done! We sent a link to '+em+'. Open it to confirm your email, then you\'re in.';btn.disabled=false;return}
+     await afterLogin(data.session.user)}
+    else{const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;await afterLogin(data.user)}
+   }catch(x){er.style.color='';er.textContent=niceErr(x);btn.disabled=false}})();return}
   if(!/^\S+@\S+\.\S+$/.test(em)&&!/^\d{10}$/.test(em.replace(/\D/g,''))){er.textContent='Enter a valid email or 10-digit phone number.';$('#em').focus();return}
   if(pw.length<6){er.textContent='Password needs at least 6 characters.';$('#pw').focus();return}
   if(!store.get('joined',null))store.set('joined',Date.now());
   st.user={name:nm||st.user?.name||em.split('@')[0],email:em};store.set('user',st.user);go('home');toast(up?'Welcome to ExpoVidya!':'Welcome back!');
  }
+ if(f.id==='ff'&&sb){const v=$('#fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){$('#fer').textContent='Enter the email you signed up with.';return}
+  sb.auth.resetPasswordForEmail(v,{redirectTo:SITE()}).then(({error})=>{if(error){$('#fer').textContent=niceErr(error);return}toast('If that email has an account, a reset link is on its way.');go('signin')});return}
+ if(f.id==='npf'){const v=$('#np').value;if(v.length<6){$('#npe').textContent='Password needs at least 6 characters.';return}
+  sb.auth.updateUser({password:v}).then(({error})=>{if(error){$('#npe').textContent=niceErr(error);return}toast('New password saved.');go('home')});return}
  if(f.id==='ff'){const v=$('#fe').value.trim();if(!v){$('#fer').textContent='Enter your email or phone.';return}toast('In the real app, a reset link would be sent.');go('signin')}
  if(f.id==='msgf'){const v=$('#msgi').value.trim();if(!v)return;sendMsg(f.dataset.id,{t:v});setTimeout(()=>$('#msgi')?.focus(),0);return}
  if(f.id==='hf'){const q=$('#hq').value.trim();if(q.length<5){$('#her').textContent='Please write your question.';return}f.reset();$('#her').textContent='';toast('Thanks! Your doubt is saved. (Prototype: not sent yet.)')}
- if(f.id==='epf'){const n=$('#e-name').value.trim(),un=$('#e-user').value.trim().toLowerCase();if(!n){$('#epe').textContent='Please enter your name.';return}if(!/^[a-z0-9_]{3,20}$/.test(un)){$('#epe').textContent='Username: 3–20 letters, numbers or _ only.';return}const P=prof();Object.assign(P,{username:un,board:$('#e-board').value,school:$('#e-school').value.trim(),city:$('#e-city').value.trim()});saveProf(P);st.user={...st.user,name:n};store.set('user',st.user);st.editOpen=false;rerender();toast('Profile saved.');return}
+ if(f.id==='epf'){const n=$('#e-name').value.trim(),un=$('#e-user').value.trim().toLowerCase();if(!n){$('#epe').textContent='Please enter your name.';return}if(!/^[a-z0-9_]{3,20}$/.test(un)){$('#epe').textContent='Username: 3–20 letters, numbers or _ only.';return}const P=prof();Object.assign(P,{username:un,board:$('#e-board').value,school:$('#e-school').value.trim(),city:$('#e-city').value.trim()});saveProf(P);st.user={...st.user,name:n};store.set('user',st.user);if(sb&&sbUid){sb.auth.updateUser({data:{name:n}});sb.from('profiles').update({name:n,updated_at:new Date().toISOString()}).eq('id',sbUid).then(()=>{})}st.editOpen=false;rerender();toast('Profile saved.');return}
+ if(f.id==='acf'&&sb){const v=$('#a-em').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){toast('Enter a valid email.');return}sb.auth.updateUser({email:v},{emailRedirectTo:SITE()}).then(({error})=>toast(error?niceErr(error):'Check both inboxes to confirm the new email.'));return}
  if(f.id==='acf'){const v=$('#a-em').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)&&!/^\d{10}$/.test(v.replace(/\D/g,''))){toast('Enter a valid email or 10-digit phone.');return}st.user={...st.user,email:v};store.set('user',st.user);toast('Updated.');return}
- if(f.id==='pwf'){if(!$('#pw-o').value){$('#pw-e').textContent='Enter your current password.';return}if($('#pw-n').value.length<6){$('#pw-e').textContent='New password needs at least 6 characters.';return}f.reset();$('#pw-e').textContent='';toast('Password changed. (Prototype)');return}
+ if(f.id==='pwf'){if(!$('#pw-o').value){$('#pw-e').textContent='Enter your current password.';return}if($('#pw-n').value.length<6){$('#pw-e').textContent='New password needs at least 6 characters.';return}
+  if(sb){const o=$('#pw-o').value,n=$('#pw-n').value;(async()=>{const r=await sb.auth.signInWithPassword({email:st.user.email,password:o});if(r.error){$('#pw-e').textContent='Current password is wrong.';return}const {error}=await sb.auth.updateUser({password:n});if(error){$('#pw-e').textContent=niceErr(error);return}f.reset();$('#pw-e').textContent='';toast('Password changed.')})();return}f.reset();$('#pw-e').textContent='';toast('Password changed. (Prototype)');return}
 });
-render();
+if(sb)cloudStart();else render();
 }
 </script>
 </body>
