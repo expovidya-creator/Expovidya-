@@ -1055,17 +1055,19 @@ function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f
 function ytPlay(el){const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};go();[300,800,1600,3000].forEach(d=>setTimeout(go,d))}
 st.likes=store.get('likes',{});st.saves=store.get('saves',{});
 const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,reelStart=0,reelPausedAt=0;
-function mini(){
- loadYT();const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
- return shell('mini',`<div class="rwrap"><div class="reels" id="reels" aria-label="Mini lessons. Swipe up for the next one.">${YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}">
-  <iframe id="ytf${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${i<2?'eager':'lazy'}"></iframe>
+/* Endless feed: one "round" = all channel videos + all sample reels. More rounds are added as you scroll, so the feed never ends. */
+let reelRound=0;const ROUND_MAX=4;
+function reelsRound(rd){
+ const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
+ return `${YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}" data-rd="${rd}">
+  <iframe id="ytf${rd}_${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${rd===0&&i<2?'eager':'lazy'}"></iframe>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button><span class="rhint" ${st.sound?'hidden':''}>Tap for sound</span>
   <div class="rmeta"><span class="pill rpill">ExpoVidya · YouTube</span><h2>${esc(v.title)}</h2><a href="${ytLink(v)}" target="_blank" rel="noopener" class="rlink">Watch on YouTube ›</a></div>
   <div class="rrail"><button data-like="${id}" class="${st.likes[id]?'on':''}" aria-pressed="${!!st.likes[id]}" aria-label="Like">${ic('heart',26,'#fff')}<span>${st.likes[id]?'Liked':'Like'}</span></button>
    <button data-save="${id}" class="${st.saves[id]?'on':''}" aria-pressed="${!!st.saves[id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[id]?'Saved':'Save'}</span></button>
    <button data-rshare="${id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
- </article>`}).join('')}${REELS.map((r,i)=>`<article class="reel" data-reel="${i}" style="--b1:${r.bg[0]};--b2:${r.bg[1]}">
+ </article>`}).join('')}${REELS.map((r,i)=>`<article class="reel" data-reel="${i}" data-rd="${rd}" style="--b1:${r.bg[0]};--b2:${r.bg[1]}">
   <div class="rprog"><i></i></div>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button><span class="rhint" ${st.sound?'hidden':''}>Tap for sound</span>
   <svg class="rscene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${r.svg}</svg>
@@ -1075,10 +1077,12 @@ function mini(){
    <button data-save="${r.id}" class="${st.saves[r.id]?'on':''}" aria-pressed="${!!st.saves[r.id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[r.id]?'Saved':'Save'}</span></button>
    <button data-rshare="${r.id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
- </article>`).join('')}
- <article class="reel rend" style="--b1:#111215;--b2:#2A2D33"><div style="margin:auto;text-align:center;color:#fff;padding:24px"><h2 style="font-size:26px">You're all caught up</h2><p style="opacity:.8;margin:8px 0 18px">More 3D mini lessons are being made.</p><button class="btn" data-rtop style="background:#fff;color:#111215">Watch again from the start</button></div></article></div>
+ </article>`).join('')}`}
+function mini(){
+ loadYT();reelRound=1;
+ return shell('mini',`<div class="rwrap"><div class="reels" id="reels" aria-label="Mini lessons. Swipe up for the next one. The feed keeps going.">${reelsRound(0)}</div>
  <div class="rnav desk"><button class="thm" data-rup aria-label="Previous">${ic('back',22)}</button><button class="thm" data-rdown aria-label="Next">${ic('back',22)}</button></div></div>
- <p class="tiny muted rnote">Videos from our YouTube channel + sample lessons · tap to pause · swipe up for next</p>`);
+ <p class="tiny muted rnote">Videos from our YouTube channel + sample lessons · tap to pause · swipe up for next · never ends</p>`);
 }
 function stopReels(){if(typeof hush==='function')hush();if(reelCur&&reelCur.dataset&&reelCur.dataset.yt)ytCmd(reelCur,'pauseVideo');cancelAnimationFrame(reelRaf);reelRaf=null;reelObs?.disconnect();reelObs=null;reelCur=null}
 const TTS='speechSynthesis' in window;let rVoice=null,rSpoken=-1,rBusy=false,rBusyUntil=0,rWord=-1;
@@ -1111,13 +1115,18 @@ function playReel(el){
 }
 function initReels(){
  stopReels();const box=document.getElementById('reels');if(!box)return;
- reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)playReel(e.target)})},{root:box,threshold:[.6]});
+ reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){playReel(e.target);reelsMore(box,e.target)}})},{root:box,threshold:[.6]});
  box.querySelectorAll('.reel').forEach(r=>reelObs.observe(r));
  box.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const el=e.target.closest('.reel');if(!el||el.classList.contains('rend'))return;
   if(el.dataset.yt){if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound)speechSynthesis.resume()}});
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
  box.tabIndex=0;
+}
+function reelsMore(box,el){
+ const all=box.querySelectorAll('.reel'),idx=[...all].indexOf(el);if(idx<0||all.length-idx>3)return;
+ const tmp=document.createElement('div');tmp.innerHTML=reelsRound(reelRound++);const add=[...tmp.children];add.forEach(n=>{box.appendChild(n);reelObs&&reelObs.observe(n)});
+ const old=reelRound-ROUND_MAX;if(old>=0){const gone=[...box.querySelectorAll('.reel[data-rd="'+old+'"]')];if(gone.length&&!gone.includes(el)){const off=el.offsetTop-box.scrollTop;box.style.scrollSnapType='none';gone.forEach(n=>{reelObs&&reelObs.unobserve(n);n.remove()});box.scrollTop=el.offsetTop-off;requestAnimationFrame(()=>box.style.scrollSnapType='')}}
 }
 function reelStep(d){const box=document.getElementById('reels');if(!box)return;box.scrollBy({top:d*box.clientHeight,behavior:reduceMo()?'auto':'smooth'})}
 
@@ -1199,8 +1208,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.sound!==undefined){if(!TTS&&!(reelCur&&reelCur.dataset.yt)){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('sound',st.sound);soundBtns();
   if(reelCur&&reelCur.dataset.yt){ytCmd(reelCur,st.sound?'unMute':'mute');if(st.sound)ytCmd(reelCur,'playVideo');toast(st.sound?'Sound on':'Sound off');return}
   if(st.sound){rVoice=rVoice||pickVoice();if(reelCur&&!reelCur.classList.contains('rend')){const r=REELS[+reelCur.dataset.reel],t=Math.max(0,performance.now()-reelStart),ci=Math.min(r.caps.length-1,Math.floor(t/(RDUR/r.caps.length)));rSpoken=ci;sayCap(r.caps[ci])}toast('Sound on')}else{hush();toast('Sound off')}return}
- if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);t.classList.toggle('on',st.likes[id]);t.setAttribute('aria-pressed',st.likes[id]);t.querySelector('span').textContent=st.likes[id]?'Liked':'Like';return}
- if(t.dataset.save){const id=t.dataset.save;st.saves[id]=!st.saves[id];store.set('saves',st.saves);t.classList.toggle('on',st.saves[id]);t.setAttribute('aria-pressed',st.saves[id]);t.querySelector('span').textContent=st.saves[id]?'Saved':'Save';toast(st.saves[id]?'Saved to your mini lessons.':'Removed from saved.');return}
+ if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.likes[id]);b.setAttribute('aria-pressed',st.likes[id]);b.querySelector('span').textContent=st.likes[id]?'Liked':'Like'});return}
+ if(t.dataset.save){const id=t.dataset.save;st.saves[id]=!st.saves[id];store.set('saves',st.saves);document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.saves[id]);b.setAttribute('aria-pressed',st.saves[id]);b.querySelector('span').textContent=st.saves[id]?'Saved':'Save'});toast(st.saves[id]?'Saved to your mini lessons.':'Removed from saved.');return}
  if(t.dataset.rshare){const yv=t.dataset.rshare.startsWith('yt-')?YTV.find(x=>'yt-'+x.id===t.dataset.rshare):null,r=yv||REELS.find(x=>x.id===t.dataset.rshare),v='ExpoVidya mini lesson: '+r.title+(yv?' '+ytLink(yv):'');try{navigator.clipboard.writeText(v).then(()=>toast('Copied. Share it with a friend.'),()=>toast('Share: '+r.title))}catch(_){toast('Share: '+r.title)}return}
  if(t.dataset.rtop!==undefined){document.getElementById('reels').scrollTo({top:0,behavior:'smooth'});return}
  if(t.dataset.rup!==undefined){reelStep(-1);return}
