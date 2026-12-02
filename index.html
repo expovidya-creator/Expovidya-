@@ -207,6 +207,7 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .rwrap{position:relative;width:min(100%,calc((100vh - 92px) * .5625));margin:0 auto}
 .reels{height:calc(100vh - 92px);overflow-y:auto;scroll-snap-type:y mandatory;border-radius:24px;width:100%;scrollbar-width:none;outline:none;overscroll-behavior:contain;background:#111215}
 .reels::-webkit-scrollbar{display:none}
+#reels.rbox{position:absolute;z-index:10;margin:0}#reels.rbox.parked{position:fixed;left:-300vw;top:0;visibility:hidden;pointer-events:none}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:linear-gradient(170deg,var(--b1),var(--b2));color:#fff;display:flex;cursor:pointer}
 .reel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:1;pointer-events:none}
 .reels.fresh{animation:rfresh .7s ease}@keyframes rfresh{0%{opacity:.2;transform:translateY(24px) scale(.98)}100%{opacity:1;transform:none}}
@@ -1057,19 +1058,19 @@ const ytClean=t=>String(t||'').replace(/\s*#\S+/g,'').trim()||'ExpoVidya lesson'
 function ytMerge(list){const seen=new Set(),out=[];[...list,...YT_SEED].forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);out.push({id:v.id,title:ytClean(v.title),short:v.short!==false})}});return out}
 YTV=ytMerge(YTV);
 let ytLoaded=false;
-function loadYT(){if(ytLoaded||!sb)return;ytLoaded=true;fetch(SB_URL+'/functions/v1/yt-feed',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.videos)||!j.videos.length)return;const nv=ytMerge(j.videos);const changed=nv.map(v=>v.id).join()!==YTV.map(v=>v.id).join();YTV=nv;store.set('ytv',YTV);if(changed&&location.hash==='#mini'){const box=document.getElementById('reels'),top=box?box.scrollTop:0;rerender();const b=document.getElementById('reels');if(b)b.scrollTop=top}}).catch(()=>{ytLoaded=false})}
+function loadYT(){if(ytLoaded||!sb)return Promise.resolve();ytLoaded=true;return fetch(SB_URL+'/functions/v1/yt-feed',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.videos)||!j.videos.length)return;const nv=ytMerge(j.videos);const changed=nv.map(v=>v.id).join()!==YTV.map(v=>v.id).join();YTV=nv;store.set('ytv',YTV);if(changed&&RBOX&&!document.getElementById('reelslot'))buildBox()}).catch(()=>{ytLoaded=false})}
 /* Get Mini ready in the background: fetch the channel list and the first thumbnails a moment after the site opens, so Mini opens instantly. */
-(window.requestIdleCallback||((f)=>setTimeout(f,1200)))(()=>{loadYT();YTV.slice(0,2).forEach(v=>{const im=new Image();im.src='https://i.ytimg.com/vi/'+v.id+'/oar2.jpg'})});
+function warmMini(){if(warmMini.on||!st.user)return;warmMini.on=1;(window.requestIdleCallback||((f)=>setTimeout(f,800)))(()=>{Promise.race([loadYT(),new Promise(r=>setTimeout(r,2500))]).then(()=>ensureBox())},{timeout:2000})}
 const ytLink=v=>'https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id;
 function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:f.id}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(_){}}
-function ytPlay(el){const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};el._fix=0;go();[300,800,1600,3000,5000].forEach(d=>setTimeout(go,d))}
+function ytPlay(el){el._warming=0;const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};el._fix=0;go();[300,800,1600,3000,5000].forEach(d=>setTimeout(go,d))}
 /* Autoplay guard: the current YouTube video always starts by itself (no play button to tap). If the browser blocks playing with sound, it plays muted and shows "Tap for sound". Videos off screen are kept paused. */
 window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d||!d.event)return;
  const f=[...document.querySelectorAll('.vreel iframe')].find(x=>x.contentWindow===e.source);if(!f)return;const el=f.closest('.reel'),want=el===reelCur&&!el.classList.contains('paused');
  const ps=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
- if(d.event==='onReady'){if(want)ytPlay(el);else ytCmd(el,'pauseVideo');return}
+ if(d.event==='onReady'){if(want)ytPlay(el);else if(el.dataset.warm&&!el._warmed){el._warmed=1;el._warming=1;ytCmd(el,'mute');ytCmd(el,'playVideo');setTimeout(()=>{if(el._warming){el._warming=0;if(el!==reelCur)ytCmd(el,'pauseVideo')}},8000)}else ytCmd(el,'pauseVideo');return}
  if(ps===1||ps===3)el.classList.add('ready');
- if(ps===null)return;if(!want){if(ps===1||ps===3)ytCmd(el,'pauseVideo');return}
+ if(ps===null)return;if(!want){if(ps===1){if(el._warming){el._warming=0;ytCmd(el,'pauseVideo');ytCmd(el,'seekTo',[0,true])}else ytCmd(el,'pauseVideo')}else if(ps===3&&!el._warming)ytCmd(el,'pauseVideo');return}
  if((ps===2||ps===5||ps===-1)&&(el._fix||0)<6){el._fix=(el._fix||0)+1;if(ps===2&&st.sound){st.sound=false;soundBtns()}ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}});
 st.likes=store.get('likes',{});st.saves=store.get('saves',{});
 const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,reelStart=0,reelPausedAt=0;
@@ -1078,7 +1079,7 @@ let reelRound=0;const ROUND_MAX=4;
 function reelsRound(rd){
  const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
  return `${YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}" data-rd="${rd}">
-  <iframe id="ytf${rd}_${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&autoplay=1&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${rd===0&&i<2?'eager':'lazy'}"${rd===0&&i===0?' fetchpriority="high"':''}></iframe>
+  <iframe id="ytf${rd}_${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&autoplay=0&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${rd===0&&i<2?'eager':'lazy'}"${rd===0&&i===0?' fetchpriority="high"':''}></iframe>
   <img class="rposter" src="https://i.ytimg.com/vi/${esc(v.id)}/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'" alt="" decoding="async" ${rd===0&&i===0?'fetchpriority="high"':'loading="lazy"'}><span class="rspin" aria-hidden="true"></span>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button><span class="rhint" ${st.sound?'hidden':''}>Tap for sound</span>
   <div class="rmeta"><span class="pill rpill">ExpoVidya · YouTube</span><h2>${esc(v.title)}</h2><a href="${ytLink(v)}" target="_blank" rel="noopener" class="rlink">Watch on YouTube ›</a></div>
@@ -1098,8 +1099,8 @@ function reelsRound(rd){
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
  </article>`).join('')}`}
 function mini(){
- loadYT();reelRound=1;
- return shell('mini',`<div class="rwrap"><div class="reels" id="reels" aria-label="Mini lessons. Swipe up for the next one. The feed keeps going.">${reelsRound(0)}</div>
+ loadYT();
+ return shell('mini',`<div class="rwrap"><div class="reels rslot" id="reelslot"></div>
  <div class="rnav desk"><button class="thm" data-rup aria-label="Previous">${ic('back',22)}</button><button class="thm" data-rdown aria-label="Next">${ic('back',22)}</button></div></div>
  <p class="tiny muted rnote">Videos from our YouTube channel + sample lessons · tap to pause · swipe up for next · never ends</p>`);
 }
@@ -1133,16 +1134,42 @@ function playReel(el){
   reelRaf=requestAnimationFrame(tick)};
  reelRaf=requestAnimationFrame(tick);
 }
-function initReels(){
- stopReels();const box=document.getElementById('reels');if(!box)return;
- reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){playReel(e.target);reelsMore(box,e.target)}})},{root:box,threshold:[.6]});
- box.querySelectorAll('.reel').forEach(r=>reelObs.observe(r));
+/* Mini is built ONCE in the background as soon as the website opens, and kept alive (it is never rebuilt when you change page).
+   The first 10 lessons load straight away (the first YouTube Shorts even buffer a little), so Mini opens instantly.
+   Lessons after the first 10 load as you scroll. Leaving Mini only pauses it; coming back continues where you were. */
+const PRELOAD=10,WARM=3;let RBOX=null,rboxRO=null;
+function buildBox(){
+ const onMini=!!document.getElementById('reelslot'),old=RBOX;
+ if(old){stopReels();rboxRO?.disconnect();old.remove();RBOX=null}
+ const box=document.createElement('div');box.id='reels';box.className='reels rbox parked';box.tabIndex=0;
+ box.setAttribute('aria-label','Mini lessons. Swipe up for the next one. The feed keeps going.');
+ reelRound=0;box.innerHTML=reelsRound(reelRound++);
+ while(box.querySelectorAll('.reel').length<PRELOAD+3)box.insertAdjacentHTML('beforeend',reelsRound(reelRound++));
+ let warm=0;
+ [...box.querySelectorAll('.reel')].forEach((r,i)=>{const f=r.querySelector('iframe'),im=r.querySelector('.rposter');
+  if(i<PRELOAD){if(f){f.loading='eager';if(i===0&&onMini)f.src=f.src.replace('autoplay=0','autoplay=1');if(warm++<WARM)r.dataset.warm='1'}if(im)im.loading='eager'}
+  else if(f)f.loading='lazy'});
  box.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const el=e.target.closest('.reel');if(!el||el.classList.contains('rend'))return;
   if(el.dataset.yt){if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound)speechSynthesis.resume()}});
- box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur)ytCmd(el,'pauseVideo')},t))},true);
+ box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur&&!el._warming)ytCmd(el,'pauseVideo')},t))},true);
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
- box.tabIndex=0;
+ box.setAttribute('inert','');box.setAttribute('aria-hidden','true');
+ document.body.appendChild(box);RBOX=box;return box}
+function ensureBox(){if(!RBOX&&st.user)buildBox();return RBOX}
+function placeBox(){if(!RBOX)return;const s=document.getElementById('reelslot');if(!s){RBOX.classList.add('parked');return}
+ const r=s.getBoundingClientRect();Object.assign(RBOX.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'});RBOX.classList.remove('parked')}
+addEventListener('resize',()=>{if(document.getElementById('reelslot'))placeBox()});
+function initReels(){
+ stopReels();rboxRO?.disconnect();rboxRO=null;
+ const slot=document.getElementById('reelslot');
+ if(!slot){if(RBOX){RBOX.querySelectorAll('.reel.play').forEach(r=>r.classList.remove('play'));RBOX.classList.add('parked');RBOX.setAttribute('inert','');RBOX.setAttribute('aria-hidden','true')}return}
+ const box=ensureBox();if(!box)return;
+ box.removeAttribute('inert');box.removeAttribute('aria-hidden');placeBox();requestAnimationFrame(placeBox);
+ if(window.ResizeObserver){rboxRO=new ResizeObserver(placeBox);rboxRO.observe(slot)}
+ reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){playReel(e.target);reelsMore(box,e.target)}})},{root:box,threshold:[.6]});
+ box.querySelectorAll('.reel').forEach(r=>reelObs.observe(r));
+ box.focus({preventScroll:true});
 }
 function reelsMore(box,el){
  const all=box.querySelectorAll('.reel'),idx=[...all].indexOf(el);if(idx<0||all.length-idx>3)return;
@@ -1177,6 +1204,7 @@ function render(){
  stopReels();document.body.dataset.page=h;
  $('#app').innerHTML=html;
  initShelf();initReels();
+ if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
  document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||h.replace('-',' '));
  if(scrollTop&&!render.keep)window.scrollTo(0,0);
  render.keep=false;
@@ -1191,7 +1219,7 @@ window.addEventListener('hashchange',render);
 let miniTap=0;
 function refreshMini(){const first=REELS[0].id;for(let i=REELS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[REELS[i],REELS[j]]=[REELS[j],REELS[i]]}
  if(REELS[0].id===first)REELS.push(REELS.shift());
- rerender();const box=document.getElementById('reels');if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
+ buildBox();initReels();const box=RBOX;if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,input');if(!t)return;
  if(t.matches('a[href="#mini"]')&&location.hash==='#mini'){e.preventDefault();const now=Date.now();if(now-miniTap<450){miniTap=0;refreshMini()}else miniTap=now;return}
