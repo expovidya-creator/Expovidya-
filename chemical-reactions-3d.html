@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Chemical Reactions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, clear science teacher; few hues, the atoms supply the colour
+   IDEA: a ball-and-stick molecular model kit on a lab bench
+   PICTURE: big live 3D canvas where atoms of the reactants slide into the products
+   COLOUR and TYPE: ExpoVidya charcoal #111215 + silver #C9CED6 on white; CPK atom colours as accents; Poppins + Inter
+   LAYOUT: brand bar, reaction chips, picture first, then equation + atom-count proof + notes */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111215);--ink:light-dark(#1A1C20,#ECEEF1);--mute:light-dark(#555B66,#A3A9B3);--line:light-dark(#DCDFE4,#2C3038);--panel:light-dark(#F5F6F8,#1A1C21);--bench:light-dark(#EEF0F3,#17191E);--chip:light-dark(#FFFFFF,#1F2228);--acc:light-dark(#111215,#C9CED6);--accInk:light-dark(#FFFFFF,#111215);--ok:light-dark(#1E7A4C,#6FD3A0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Poppins;font-size:20px}
+.brand b{font-weight:600;color:var(--mute)}
+.brand svg path,.brand svg rect{stroke:var(--ink)}
+.brand svg .fil{stroke:var(--mute)}
+.tag{font-size:13px;color:var(--mute)}
+h1{font-size:clamp(28px,4.4vw,44px);margin:10px 0 6px}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity}
+.chips button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;font:500 14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.chips button:focus-visible,.ctl button:focus-visible,input:focus-visible{outline:3px solid #6B7280;outline-offset:2px}
+.stage{position:relative;border-radius:22px;background:radial-gradient(120% 90% at 50% 20%,var(--panel),var(--bench));border:1px solid var(--line);overflow:hidden}
+.fig{position:relative;height:clamp(300px,min(56vh,92vw),540px);touch-action:none;cursor:grab}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:.05}
+.wm svg{width:min(46%,260px);height:auto}
+.wm path,.wm rect{stroke:var(--ink)}
+.side{position:absolute;top:14px;font:600 13px Poppins,sans-serif;color:var(--mute);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.side.l{left:14px}.side.r{right:14px}
+.hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+.ctl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);background:var(--chip);flex-wrap:wrap}
+.ctl button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
+.ctl button.main{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.ctl input{flex:1 1 180px;accent-color:#6B7280;height:44px}
+.pct{font:600 14px Inter;color:var(--mute);width:6.5em;white-space:nowrap}
+.eq{font-family:Poppins;font-size:clamp(20px,3.4vw,30px);font-weight:500;text-align:center;padding:18px 8px 4px;white-space:normal}
+.eq sub{font-size:.62em}
+.type{text-align:center;color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:18px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;border:1px solid rgba(0,0,0,.25)}
+.ok{color:var(--ok);font-weight:600}
+dl{margin:0}dt{font-weight:600;margin-top:10px}dt:first-child{margin-top:0}dd{margin:2px 0 0;color:var(--mute)}
+.trick{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px dashed var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;color:var(--mute);padding:4px 0 26px}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;font-size:13px;color:var(--mute)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.side{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><svg width="26" height="31" viewBox="0 0 100 118" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 76 C34 71 31 68 26 63 C20 57 14 50 14 38 C14 18 30 4 50 4 C70 4 86 18 86 38 C86 50 80 57 74 63 C69 68 66 71 66 76" stroke-width="5"/><path class="fil" d="M40.6 36 L50 57 L59.4 36 M50 57 L50 76" stroke-width="4"/><rect x="33" y="78" width="34" height="6.5" rx="2.6" stroke-width="4.5"/><rect x="35.5" y="87.5" width="29" height="6" rx="2.6" stroke-width="4.5"/><rect x="33" y="97" width="34" height="6.5" rx="2.6" stroke-width="4.5"/></svg><span>Expo<b>Vidya</b></span></div>
+ <span class="tag">SSLC Science · Chapters 1 &amp; 2</span>
+</header>
+<h1>Watch atoms rearrange in 3D</h1>
+<p class="lede">In a reaction no atom is made or lost — they only change partners. Pick a reaction, press Play, and drag the model to turn it around.</p>
+<nav class="chips" id="chips" aria-label="Choose a reaction"></nav>
+
+<div class="stage">
+ <div class="fig" id="fig" aria-label="3D model of the reaction">
+  <div class="wm" aria-hidden="true"><svg viewBox="0 0 100 118" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 76 C34 71 31 68 26 63 C20 57 14 50 14 38 C14 18 30 4 50 4 C70 4 86 18 86 38 C86 50 80 57 74 63 C69 68 66 71 66 76" stroke-width="2.4"/><path d="M40.6 36 L50 57 L59.4 36 M50 57 L50 76" stroke-width="1.7"/><rect x="33" y="78" width="34" height="6.5" rx="2.6" stroke-width="2.2"/><rect x="35.5" y="87.5" width="29" height="6" rx="2.6" stroke-width="2.2"/><rect x="33" y="97" width="34" height="6.5" rx="2.6" stroke-width="2.2"/></svg></div>
+  <canvas id="cv"></canvas>
+  <span class="side l" id="sideL">Reactants</span><span class="side r" id="sideR" hidden>Products</span>
+  <div class="hint">Drag to rotate the model</div>
+ </div>
+ <div class="ctl">
+  <button class="main" id="play" type="button">▶ Play</button>
+  <button id="back" type="button" aria-label="Back to reactants">↺</button>
+  <label for="t" class="pct" id="pct">Reactants</label>
+  <input id="t" type="range" min="0" max="1000" value="0" aria-label="Reaction progress">
+ </div>
+</div>
+
+<div class="eq" id="eq"></div>
+<p class="type" id="type"></p>
+
+<div class="grid">
+ <section class="card"><h2>Count the atoms</h2><table id="count"></table><p id="bal" class="ok" style="margin:10px 0 0"></p></section>
+ <section class="card"><h2>What you should know</h2><dl id="info"></dl><div class="trick" id="trick"></div></section>
+</div>
+<div class="legend" id="legend"></div>
+<footer>ExpoVidya · Free study help for Class 10 · Models are simplified: ionic solids are shown as single formula units, and sizes are not to scale.</footer>
+</div>
+
+<script>
+{
+const EL={H:['#F4F5F7',.32,'Hydrogen'],O:['#E0423A',.46,'Oxygen'],C:['#3A3F47',.48,'Carbon'],Cl:['#3CB371',.58,'Chlorine'],S:['#E8C23A',.56,'Sulphur'],Na:['#8E5BD8',.6,'Sodium'],Mg:['#2E9E6A',.6,'Magnesium'],Ca:['#7C9440',.64,'Calcium'],Fe:['#C2652B',.6,'Iron'],Cu:['#D08A4C',.6,'Copper'],Ba:['#1F9E9E',.68,'Barium'],Ag:['#AEB5C0',.6,'Silver'],Zn:['#7D8FA8',.58,'Zinc']};
+const METAL=new Set(['Na','Mg','Ca','Fe','Cu','Ba','Ag','Zn']);
+const T=.87;
+const tet=[[T,T,T],[T,-T,-T],[-T,T,-T],[-T,-T,T]];
+const SO4=(x=0,y=0)=>({a:[['S',x,y,0],...tet.map(d=>['O',x+d[0],y+d[1],d[2]])],b:[[0,1,2],[0,2,2],[0,3,1],[0,4,1]]});
+const join=(m,extra)=>{const n=m.a.length;return{a:[...m.a,...extra.a],b:[...m.b,...(extra.b||[]).map(([i,j,k])=>[i+n,j+n,k])]}};
+const M={
+ H2:{a:[['H',-.37,0,0],['H',.37,0,0]],b:[[0,1,1]]},
+ O2:{a:[['O',-.6,0,0],['O',.6,0,0]],b:[[0,1,2]]},
+ Cl2:{a:[['Cl',-1,0,0],['Cl',1,0,0]],b:[[0,1,1]]},
+ H2O:{a:[['O',0,.2,0],['H',.78,-.38,0],['H',-.78,-.38,0]],b:[[0,1,1],[0,2,1]]},
+ CO2:{a:[['C',0,0,0],['O',-1.2,0,0],['O',1.2,0,0]],b:[[0,1,2],[0,2,2]]},
+ Mg:{a:[['Mg',0,0,0]],b:[]},Fe:{a:[['Fe',0,0,0]],b:[]},Cu:{a:[['Cu',0,0,0]],b:[]},Ag:{a:[['Ag',0,0,0]],b:[]},Zn:{a:[['Zn',0,0,0]],b:[]},
+ MgO:{a:[['Mg',-.9,0,0],['O',.9,0,0]],b:[]},
+ CaO:{a:[['Ca',-1,0,0],['O',1,0,0]],b:[]},
+ CuO:{a:[['Cu',-.9,0,0],['O',.9,0,0]],b:[]},
+ AgCl:{a:[['Ag',-1.1,0,0],['Cl',1.1,0,0]],b:[]},
+ NaCl:{a:[['Na',-1.1,0,0],['Cl',1.1,0,0]],b:[]},
+ HCl:{a:[['H',-.7,0,0],['Cl',.6,0,0]],b:[[0,1,1]]},
+ NaOH:{a:[['Na',-1.5,0,0],['O',.5,0,0],['H',1.4,.45,0]],b:[[1,2,1]]},
+ CaCO3:{a:[['C',.7,0,0],['O',.7,1.25,0],['O',1.78,-.62,0],['O',-.38,-.62,0],['Ca',-2,-.3,0]],b:[[0,1,2],[0,2,1],[0,3,1]]},
+ BaCl2:{a:[['Ba',0,.4,0],['Cl',-2,-.5,0],['Cl',2,-.5,0]],b:[]},
+ CuSO4:join({a:[['Cu',-2.2,0,0]],b:[]},SO4(.3,0)),
+ FeSO4:join({a:[['Fe',-2.2,0,0]],b:[]},SO4(.3,0)),
+ ZnSO4:join({a:[['Zn',-2.2,0,0]],b:[]},SO4(.3,0)),
+ BaSO4:join({a:[['Ba',-2.3,0,0]],b:[]},SO4(.3,0)),
+ Na2SO4:join({a:[['Na',-1.6,1.9,0],['Na',1.6,-1.9,0]],b:[]},SO4(0,0)),
+ H2SO4:(()=>{const m=SO4(0,0);m.a.push(['H',1.45,1.45,1.25],['H',-1.45,-1.45,1.25]);m.b.push([1,5,1],[4,6,1]);return m})()
+};
+const R=[
+ {k:'Combination',name:'Burning hydrogen',L:[[2,'H2'],[1,'O2']],P:[[2,'H2O']],type:'Combination reaction · exothermic',see:'Hydrogen burns with a pop sound and water vapour forms.',life:'Hydrogen is a clean fuel; the only product is water.',trick:'Combination: many things → ONE product (A + B → AB).'},
+ {k:'Mg ribbon',name:'Burning magnesium',L:[[2,'Mg'],[1,'O2']],P:[[2,'MgO']],type:'Combination reaction · oxidation of magnesium',see:'Dazzling white flame; a white powder (magnesium oxide) is left.',life:'Used in fireworks and flares. Clean the ribbon first to remove the oxide layer.',trick:'Mg gains oxygen → it is oxidised (GO-LH: Gain Oxygen = oxidation).'},
+ {k:'Heat CaCO₃',name:'Heating limestone',L:[[1,'CaCO3']],P:[[1,'CaO'],[1,'CO2']],type:'Thermal decomposition · endothermic',heat:'heat',see:'Calcium carbonate breaks into quick lime and carbon dioxide gas.',life:'Making quick lime for cement and whitewash.',trick:'Decomposition: ONE substance → many. Opposite of combination.'},
+ {k:'Electrolysis',name:'Electrolysis of water',L:[[2,'H2O']],P:[[2,'H2'],[1,'O2']],type:'Electrolytic decomposition',heat:'electricity',see:'Bubbles at both electrodes; hydrogen volume is double the oxygen volume.',life:'Count the balls: 4 H make 2 H₂, 2 O make 1 O₂ — that is why the ratio is 2 : 1.',trick:'Cathode (−) gets hydrogen, the double-volume gas.'},
+ {k:'AgCl + light',name:'Silver chloride in sunlight',L:[[2,'AgCl']],P:[[2,'Ag'],[1,'Cl2']],type:'Photolytic decomposition',heat:'sunlight',see:'White silver chloride turns grey as silver forms.',life:'Used in black-and-white photography; silver salts are stored in dark bottles.',trick:'Decomposition needs energy: Heat, Light or Electricity (H-L-E).'},
+ {k:'Fe + CuSO₄',name:'Iron nail in copper sulphate',L:[[1,'Fe'],[1,'CuSO4']],P:[[1,'FeSO4'],[1,'Cu']],type:'Displacement reaction',see:'Blue solution turns light green; brown copper coats the iron nail.',life:'Iron is more reactive than copper, so it pushes copper out.',trick:'Watch the yellow S and red O group stay together — only the metal partner changes.'},
+ {k:'Double displ.',name:'Sodium sulphate + barium chloride',L:[[1,'Na2SO4'],[1,'BaCl2']],P:[[1,'BaSO4'],[2,'NaCl']],type:'Double displacement · precipitation',see:'A white precipitate of barium sulphate forms at once.',life:'Two compounds swap partners (AB + CD → AD + CB).',trick:'Double = two swaps: Na leaves SO₄ for Cl, Ba leaves Cl for SO₄.'},
+ {k:'CuO + H₂',name:'Copper oxide with hydrogen',L:[[1,'CuO'],[1,'H2']],P:[[1,'Cu'],[1,'H2O']],type:'Redox (oxidation–reduction)',heat:'heat',see:'Black copper oxide turns brown as copper metal forms.',life:'CuO loses oxygen (reduced); H₂ gains oxygen (oxidised).',trick:'Follow the red O ball: whoever gains it is oxidised, whoever loses it is reduced.'},
+ {k:'Zn + acid',name:'Zinc with dilute sulphuric acid',L:[[1,'Zn'],[1,'H2SO4']],P:[[1,'ZnSO4'],[1,'H2']],type:'Acid + metal → salt + hydrogen (displacement)',see:'Bubbles of hydrogen; the gas burns with a pop sound.',life:'The standard lab method to make hydrogen gas.',trick:'Acid + Metal → Salt + Hydrogen: "AM → SH".'},
+ {k:'Neutralisation',name:'Sodium hydroxide + hydrochloric acid',L:[[1,'NaOH'],[1,'HCl']],P:[[1,'NaCl'],[1,'H2O']],type:'Neutralisation (acid + base → salt + water)',see:'No visible change, but the mixture gets warm (exothermic).',life:'Antacids neutralise extra stomach acid the same way.',trick:'H from the acid + OH from the base = H₂O.'}
+];
+const fmt=s=>s.replace(/(\d+)/g,'<sub>$1</sub>');
+const fig=document.getElementById('fig'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const slider=document.getElementById('t'),pct=document.getElementById('pct'),playB=document.getElementById('play');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,atoms=[],bondsL=[],bondsP=[],labelsL=[],labelsP=[],t=0,yaw=-.35,pitch=.28,scale=40,playing=false,dragging=false,last=0;
+
+function layout(list){
+  const out=[];let mols=[];
+  list.forEach(([n,f])=>{for(let i=0;i<n;i++)mols.push(f)});
+  const w=mols.map(f=>{const xs=M[f].a.map(a=>a[1]);return Math.max(...xs)-Math.min(...xs)+1.6});
+  const total=w.reduce((a,b)=>a+b,0)+(mols.length-1)*.9;
+  let x=-total/2;
+  mols.forEach((f,i)=>{const m=M[f],xs=m.a.map(a=>a[1]),cx=x+w[i]/2-(Math.max(...xs)+Math.min(...xs))/2;
+    out.push({f,atoms:m.a.map(([e,ax,ay,az])=>({e,p:[ax+cx,ay,az]})),b:m.b,cx:x+w[i]/2});x+=w[i]+.9});
+  return out;
+}
+function ionic(atomsArr,idx){const links=[];
+  idx.forEach(i=>{const a=atomsArr[i];if(!METAL.has(a.e))return;
+    let best=-1,bd=1e9;idx.forEach(j=>{const b=atomsArr[j];if(METAL.has(b.e))return;const d=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2]);if(d<bd){bd=d;best=j}});
+    if(best>=0)links.push([i,best,0])});return links}
+function build(i){
+  const r=R[i],L=layout(r.L),P=layout(r.P);
+  const la=[],pa=[];bondsL=[];bondsP=[];labelsL=[];labelsP=[];
+  L.forEach(m=>{const base=la.length;m.atoms.forEach(a=>la.push(a));m.b.forEach(([x,y,k])=>bondsL.push([base+x,base+y,k]));bondsL.push(...ionic(la,m.atoms.map((_,k)=>base+k)));labelsL.push({x:m.cx,f:m.f})});
+  P.forEach(m=>{const base=pa.length;m.atoms.forEach(a=>pa.push(a));m.b.forEach(([x,y,k])=>bondsP.push([base+x,base+y,k]));bondsP.push(...ionic(pa,m.atoms.map((_,k)=>base+k)));labelsP.push({x:m.cx,f:m.f})});
+  // map product atoms to reactant atoms of the same element, left to right
+  const key=a=>a.p[0]+a.p[1]*.05;
+  const map=new Array(pa.length);
+  Object.keys(EL).forEach(e=>{
+    const li=la.map((a,k)=>k).filter(k=>la[k].e===e).sort((a,b)=>key(la[a])-key(la[b]));
+    const pi=pa.map((a,k)=>k).filter(k=>pa[k].e===e).sort((a,b)=>key(pa[a])-key(pa[b]));
+    pi.forEach((p,n)=>map[p]=li[n]);
+  });
+  atoms=la.map(a=>({e:a.e,from:a.p,to:a.p}));
+  pa.forEach((a,k)=>{atoms[map[k]].to=a.p});
+  bondsP=bondsP.map(([x,y,k])=>[map[x],map[y],k]);
+  // equation, counts, info
+  const side=list=>list.map(([n,f])=>(n>1?n:'')+fmt(f)).join(' + ');
+  const cond=r.heat?`<small style="font-size:.5em;vertical-align:super;color:var(--mute)"> ${r.heat}</small>`:'';
+  document.getElementById('eq').innerHTML=side(r.L)+' →'+cond+' '+side(r.P);
+  document.getElementById('type').textContent=r.name+' · '+r.type;
+  const cnt=(list)=>{const c={};list.forEach(([n,f])=>M[f].a.forEach(([e])=>c[e]=(c[e]||0)+n));return c};
+  const cl=cnt(r.L),cp=cnt(r.P),els=Object.keys(cl);
+  const ok=els.every(e=>cl[e]===cp[e]);
+  document.getElementById('count').innerHTML='<tr><th>Element</th><th class="n">Left</th><th class="n">Right</th></tr>'+els.map(e=>`<tr><td><span class="dot" style="background:${EL[e][0]}"></span>${EL[e][2]} (${e})</td><td class="n">${cl[e]}</td><td class="n">${cp[e]}</td></tr>`).join('');
+  document.getElementById('bal').textContent=ok?'✓ Same number of each atom on both sides — the equation is balanced.':'Not balanced';
+  document.getElementById('info').innerHTML=`<dt>What you see</dt><dd>${r.see}</dd><dt>Why it matters</dt><dd>${r.life}</dd>`;
+  document.getElementById('trick').innerHTML='<b>Memory trick:</b> '+r.trick;
+  document.getElementById('legend').innerHTML=els.map(e=>`<span><span class="dot" style="background:${EL[e][0]}"></span>${EL[e][2]}</span>`).join('');
+  [...document.querySelectorAll('.chips button')].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  // scale to fit
+  let ext=1;atoms.forEach(a=>{ext=Math.max(ext,Math.abs(a.from[0])+.8,Math.abs(a.to[0])+.8,Math.abs(a.from[1])*1.8+.8,Math.abs(a.to[1])*1.8+.8)});
+  fitExt=ext;resize();
+  setT(0);
+}
+let fitExt=4;
+document.getElementById('chips').innerHTML=R.map((r,i)=>`<button type="button" aria-pressed="false">${r.k}</button>`).join('');
+[...document.querySelectorAll('.chips button')].forEach((b,i)=>b.addEventListener('click',()=>{cur=i;playing=false;playB.textContent='▶ Play';build(i)}));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function setT(v){t=Math.max(0,Math.min(1,v));slider.value=Math.round(t*1000);
+  pct.textContent=t<.02?'Reactants':t>.98?'Products':Math.round(t*100)+'%';
+  document.getElementById('sideL').hidden=t>.5;document.getElementById('sideR').hidden=t<=.5;}
+function resize(){const r=fig.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
+  scale=Math.min(r.width/(2*fitExt+1.2),r.height/4.4,95)}
+const ro=new ResizeObserver(resize);ro.observe(fig);
+function proj(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1]*cp-z*sp;z=p[1]*sp+z*cp;
+  const f=12/(12-z*.9),r=fig.getBoundingClientRect();return{x:r.width/2+x*scale*f,y:r.height/2-y*scale*f+10,z,f}}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=k>0?255:0;k=Math.abs(k);return`rgb(${r+(m-r)*k|0},${g+(m-g)*k|0},${b+(m-b)*k|0})`}
+function draw(){
+  const r=fig.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+  const e=ease(t),lift=Math.sin(Math.PI*e)*1.4;
+  const pos=atoms.map((a,i)=>{const p=[0,1,2].map(k=>a.from[k]+(a.to[k]-a.from[k])*e);p[2]+=lift*((i%2)?1:-1)*.6;p[1]+=lift*.25;return p});
+  const P=pos.map(proj);
+  const items=[];
+  const add=(list,alpha)=>{if(alpha<=.01)return;list.forEach(([i,j,k])=>items.push({z:(P[i].z+P[j].z)/2-.01,bond:[i,j,k],alpha}))};
+  add(bondsL,1-Math.min(1,e*2.2));add(bondsP,Math.max(0,e*2.2-1.2));
+  atoms.forEach((a,i)=>items.push({z:P[i].z,atom:i}));
+  items.sort((a,b)=>(a.bond?0:1)-(b.bond?0:1)||a.z-b.z);
+  const dark=getComputedStyle(document.body).color.includes('236');
+  items.forEach(it=>{
+    if(it.bond){const[i,j,k]=it.bond,A=P[i],B=P[j];ctx.globalAlpha=it.alpha;ctx.lineCap='round';
+      if(k===0){ctx.setLineDash([3,5]);ctx.strokeStyle=dark?'#8A919C':'#9AA1AB';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.setLineDash([])}
+      else{const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,off=k===2?scale*.09:0;
+        for(const s of k===2?[-1,1]:[0]){ctx.strokeStyle=dark?'#5A606B':'#7A818C';ctx.lineWidth=scale*.16*A.f;ctx.beginPath();ctx.moveTo(A.x+nx*off*s,A.y+ny*off*s);ctx.lineTo(B.x+nx*off*s,B.y+ny*off*s);ctx.stroke();
+          ctx.strokeStyle=dark?'#9BA2AD':'#C9CED6';ctx.lineWidth=scale*.06*A.f;ctx.stroke()}}
+      ctx.globalAlpha=1}
+    else{const i=it.atom,p=P[i],[col,rad]=EL[atoms[i].e],rr=rad*scale*p.f;
+      ctx.fillStyle='rgba(0,0,0,.10)';ctx.beginPath();ctx.ellipse(p.x+rr*.15,p.y+rr*.95,rr*.8,rr*.22,0,0,7);ctx.fill();
+      const g=ctx.createRadialGradient(p.x-rr*.35,p.y-rr*.4,rr*.1,p.x,p.y,rr);
+      g.addColorStop(0,shade(col,.7));g.addColorStop(.45,col);g.addColorStop(1,shade(col,-.45));
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,rr,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1;ctx.stroke();
+      if(rr>11){ctx.fillStyle=atoms[i].e==='H'||atoms[i].e==='Ag'||atoms[i].e==='S'?'#1A1C20':'#fff';ctx.font=`600 ${Math.max(10,rr*.62)}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(atoms[i].e,p.x,p.y+1)}}
+  });
+  // molecule labels
+  const lab=(list,alpha)=>{if(alpha<=.02)return;ctx.globalAlpha=alpha;ctx.fillStyle=dark?'#A3A9B3':'#555B66';ctx.font='500 14px Poppins,sans-serif';ctx.textAlign='center';
+    list.forEach(l=>{const q=proj([l.x,-2.15,0]);ctx.fillText(l.f.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]),q.x,q.y)});ctx.globalAlpha=1};
+  lab(labelsL,1-Math.min(1,e*3));lab(labelsP,Math.max(0,e*3-2));
+}
+function frame(ts){const dt=Math.min(50,ts-(last||ts));last=ts;
+  if(playing){setT(t+dt/2600);if(t>=1){playing=false;playB.textContent='▶ Play'}}
+  if(!dragging&&!reduce)yaw+=dt*.00018;
+  draw();requestAnimationFrame(frame)}
+playB.addEventListener('click',()=>{if(t>=1)setT(0);playing=!playing;playB.textContent=playing?'❚❚ Pause':'▶ Play'});
+document.getElementById('back').addEventListener('click',()=>{playing=false;playB.textContent='▶ Play';setT(0)});
+slider.addEventListener('input',()=>{playing=false;playB.textContent='▶ Play';setT(slider.value/1000)});
+let px=0,py=0;
+fig.addEventListener('pointerdown',ev=>{dragging=true;px=ev.clientX;py=ev.clientY;fig.setPointerCapture(ev.pointerId);fig.style.cursor='grabbing'});
+fig.addEventListener('pointermove',ev=>{if(!dragging)return;yaw+=(ev.clientX-px)*.01;pitch=Math.max(-1.3,Math.min(1.3,pitch+(ev.clientY-py)*.01));px=ev.clientX;py=ev.clientY});
+const up=()=>{dragging=false;fig.style.cursor='grab'};fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='ArrowLeft')yaw-=.15;if(ev.key==='ArrowRight')yaw+=.15});
+build(0);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
