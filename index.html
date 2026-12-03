@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="dns-prefetch" href="https://www.google.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Kannada:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly study companion for Class 10 — clear, calm, encouraging.
    IDEA: a well-kept school notebook and timetable that opens into lessons.
@@ -281,6 +281,32 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 }
 @media(max-width:600px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Kannada audio lessons */
+.kn{font-family:'Noto Sans Kannada',Inter,sans-serif}
+.klist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
+.klc{display:flex;flex-direction:row;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.klc:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+.klc img{width:120px;height:auto;align-self:flex-start;flex:none;aspect-ratio:768/1376;object-fit:cover;display:block;background:#E9E2D2}
+.klc .kb{padding:16px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;flex:1}
+.klc h3{font-size:22px;margin:0}
+.kpl{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:center}
+.kcov{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18);background:#E9E2D2;max-width:420px;width:100%;margin:0 auto}
+.kcov img{display:block;width:100%;height:auto;transform-origin:50% 55%}
+.kcov.on img{animation:kzoom 24s ease-in-out infinite alternate}
+@keyframes kzoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.kcov.on img{animation:none}}
+.kctl{display:flex;flex-direction:column;gap:14px}
+.kseek{width:100%;accent-color:#7B5EA7;height:28px}
+.ktime{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.kbtns{display:flex;align-items:center;justify-content:center;gap:18px}
+.kbtn{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:600 13px Inter}
+.kplay{width:72px;height:72px;border:0;background:#7B5EA7;color:#fff;box-shadow:0 10px 24px rgba(123,94,167,.35)}
+.kplay svg{width:30px;height:30px}.kplay svg path{fill:currentColor}
+.keq{display:inline-flex;gap:3px;align-items:flex-end;height:14px}.keq i{width:3px;background:#7B5EA7;border-radius:2px;height:4px}
+.kcov.on~* .keq i,.kpl.on .keq i{animation:keq .9s ease-in-out infinite alternate}.keq i:nth-child(2){animation-delay:.3s!important}.keq i:nth-child(3){animation-delay:.6s!important}
+@keyframes keq{from{height:3px}to{height:14px}}
+@media(max-width:760px){.kpl{grid-template-columns:1fr;gap:16px}.kcov{max-width:min(300px,21vh)}.kctl>.tiny{display:none}.kpl{padding:16px}.kbtns{gap:12px}.kbtn{width:48px;height:48px}.kplay{width:68px;height:68px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -360,7 +386,7 @@ const I={download:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h1
  bulb:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.8.6 1.2 1.4 1.2 2.3V16h5v-.2c0-.9.4-1.7 1.2-2.3A6.2 6.2 0 0 0 12 2.8z"/>',
  heart:'<path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.6 3.7 4 6.9C19 15.6 12 20 12 20z"/>',
  bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
- play:'<path d="M8 5v14l11-7z"/>',
+ play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.2"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -471,7 +497,7 @@ function landing(){
  <div class="grid g3" style="margin-top:18px">
   <div class="card"><span class="pill" style="background:var(--soft);border:1px solid var(--line)">Coming soon</span><h3 style="font-size:18px;margin-top:10px">PUC (1st and 2nd)</h3><p class="muted small">Science and Commerce streams.</p></div>
   <div class="card"><span class="pill" style="background:var(--soft);border:1px solid var(--line)">Coming soon</span><h3 style="font-size:18px;margin-top:10px">Degree</h3><p class="muted small">BCom, engineering and more.</p></div>
-  <div class="card"><span class="pill" style="background:var(--soft);border:1px solid var(--line)">Coming soon</span><h3 style="font-size:18px;margin-top:10px">Kannada audio poems and stories</h3><p class="muted small">Listen and learn through storytelling.</p></div>
+  <div class="card"><span class="pill" style="background:#7B5EA7;color:#fff">New</span><h3 style="font-size:18px;margin-top:10px">Kannada audio lessons</h3><p class="muted small">Listen and learn through storytelling. More lessons coming soon.</p></div>
  </div></div></section>
 
  <section class="band" id="faq" style="background:var(--off)"><div class="wrap" style="max-width:800px"><h2>Questions</h2>
@@ -651,6 +677,69 @@ function gameView(k){
  <div class="mem">${m.cards.map((c,i)=>{const d=m.done.includes(c.id),u=m.up.includes(i);return `<button data-card="${i}" class="${d?'done':u?'up':''}" aria-label="${d||u?esc(c.t):'Hidden card'}">${d||u?esc(c.t):'?'}</button>`}).join('')}</div></section>
  <p class="tiny muted">More games for every chapter are on the way.</p>`;
 }
+/* ---------- Kannada audio lessons ---------- */
+const KAN=[
+ {id:'vyaghra-geethe',title:'ವ್ಯಾಘ್ರಗೀತೆ',en:'Vyaghra Geethe',author:'ಎ. ಎನ್. ಮೂರ್ತಿರಾವ್',kind:'ಲಲಿತ ಪ್ರಬಂಧ',book:'ಸಿರಿ ಕನ್ನಡ · ೧೦ನೇ ತರಗತಿ',dur:1101,
+  src:'content/kannada/vyaghra-geethe.m4a',cover:'content/kannada/img/vyaghra-geethe.jpg',art:'content/kannada/img/vyaghra-geethe-512.jpg'}
+];
+const kPos=id=>{try{return JSON.parse(localStorage.getItem('ev-kpos-'+id))||{t:0,d:0}}catch(e){return {t:0,d:0}}};
+const kSave=(id,v)=>{try{localStorage.setItem('ev-kpos-'+id,JSON.stringify(v))}catch(e){}};
+const kFmt=x=>{x=Math.max(0,Math.floor(x||0));const m=Math.floor(x/60),s=x%60;return m+':'+String(s).padStart(2,'0')};
+function kannada(){
+ return shell('subjects',`${backLink('subjects','My subjects')}<div class="top"><div><span class="muted small kn">ಸಿರಿ ಕನ್ನಡ · Class 10</span><h1>Kannada</h1></div></div>
+ <p class="muted" style="max-width:60ch;margin-top:-6px">Listen to each lesson explained as an audio story. Tap a lesson to play — it remembers where you stopped.</p>
+ <div class="klist">${KAN.map(l=>{const p=kPos(l.id),pc=p.d?100:Math.min(100,Math.round(p.t/l.dur*100));return `<a class="klc" href="#kannada-${l.id}"><img src="${l.cover}" alt="${l.en} cover" loading="lazy" width="768" height="1376">
+  <div class="kb"><span class="row small" style="gap:6px;color:#7B5EA7;font-weight:600">${ic('vol',16)} Audio lesson · ${Math.round(l.dur/60)} min</span><h3 class="kn">${l.title}</h3><span class="small muted kn">${l.author} · ${l.kind}</span>
+  ${pc?`<div class="bar" style="margin-top:6px"><i style="width:${pc}%;background:#7B5EA7"></i></div><span class="tiny muted">${p.d?'Finished — listen again':'Continue from '+kFmt(p.t)}</span>`:''}</div></a>`}).join('')}
+  <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:6px;border-style:dashed"><span class="pill" style="background:var(--soft);border:1px solid var(--line);align-self:flex-start">Coming soon</span><h3 style="font-size:18px">More poems and stories</h3><p class="muted small">New Kannada audio lessons will appear here.</p></div>
+ </div>`);
+}
+function kanPlayer(id){
+ const l=KAN.find(x=>x.id===id);if(!l)return kannada();
+ return shell('subjects',`${backLink('kannada','Kannada')}
+ <section class="card kpl" id="kpl" data-k="${l.id}">
+  <div class="kcov" id="kcov"><img src="${l.cover}" alt="${l.en} — ${l.author}" width="768" height="1376"></div>
+  <div class="kctl">
+   <div><span class="small muted kn">${l.book}</span><h1 class="kn" style="font-size:clamp(30px,4vw,42px);margin:6px 0 4px">${l.title}</h1><p class="muted kn">${l.author} · ${l.kind}</p></div>
+   <span class="row small" style="gap:8px;color:#7B5EA7;font-weight:600"><span class="keq" aria-hidden="true"><i></i><i></i><i></i></span><span id="kst">Audio lesson · ${kFmt(l.dur)}</span></span>
+   <audio id="kau" preload="metadata" src="${l.src}"></audio>
+   <div><input type="range" class="kseek" id="kseek" min="0" max="${l.dur}" step="1" value="0" aria-label="Seek"><div class="ktime small muted"><span id="kcur">0:00</span><span id="kdur">${kFmt(l.dur)}</span></div></div>
+   <div class="kbtns">
+    <button class="kbtn" id="kspd" aria-label="Playback speed">1×</button>
+    <button class="kbtn" id="kb10" aria-label="Back 10 seconds">−10</button>
+    <button class="kbtn kplay" id="kpp" aria-label="Play">${ic('play',30)}</button>
+    <button class="kbtn" id="kf10" aria-label="Forward 10 seconds">+10</button>
+    <a class="kbtn" href="${l.src}" download="ExpoVidya-${l.en.replace(/\s+/g,'-')}.m4a" aria-label="Download audio">${ic('download',20)}</a>
+   </div>
+   <p class="tiny muted" style="text-align:center">Keeps playing with the screen locked · picture shows on your lock screen</p>
+  </div>
+ </section>`);
+}
+let KAU=null;
+function kanStop(){if(KAU){try{KAU.pause()}catch(e){}KAU=null}if('mediaSession'in navigator){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}}}
+function initKan(){
+ const box=document.getElementById('kpl');if(!box)return;
+ const l=KAN.find(x=>x.id===box.dataset.k),a=document.getElementById('kau'),pp=document.getElementById('kpp'),sk=document.getElementById('kseek'),cur=document.getElementById('kcur'),du=document.getElementById('kdur'),cov=document.getElementById('kcov'),sp=document.getElementById('kspd'),kst=document.getElementById('kst');
+ KAU=a;const P=kPos(l.id);let seeking=false,last=0;const abs=u=>new URL(u,location.href).href;
+ if(P.t>5&&!P.d){a.currentTime=P.t;cur.textContent=kFmt(P.t);sk.value=P.t;kst.textContent='Continue from '+kFmt(P.t)}
+ a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)){sk.max=Math.floor(a.duration);du.textContent=kFmt(a.duration)}if(P.t>5&&!P.d&&a.currentTime<1)a.currentTime=P.t});
+ const ui=()=>{const on=!a.paused;pp.innerHTML=ic(on?'pause':'play',30);pp.setAttribute('aria-label',on?'Pause':'Play');cov.classList.toggle('on',on);box.classList.toggle('on',on);
+  if(on)kst.textContent='Now playing';if('mediaSession'in navigator)try{navigator.mediaSession.playbackState=on?'playing':'paused'}catch(e){}};
+ const meta=()=>{if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:l.title+' · '+l.en,artist:l.author,album:'ExpoVidya · '+l.book,artwork:[{src:abs(l.art),sizes:'512x512',type:'image/jpeg'},{src:abs(l.cover),sizes:'768x1376',type:'image/jpeg'}]});
+  const ms=navigator.mediaSession,h=(n,f)=>{try{ms.setActionHandler(n,f)}catch(e){}};h('play',()=>a.play());h('pause',()=>a.pause());h('seekbackward',d=>{a.currentTime=Math.max(0,a.currentTime-(d.seekOffset||10))});h('seekforward',d=>{a.currentTime=Math.min(a.duration||l.dur,a.currentTime+(d.seekOffset||10))});h('seekto',d=>{a.currentTime=d.seekTime})}catch(e){}};
+ const save=()=>kSave(l.id,{t:Math.floor(a.currentTime),d:P.d&&a.currentTime<5?1:0});
+ a.addEventListener('play',()=>{meta();ui()});a.addEventListener('pause',()=>{ui();save()});
+ a.addEventListener('waiting',()=>{kst.textContent='Loading…'});a.addEventListener('playing',()=>{kst.textContent='Now playing'});
+ a.addEventListener('timeupdate',()=>{if(!seeking){sk.value=a.currentTime;cur.textContent=kFmt(a.currentTime)}const n=Date.now();if(n-last>5000){last=n;save()}
+  if('mediaSession'in navigator&&navigator.mediaSession.setPositionState&&isFinite(a.duration))try{navigator.mediaSession.setPositionState({duration:a.duration,playbackRate:a.playbackRate,position:Math.min(a.currentTime,a.duration)})}catch(e){}});
+ a.addEventListener('ended',()=>{P.d=1;kSave(l.id,{t:0,d:1});ui();kst.textContent='Finished — well done!';toast('Lesson finished')});
+ a.addEventListener('error',()=>{kst.textContent='Could not load the audio. Check your internet and try again.'});
+ pp.addEventListener('click',()=>{if(a.paused){const r=a.play();r&&r.catch(()=>{kst.textContent='Tap play again to start'})}else a.pause()});
+ document.getElementById('kb10').addEventListener('click',()=>{a.currentTime=Math.max(0,a.currentTime-10)});
+ document.getElementById('kf10').addEventListener('click',()=>{a.currentTime=Math.min(a.duration||l.dur,a.currentTime+10)});
+ const R=[1,1.25,1.5,.75];let ri=0;sp.addEventListener('click',()=>{ri=(ri+1)%R.length;a.playbackRate=R[ri];sp.textContent=R[ri]+'×'});
+ sk.addEventListener('input',()=>{seeking=true;cur.textContent=kFmt(sk.value)});sk.addEventListener('change',()=>{a.currentTime=+sk.value;seeking=false});
+}
 function papers(){
  return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board</span><h1>Previous year papers</h1></div></div>
  <section class="card"><p class="muted small" style="margin-bottom:14px">Every paper solved step by step, in simple words.</p><div class="list">${PAPERS.map(p=>`<button class="li" data-paper style="background:var(--card);width:100%;text-align:left"><span><strong>${p[0]}</strong> · ${p[1]}</span><span class="pill" style="background:var(--cream);color:var(--creamink)">Solutions coming soon</span></button>`).join('')}</div></section>`);
@@ -673,7 +762,7 @@ function help(){
  <h3 style="font-size:17px;margin:18px 0 4px">Common questions</h3>
  <details><summary>How do I mark a chapter done?</summary><p>Open a subject and tap "Mark done" next to the chapter.</p></details>
  <details><summary>Where are the videos?</summary><p>They're being made now and will appear under Videos in each subject.</p></details>
- <details><summary>Can I study in Kannada?</summary><p>Kannada audio poems and storytelling lessons are coming soon.</p></details></section></div>`);
+ <details><summary>Can I study in Kannada?</summary><p>Kannada audio lessons have started — open Kannada in My subjects. More poems and stories are coming soon.</p></details></section></div>`);
 }
 function profile(tab='overview'){
  const u=st.user||{},P=prof(),dl=daysLeft();
@@ -941,11 +1030,11 @@ const SHELF=[
  {k:'science',title:'Science',sub:'Physics, chemistry and biology',col:'#1F9D7A',href:'#science'},
  {k:'maths',title:'Maths',sub:'Numbers, algebra and geometry',col:'#D18B0B',href:'#maths'},
  {k:'social',title:'Social Science',sub:'History, geography, civics, economics',col:'#E4572E',href:'#social'},
- {k:'kannada',title:'Kannada',sub:'Audio poems and stories',col:'#7B5EA7',soon:true},
+ {k:'kannada',title:'Kannada',sub:'Audio lessons and stories',col:'#7B5EA7',href:'#kannada'},
  {k:'papers',title:'Previous papers',sub:'Solved step by step',col:'#4F5666',href:'#papers'}
 ];
 st.sIdx=st.sIdx||0;
-const shelfIndex=it=>it.soon?['Audio poems','Storytelling lessons','Read-along with meanings','Coming soon']:it.k==='papers'?PAPERS.map(p=>p[0]+' · '+p[1]):SUB[it.k].chapters;
+const shelfIndex=it=>it.soon?['Coming soon']:it.k==='kannada'?KAN.map(l=>l.title+' (audio)').concat(['More lessons coming soon']):it.k==='papers'?PAPERS.map(p=>p[0]+' · '+p[1]):SUB[it.k].chapters;
 function subjects(){
  return shell('subjects',`<div class="top"><div><span class="muted small">Class 10</span><h1>My subjects</h1></div><div class="row" style="gap:8px"><button class="thm" data-ssearch aria-label="Search topics" aria-expanded="false">${ic('search',20)}</button><a class="thm" href="#help" aria-label="Help">${ic('help',20)}</a></div></div>
  <div id="ssearch" hidden class="card" style="padding:16px"><label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;height:52px">${ic('search',18)}<input id="sq" type="search" placeholder="Search a chapter, topic or question" aria-label="Search a chapter, topic or question" autocomplete="off" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;height:100%"></label>
@@ -954,7 +1043,7 @@ function subjects(){
   <div class="shelf" id="shelf" tabindex="0" aria-roledescription="carousel" aria-label="Subjects. Use left and right arrow keys to browse, Enter to open.">
    ${SHELF.map((s,i)=>`<div class="bk" data-bk="${i}" role="group" aria-label="${s.title}"><div class="pg">${(s.soon?['Coming soon']:shelfIndex(s).slice(0,7)).map((c,j)=>`<span>${s.soon?'':(j+1)+'. '}${esc(c)}</span>`).join('')}</div>
     <div class="cov"><div class="cvt"><h3>${s.title}</h3><p>${s.sub}</p></div><svg class="cva" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[s.k]}</svg>
-    <span class="cvb" style="background:${s.col}">${SUB[s.k]?prog(s.k)+'%':s.soon?'Soon':PAPERS.length}</span><span class="spine" style="background:${s.col}"></span></div></div>`).join('')}
+    <span class="cvb" style="background:${s.col}">${SUB[s.k]?prog(s.k)+'%':s.soon?'Soon':s.k==='kannada'?KAN.length:PAPERS.length}</span><span class="spine" style="background:${s.col}"></span></div></div>`).join('')}
   </div>
   <button class="nav-arr l" data-sprev aria-label="Previous subject">${ic('back',22)}</button><button class="nav-arr r" data-snext aria-label="Next subject">${ic('back',22)}</button>
   <div class="deskwrap" id="deskart" aria-hidden="true"><svg viewBox="0 0 640 250" preserveAspectRatio="xMidYMax meet">
@@ -993,7 +1082,7 @@ function shelfFx(){const sh=document.getElementById('shelf');if(!sh||reduceMo())
 function shelfTo(pos){st.sPos=pos;if(!document.getElementById('shelf')){st.sIdx=((Math.round(pos)%SHELF.length)+SHELF.length)%SHELF.length;rerender();return}shelfFx();layoutShelf(true);syncShelfInfo()}
 function shelfGo(i){const n=SHELF.length,cur=((Math.round(st.sPos)%n)+n)%n;let d=((i-cur)%n+n)%n;if(d>n/2)d-=n;shelfTo(Math.round(st.sPos)+d)}
 function shelfStep(d){shelfTo(Math.round(st.sPos)+d)}
-function openBook(i){const it=SHELF[i];if(!it||it.soon){toast('Kannada audio poems and stories are coming soon.');return}location.hash=it.href}
+function openBook(i){const it=SHELF[i];if(!it||it.soon){toast('Coming soon.');return}location.hash=it.href}
 function initShelf(){
  const sh=document.getElementById('shelf');if(!sh)return;
  layoutShelf(false);const si=document.getElementById('shinfo');if(si){si.dataset.i=st.sIdx;
@@ -1017,11 +1106,11 @@ function initShelf(){
  sh.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();shelfStep(1)}if(e.key==='ArrowLeft'){e.preventDefault();shelfStep(-1)}if(e.key==='Enter')openBook(st.sIdx)});
 }
 function shelfInfo(){const it=SHELF[st.sIdx],idx=shelfIndex(it),isSub=!!SUB[it.k],p=isSub?prog(it.k):0;return `
-  <div><span class="pill" style="background:${it.col};color:#fff">${it.soon?'Coming soon':isSub?'Class 10':'Practice'}</span>
+  <div><span class="pill" style="background:${it.col};color:#fff">${it.soon?'Coming soon':isSub||it.k==='kannada'?'Class 10':'Practice'}</span>
    <h2 style="font-size:clamp(26px,3vw,34px);margin:10px 0 4px">${it.title}</h2><p class="muted">${it.sub}</p>
    ${isSub?`<div class="bar" style="margin:16px 0 6px"><i style="width:${p}%;background:${it.col}"></i></div><p class="small muted">${p}% of ${SUB[it.k].chapters.length} chapters done</p>`:''}
-   <div class="row" style="margin-top:16px">${it.soon?`<button class="btn b-ghost" data-soon>Notify me</button>`:`<button class="btn b-navy" data-openbk="${st.sIdx}">${ic('book',18)} Open ${isSub?'book':'papers'}</button>`}</div></div>
-  <div><h3 style="font-size:16px;margin-bottom:10px">${isSub?'Index':it.k==='papers'?'Papers':"What's coming"}</h3><ol class="idx">${idx.slice(0,isSub?6:6).map((c,j)=>`<li${isSub&&st.done[it.k+'-'+j]?' class="y"':''}><span>${isSub?j+1:'•'}</span>${esc(c)}</li>`).join('')}</ol>${isSub&&idx.length>6?`<p class="tiny muted" style="margin-top:6px">+ ${idx.length-6} more chapters inside</p>`:''}</div>
+   <div class="row" style="margin-top:16px">${it.soon?`<button class="btn b-ghost" data-soon>Notify me</button>`:`<button class="btn b-navy" data-openbk="${st.sIdx}">${ic(it.k==='kannada'?'play':'book',18)} ${it.k==='kannada'?'Listen':'Open '+(isSub?'book':'papers')}</button>`}</div></div>
+  <div><h3 style="font-size:16px;margin-bottom:10px">${isSub?'Index':it.k==='papers'?'Papers':it.k==='kannada'?'Lessons':"What's coming"}</h3><ol class="idx">${idx.slice(0,isSub?6:6).map((c,j)=>`<li${isSub&&st.done[it.k+'-'+j]?' class="y"':''}><span>${isSub?j+1:'•'}</span>${esc(c)}</li>`).join('')}</ol>${isSub&&idx.length>6?`<p class="tiny muted" style="margin-top:6px">+ ${idx.length-6} more chapters inside</p>`:''}</div>
  `}
 function shelfDots(){return `${SHELF.map((s,i)=>`<button class="${i===st.sIdx?'on':''}" data-sgo="${i}" aria-label="${s.title}" aria-selected="${i===st.sIdx}"></button>`).join('')}`}
 
@@ -1037,10 +1126,11 @@ function buildSearch(){
   GAMES[k]&&L.push({k,t:GAMES[k].title,kind:'Game',href:k+'-games'});
   S.videos.forEach(v=>L.push({k,t:v,kind:'Video · coming soon',href:k+'-videos'}));
  });
+ KAN.forEach(l=>L.push({k:'kannada',t:l.title+' '+l.en,kind:'Audio lesson',href:'kannada-'+l.id}));
  PAPERS.forEach(p=>L.push({k:'papers',t:p[0]+' paper '+p[1],kind:'Previous paper',href:'papers'}));
  return L;
 }
-const SCOL=k=>({science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E'})[k]||'#4F5666';
+const SCOL=k=>({science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E',kannada:'#7B5EA7'})[k]||'#4F5666';
 function searchHints(){return `<p class="small muted" style="margin-bottom:8px">Try searching</p><div class="chips" style="flex-wrap:wrap">${['Light','Acids','Quadratic','Trigonometry','Freedom movement','Soils','HCF'].map(w=>`<button data-shint="${w}">${w}</button>`).join('')}</div>`}
 function runSearch(q){
  const out=document.getElementById('sres');if(!out)return;q=q.trim().toLowerCase();
@@ -1049,7 +1139,7 @@ function runSearch(q){
  const hits=SIDX.filter(x=>{const h=(x.t+' '+(SUB[x.k]?.name||'')).toLowerCase();return words.every(w=>h.includes(w))})
   .sort((a,b)=>(a.t.toLowerCase().startsWith(q)?0:1)-(b.t.toLowerCase().startsWith(q)?0:1)).slice(0,12);
  const mark=t=>{let h=esc(t);words.forEach(w=>{if(w.length>1)h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return h};
- out.innerHTML=hits.length?`<p class="tiny muted" style="margin-bottom:8px">${hits.length} result${hits.length>1?'s':''}</p><div class="list">${hits.map(x=>`<a href="#${x.href}" data-sch="${x.k}:${x.ch??''}" class="sresi"><span class="dotc" style="background:${SCOL(x.k)};flex:none"></span><span style="flex:1;min-width:0"><strong style="display:block;font-weight:600">${mark(x.t)}</strong><span class="tiny muted">${SUB[x.k]?.name||'Papers'} · ${x.kind}</span></span><span class="muted" style="flex:none">›</span></a>`).join('')}</div>`
+ out.innerHTML=hits.length?`<p class="tiny muted" style="margin-bottom:8px">${hits.length} result${hits.length>1?'s':''}</p><div class="list">${hits.map(x=>`<a href="#${x.href}" data-sch="${x.k}:${x.ch??''}" class="sresi"><span class="dotc" style="background:${SCOL(x.k)};flex:none"></span><span style="flex:1;min-width:0"><strong style="display:block;font-weight:600">${mark(x.t)}</strong><span class="tiny muted">${SUB[x.k]?.name||(x.k==='kannada'?'Kannada':'Papers')} · ${x.kind}</span></span><span class="muted" style="flex:none">›</span></a>`).join('')}</div>`
   :`<p class="small muted">No results for “${esc(q)}”. Try another word, like a chapter name.</p>`;
 }
 
@@ -1291,14 +1381,14 @@ function reelSwipe(box){
 }
 
 /* ---------- Router ---------- */
-const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile'];
+const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada'];
 function render(){
  let h=(location.hash||'#top').slice(1);
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
  if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
- const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile)-/.test(h);
+ const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada)-/.test(h);
  if(needAuth&&!st.user){history.replaceState(null,'','#signin');h='signin'}
  if(h==='games'){history.replaceState(null,'','#science-games');h='science-games'}
  let html,scrollTop=true;
@@ -1309,15 +1399,16 @@ function render(){
  else if(/^(science|maths|social)-/.test(h)){const [k,t]=h.split('-');html=learn(k,t)}
  else if(/^cert-(science|maths|social)$/.test(h)){const k=h.slice(5),t=st.tests[k];html=shell('profile',t&&t.best>=4?certView(st.user?.name||'Student',k,t.best,t.bestAt||Date.now(),['profile','Profile']):`${backLink('profile','Profile')}<section class="card"><h2 style="font-size:20px">Not earned yet</h2><p class="muted small">Score 4 or 5 in the ${SUB[k].name} test to earn this certificate.</p><a class="btn b-navy" href="#${k}-tests" style="margin-top:12px">Take the test</a></section>`)}
  else if(/^profile-(goals|account)$/.test(h))html=profile(h.slice(8));
+ else if(/^kannada-/.test(h))html=kanPlayer(h.slice(8));
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
- else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile}[h]();
+ else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq"].includes(h)}
- stopReels();document.body.dataset.page=h;
+ stopReels();kanStop();document.body.dataset.page=h;
  $('#app').innerHTML=html;
- initShelf();initReels();loadEvn();
+ initShelf();initReels();loadEvn();initKan();
  if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
- document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||h.replace('-',' '));
+ document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h.replace('-',' ')));
  if(scrollTop&&!render.keep)window.scrollTo(0,0);
  render.keep=false;
  if(!scrollTop)document.getElementById(h)?.scrollIntoView();

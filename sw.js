@@ -7,6 +7,7 @@ self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;
  const u=new URL(r.url);
  if(/supabase\.co$|youtube|ytimg|google\.com$/.test(u.hostname))return; // live data and videos stay online-only
+ if(/\.(m4a|mp3|ogg|wav)$/i.test(u.pathname))return; // audio lessons stream straight from the network (seeking needs range requests)
  const put=res=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res};
  if(r.mode==='navigate'||u.pathname.endsWith('/index.html')){ // newest app when online, saved copy when offline
   e.respondWith(fetch(r).then(put).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));return}
