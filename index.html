@@ -1108,32 +1108,38 @@ const ytLink=v=>'https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id;
    2. Before the first tap browsers do not allow sound: the video plays muted and the next touch turns sound on.
    3. The player reports whether it is muted; if that ever differs from the sound setting it is corrected, so sound never stays off by mistake.
    4. The old video stops the moment you swipe and the new one starts when the swipe settles (no lag, no two sounds at once). */
-function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f.contentWindow)return;try{const w=f.contentWindow;if(!f._heard)w.postMessage(JSON.stringify({event:'listening',id:f.id,channel:'widget'}),'*');w.postMessage(JSON.stringify({event:'command',func,args,id:f.id,channel:'widget'}),'*')}catch(_){}}
+/* Handshake: the YouTube player ignores everything until its own script has loaded, so (like YouTube's official API) say "listening"
+   every 150 ms until the player answers. Without this, play and sound commands were lost and videos waited 5 s+ for a retry. */
+function ytHello(f){if(!f||f._heard||f._hello)return;let n=0;const ping=()=>{if(f._heard||!f.isConnected||++n>200){clearInterval(f._hello);f._hello=0;return}try{f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'listening',id:f.id,channel:'widget'}),'*')}catch(_){}};f._hello=setInterval(ping,150);ping()}
+function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f.contentWindow)return;if(!f._heard)ytHello(f);try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args,id:f.id,channel:'widget'}),'*')}catch(_){}}
 let sndBlocked=false,sndHard=false,sndTapped=false,rGesture=false;
 const sndOK=()=>navigator.userActivation?navigator.userActivation.hasBeenActive:sndTapped;
 const wantSnd=el=>st.sound&&!el._blk;
+function rIcon(el){const b=el&&el.querySelector('[data-sound]');if(!b)return;const on=wantSnd(el);b.innerHTML=ic(on?'vol':'mute',22,'#fff');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Turn sound off':(st.sound?'Sound is held back by the browser. Tap anywhere to hear it':'Turn sound on'))}
 function ytSync(el){const on=wantSnd(el);ytCmd(el,on?'unMute':'mute');if(on){ytCmd(el,'setVolume',[100]);el._unAt=Date.now()}}
-function ytBlock(el){sndBlocked=true;if(sndOK())sndHard=true;el._blk=1;el.classList.add('nosnd');ytCmd(el,'mute');if(!el.classList.contains('paused'))ytCmd(el,'playVideo')}
+function ytBlock(el){sndBlocked=true;if(sndOK())sndHard=true;el._blk=1;el.classList.add('nosnd');rIcon(el);ytCmd(el,'mute');if(!el.classList.contains('paused'))ytCmd(el,'playVideo')}
 /* The student's next touch or key press anywhere switches held-back sound on (sent inside the tap, which browsers require). */
 function sndWake(){sndTapped=true;if(!st.sound)return;sndBlocked=false;const el=reelCur;if(!el||!el.dataset)return;
  if(!el.dataset.yt){if(TTS&&!speechSynthesis.speaking&&!el.classList.contains('paused'))rSpoken=-1;return}
- if(!el._blk)return;el._blk=0;el._syncN=0;el.classList.remove('nosnd');el._woke=Date.now();ytSync(el);if(!el.classList.contains('paused'))ytCmd(el,'playVideo')}
+ if(!el._blk)return;el._blk=0;el._syncN=0;el.classList.remove('nosnd');rIcon(el);el._woke=Date.now();ytSync(el);if(!el.classList.contains('paused'))ytCmd(el,'playVideo')}
 ['pointerup','touchend','mousedown','keydown','click'].forEach(t=>window.addEventListener(t,sndWake,{capture:true,passive:true}));
-function ytPlay(el){el._fix=0;el._syncN=0;el._warming=0;
- el._blk=st.sound&&(sndBlocked||(sndHard&&!rGesture)||!sndOK())?1:0;el.classList.toggle('nosnd',!!el._blk);
- const live=()=>reelCur===el&&!el.classList.contains('paused')&&el._ps!==1&&el._ps!==3;
+function ytPlay(el){el._fix=0;el._syncN=0;el._warming=0;const tok=el._pt=(el._pt||0)+1;
+ el._blk=st.sound&&(sndBlocked||(sndHard&&!rGesture)||!sndOK())?1:0;el.classList.toggle('nosnd',!!el._blk);rIcon(el);
+ const live=()=>el._pt===tok&&reelCur===el&&!el.classList.contains('paused')&&el._ps!==1&&el._ps!==3;
  const go=()=>{ytSync(el);ytCmd(el,'playVideo')};go();
- [500,1400,5000].forEach(d=>setTimeout(()=>{if(live())go()},d));
- /* Still not playing after 2.5 s with sound asked for: the browser is holding sound back, so play muted until the next tap. */
- setTimeout(()=>{if(live()&&el._ps!==undefined&&wantSnd(el))ytBlock(el)},2500)}
+ [400,1000,2000,3500].forEach(d=>setTimeout(()=>{if(live())go()},d));
+ /* Player answered but still not playing 3 s later with sound asked for: the browser is holding sound back, so play muted until the next tap. */
+ if(f0(el)._heard)setTimeout(()=>{if(live()&&el._ps!==undefined&&wantSnd(el))ytBlock(el)},3000)}
+const f0=el=>el.querySelector('iframe')||{};
 function ytFrame(src){if(!RBOX)return null;for(const f of RBOX.querySelectorAll('iframe'))if(f.contentWindow===src)return f;return null}
 window.addEventListener('message',e=>{if(!RBOX||!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d||!d.event)return;
  const info=d.info&&typeof d.info==='object'?d.info:null;
  const ps=d.event==='onStateChange'&&typeof d.info==='number'?d.info:(info&&typeof info.playerState==='number'?info.playerState:null);
  const mu=info&&typeof info.muted==='boolean'?info.muted:null;
- if(d.event!=='onReady'&&ps===null&&mu===null)return; /* plain time updates: nothing to do (keeps swiping smooth) */
- const f=ytFrame(e.source);if(!f)return;f._heard=1;const el=f.closest('.reel');if(!el)return;
+ if(d.event!=='onReady'&&d.event!=='initialDelivery'&&ps===null&&mu===null)return; /* plain time updates: nothing to do (keeps swiping smooth) */
+ const f=ytFrame(e.source);if(!f)return;const first=!f._heard;f._heard=1;if(f._hello){clearInterval(f._hello);f._hello=0}const el=f.closest('.reel');if(!el)return;
  const want=el===reelCur&&!el.classList.contains('paused');
+ if(first&&want&&d.event!=='onReady'){ytPlay(el)}
  if(d.event==='onReady'){if(want)ytPlay(el);else if(el.dataset.warm&&!el._warmed){el._warmed=1;el._warming=1;ytCmd(el,'mute');ytCmd(el,'playVideo');setTimeout(()=>{if(el._warming){el._warming=0;if(el!==reelCur)ytCmd(el,'pauseVideo')}},8000)}else ytCmd(el,'pauseVideo');return}
  if(ps!==null){const prev=el._ps;el._ps=ps;if(ps===1||ps===3)el.classList.add('ready');
   if(!want){if(ps===1||(ps===3&&!el._warming)){ytCmd(el,'pauseVideo');if(el._warming){el._warming=0;ytCmd(el,'seekTo',[0,true])}}return}
@@ -1228,7 +1234,7 @@ function buildBox(){
   if(Date.now()-(box._dragAt||0)<350)return;
   if(el.dataset.yt){if(Date.now()-(el._woke||0)<700)return;if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{el._fix=0;ytSync(el);ytCmd(el,'playVideo')}return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound){if(speechSynthesis.paused)speechSynthesis.resume();else rSpoken=-1}}});
- box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;f._heard=0;const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur&&!el._warming)ytCmd(el,'pauseVideo')},t))},true);
+ box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;f._heard=0;if(f._hello){clearInterval(f._hello);f._hello=0}ytHello(f);const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur&&!el._warming)ytCmd(el,'pauseVideo')},t))},true);
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
  reelSwipe(box);
  box.setAttribute('inert','');box.setAttribute('aria-hidden','true');
