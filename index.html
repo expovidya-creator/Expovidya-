@@ -205,20 +205,20 @@ body[data-page^="chat-"]{overflow:hidden}body[data-page^="chat-"] .main{height:1
 .sresi{justify-content:flex-start!important;gap:12px!important;text-decoration:none}
 mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-radius:3px;padding:0 2px}
 .rwrap{position:relative;width:min(100%,calc((100vh - 92px) * .5625));margin:0 auto}
-.reels{height:calc(100vh - 92px);overflow-y:auto;scroll-snap-type:y mandatory;border-radius:24px;width:100%;scrollbar-width:none;outline:none;overscroll-behavior:contain;background:#111215}
+.reels{height:calc(100vh - 92px);overflow:hidden;touch-action:none;border-radius:24px;width:100%;scrollbar-width:none;outline:none;overscroll-behavior:contain;background:#111215;will-change:scroll-position;-webkit-user-select:none;user-select:none}
 .reels::-webkit-scrollbar{display:none}
 #reels.rbox{position:absolute;z-index:10;margin:0}#reels.rbox.parked{position:fixed;left:-300vw;top:0;visibility:hidden;pointer-events:none}
-.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:linear-gradient(170deg,var(--b1),var(--b2));color:#fff;display:flex;cursor:pointer}
+.reel{position:relative;height:100%;contain:layout paint style;overflow:hidden;background:linear-gradient(170deg,var(--b1),var(--b2));color:#fff;display:flex;cursor:pointer}
 .reel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:1;pointer-events:none}
 .reels.fresh{animation:rfresh .7s ease}@keyframes rfresh{0%{opacity:.2;transform:translateY(24px) scale(.98)}100%{opacity:1;transform:none}}
 .nav a,.bnav a{touch-action:manipulation}
 .rscene{position:absolute;inset:0;width:100%;height:100%}
-.rprog{position:absolute;top:12px;left:14px;right:14px;height:4px;background:rgba(255,255,255,.3);border-radius:4px;z-index:3}.rprog i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.rprog{position:absolute;top:12px;left:14px;right:14px;height:4px;background:rgba(255,255,255,.3);border-radius:4px;z-index:3}.rprog i{display:block;height:100%;width:100%;background:#fff;border-radius:4px;transform:scaleX(0);transform-origin:left;will-change:transform}
 .rcap{position:absolute;left:16px;right:76px;bottom:132px;z-index:3;font:700 clamp(18px,2.2vh,22px)/1.35 Poppins;text-shadow:0 2px 10px rgba(0,0,0,.5)}.rcap span{opacity:.35;transition:opacity .25s}.rcap span.on{opacity:1}
 .rmeta{position:absolute;left:16px;right:80px;bottom:20px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.rmeta h2{font-size:19px}.rlink{color:#fff;font-size:13px;opacity:.9}
 .rrail{position:absolute;right:8px;bottom:110px;display:flex;flex-direction:column;gap:14px;z-index:3}
 .rrail button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px;min-width:56px;min-height:56px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}.rrail button.on svg{fill:#E4572E;stroke:#E4572E}.rrail button[data-like].on svg{fill:#FFC83D;stroke:#FFC83D;filter:drop-shadow(0 0 8px rgba(255,200,61,.9))}.rrail button[data-like].on svg path:first-child{fill:none}.rrail button[data-like].pop svg{animation:bpop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes bpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-.rsound{position:absolute;top:26px;right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);display:grid;place-items:center;backdrop-filter:blur(4px)}
+.rsound{position:absolute;top:26px;right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);display:grid;place-items:center}.reel.nosnd .rhint[hidden]{display:inline-block}
 .rhint{position:absolute;top:36px;right:64px;z-index:5;font-size:12px;font-weight:600;background:rgba(0,0,0,.45);color:#fff;padding:4px 10px;border-radius:999px;animation:hintp 2s ease-in-out infinite}
 @keyframes hintp{50%{opacity:.6}}
 .rpause{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center;opacity:0;transition:opacity .2s;z-index:4;pointer-events:none}.reel.paused .rpause{opacity:1}
@@ -1063,15 +1063,18 @@ function loadYT(){if(ytLoaded||!sb)return Promise.resolve();ytLoaded=true;return
 function warmMini(){if(warmMini.on||!st.user)return;warmMini.on=1;(window.requestIdleCallback||((f)=>setTimeout(f,800)))(()=>{Promise.race([loadYT(),new Promise(r=>setTimeout(r,2500))]).then(()=>ensureBox())},{timeout:2000})}
 const ytLink=v=>'https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id;
 function ytCmd(el,func,args=[]){const f=el&&el.querySelector('iframe');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:f.id}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(_){}}
-function ytPlay(el){el._warming=0;const go=()=>{if(reelCur!==el||el.classList.contains('paused'))return;ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')};el._fix=0;go();[300,800,1600,3000,5000].forEach(d=>setTimeout(go,d))}
+/* Start every Short muted (browsers always allow that, so it never waits on a play button), then switch sound on as soon as it is playing. */
+let sndBlocked=false;
+function ytPlay(el){el._warming=0;el._fix=0;el._snd=0;const go=()=>{if(reelCur!==el||el.classList.contains('paused')||el._ps===1)return;ytCmd(el,'mute');ytCmd(el,'playVideo')};go();[250,700,1500,3000,5000].forEach(d=>setTimeout(go,d))}
 /* Autoplay guard: the current YouTube video always starts by itself (no play button to tap). If the browser blocks playing with sound, it plays muted and shows "Tap for sound". Videos off screen are kept paused. */
 window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d||!d.event)return;
  const f=[...document.querySelectorAll('.vreel iframe')].find(x=>x.contentWindow===e.source);if(!f)return;const el=f.closest('.reel'),want=el===reelCur&&!el.classList.contains('paused');
  const ps=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
  if(d.event==='onReady'){if(want)ytPlay(el);else if(el.dataset.warm&&!el._warmed){el._warmed=1;el._warming=1;ytCmd(el,'mute');ytCmd(el,'playVideo');setTimeout(()=>{if(el._warming){el._warming=0;if(el!==reelCur)ytCmd(el,'pauseVideo')}},8000)}else ytCmd(el,'pauseVideo');return}
  if(ps===1||ps===3)el.classList.add('ready');
- if(ps===null)return;if(!want){if(ps===1){if(el._warming){el._warming=0;ytCmd(el,'pauseVideo');ytCmd(el,'seekTo',[0,true])}else ytCmd(el,'pauseVideo')}else if(ps===3&&!el._warming)ytCmd(el,'pauseVideo');return}
- if((ps===2||ps===5||ps===-1)&&(el._fix||0)<6){el._fix=(el._fix||0)+1;if(ps===2&&st.sound){st.sound=false;soundBtns()}ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}});
+ if(ps===null)return;const prev=el._ps;el._ps=ps;if(!want){if(ps===1){if(el._warming){el._warming=0;ytCmd(el,'pauseVideo');ytCmd(el,'seekTo',[0,true])}else ytCmd(el,'pauseVideo')}else if(ps===3&&!el._warming)ytCmd(el,'pauseVideo');return}
+ if(ps===1){if(st.sound&&!el._snd){if(sndBlocked){el._snd=2;el.classList.add('nosnd')}else{el._snd=1;el._sndAt=Date.now();ytCmd(el,'unMute')}}else if(prev!==1&&(!st.sound||el._snd===2))ytCmd(el,'mute');return}
+ if(ps===2||ps===5||ps===-1){if(el._snd===1&&Date.now()-el._sndAt<3000){el._snd=2;sndBlocked=true;el.classList.add('nosnd')}if((el._fix||0)<8){el._fix=(el._fix||0)+1;ytCmd(el,'mute');ytCmd(el,'playVideo')}}});
 st.likes=store.get('likes',{});st.saves=store.get('saves',{});
 const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,reelStart=0,reelPausedAt=0;
 /* Endless feed: one "round" = all channel videos + all sample reels. More rounds are added as you scroll, so the feed never ends. */
@@ -1128,7 +1131,7 @@ function playReel(el){
   if(t>=RDUR){reelStart=now;t=0;rSpoken=-1;el.classList.remove('play');void el.offsetWidth;el.classList.add('play')}
   const ci=Math.min(n-1,Math.floor(t/SEG)),f=(t-ci*SEG)/SEG,words=r.caps[ci].split(' ');
   if(st.sound&&TTS&&ci!==rSpoken){rSpoken=ci;sayCap(r.caps[ci])}
-  bar.style.width=(t/RDUR*100)+'%';
+  bar.style.transform='scaleX('+(t/RDUR)+')';
   const wi=st.sound&&TTS&&rWord>=0&&rSpoken===ci?Math.min(words.length,rWord+1):Math.min(words.length,Math.floor(f*words.length*1.6)+1);
   const key=ci+':'+wi;if(key!==lastKey){lastKey=key;cap.innerHTML=words.map((w,i)=>`<span class="${i<wi?'on':''}">${esc(w)}</span>`).join(' ')}
   reelRaf=requestAnimationFrame(tick)};
@@ -1150,10 +1153,12 @@ function buildBox(){
   if(i<PRELOAD){if(f){f.loading='eager';if(i===0&&onMini)f.src=f.src.replace('autoplay=0','autoplay=1');if(warm++<WARM)r.dataset.warm='1'}if(im)im.loading='eager'}
   else if(f)f.loading='lazy'});
  box.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const el=e.target.closest('.reel');if(!el||el.classList.contains('rend'))return;
-  if(el.dataset.yt){if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}return}
+  if(Date.now()-(box._dragAt||0)<350)return;
+  if(el.dataset.yt){if(st.sound&&el.classList.contains('nosnd')){sndBlocked=false;el.classList.remove('nosnd','paused');el._snd=3;ytCmd(el,'unMute');ytCmd(el,'playVideo');return}if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{ytCmd(el,st.sound?'unMute':'mute');ytCmd(el,'playVideo')}return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound)speechSynthesis.resume()}});
  box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur&&!el._warming)ytCmd(el,'pauseVideo')},t))},true);
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
+ reelSwipe(box);
  box.setAttribute('inert','');box.setAttribute('aria-hidden','true');
  document.body.appendChild(box);RBOX=box;return box}
 function ensureBox(){if(!RBOX&&st.user)buildBox();return RBOX}
@@ -1167,7 +1172,7 @@ function initReels(){
  const box=ensureBox();if(!box)return;
  box.removeAttribute('inert');box.removeAttribute('aria-hidden');placeBox();requestAnimationFrame(placeBox);
  if(window.ResizeObserver){rboxRO=new ResizeObserver(placeBox);rboxRO.observe(slot)}
- reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){playReel(e.target);reelsMore(box,e.target)}})},{root:box,threshold:[.6]});
+ reelObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){playReel(e.target);if(box._anim||box._drag)rPend=e.target;else reelsMore(box,e.target)}})},{root:box,threshold:[.6]});
  box.querySelectorAll('.reel').forEach(r=>reelObs.observe(r));
  box.focus({preventScroll:true});
 }
@@ -1176,7 +1181,33 @@ function reelsMore(box,el){
  const tmp=document.createElement('div');tmp.innerHTML=reelsRound(reelRound++);const add=[...tmp.children];add.forEach(n=>{box.appendChild(n);reelObs&&reelObs.observe(n)});
  const old=reelRound-ROUND_MAX;if(old>=0){const gone=[...box.querySelectorAll('.reel[data-rd="'+old+'"]')];if(gone.length&&!gone.includes(el)){const off=el.offsetTop-box.scrollTop;box.style.scrollSnapType='none';gone.forEach(n=>{reelObs&&reelObs.unobserve(n);n.remove()});box.scrollTop=el.offsetTop-off;requestAnimationFrame(()=>box.style.scrollSnapType='')}}
 }
-function reelStep(d){const box=document.getElementById('reels');if(!box)return;box.scrollBy({top:d*box.clientHeight,behavior:reduceMo()?'auto':'smooth'})}
+function reelStep(d){const box=document.getElementById('reels');if(!box)return;reelGo(box,reelIdx(box)+d)}
+/* Smooth swipe (like Shorts): the video follows your finger, a short flick is enough to go to the next one,
+   and it settles with a soft ease. New videos are only added after the move finishes, so nothing jumps mid-swipe. */
+let rAnim=0,rPend=null;
+const reelIdx=box=>Math.round(box.scrollTop/(box.clientHeight||1));
+function rSettle(box){box._anim=0;if(rPend){const p=rPend;rPend=null;reelsMore(box,p)}}
+function reelGo(box,i,fast){const all=box.querySelectorAll('.reel');if(!all.length)return;i=Math.max(0,Math.min(all.length-1,i));const el=all[i];
+ cancelAnimationFrame(rAnim);const from=box.scrollTop;if(reduceMo()||Math.abs(el.offsetTop-from)<1){box.scrollTop=el.offsetTop;rSettle(box);return}
+ const T=fast?260:340,t0=performance.now();box._anim=1;
+ const step=now=>{const p=Math.min(1,(now-t0)/T),k=1-Math.pow(1-p,3);box.scrollTop=from+(el.offsetTop-from)*k;if(p<1)rAnim=requestAnimationFrame(step);else rSettle(box)};
+ rAnim=requestAnimationFrame(step)}
+function reelSwipe(box){
+ let y0=0,x0=0,s0=0,ly=0,lt=0,v=0,i0=0,on=false,drag=false;
+ box.addEventListener('touchstart',e=>{if(e.touches.length!==1){on=false;return}cancelAnimationFrame(rAnim);box._anim=0;on=true;drag=false;
+  y0=ly=e.touches[0].clientY;x0=e.touches[0].clientX;s0=box.scrollTop;lt=performance.now();v=0;i0=reelIdx(box)},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!on)return;const y=e.touches[0].clientY,now=performance.now(),dy=y0-y;
+  if(!drag){if(Math.abs(dy)<6&&Math.abs(e.touches[0].clientX-x0)<6)return;drag=true;box._drag=1}
+  if(e.cancelable)e.preventDefault();const dt=now-lt;if(dt>0)v=.7*((ly-y)/dt)+.3*v;ly=y;lt=now;
+  const max=box.scrollHeight-box.clientHeight,h=box.clientHeight;let pos=s0+dy;
+  pos=Math.max(i0*h-h,Math.min(i0*h+h,pos));box.scrollTop=Math.max(0,Math.min(max,pos))},{passive:false});
+ const end=()=>{if(!on)return;on=false;if(!drag)return;drag=false;box._drag=0;box._dragAt=Date.now();
+  const h=box.clientHeight,moved=box.scrollTop-s0,fast=Math.abs(v)>.25;
+  const dir=fast?Math.sign(v):Math.abs(moved)>h*.15?Math.sign(moved):0;reelGo(box,i0+dir,fast)};
+ box.addEventListener('touchend',end);box.addEventListener('touchcancel',end);
+ let wt=0;box.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now(),quick=now-wt<220;wt=now;
+  if(box._anim||quick||Math.abs(e.deltaY)<4)return;reelGo(box,reelIdx(box)+(e.deltaY>0?1:-1))},{passive:false});
+}
 
 /* ---------- Router ---------- */
 const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile'];
@@ -1255,12 +1286,12 @@ document.addEventListener('click',e=>{
  if(t.dataset.shint){$('#sq').value=t.dataset.shint;runSearch(t.dataset.shint);return}
  if(t.dataset.sch!==undefined){const [k,c]=t.dataset.sch.split(':');if(SUB[k]&&c!=='')st.ch={...st.ch,[k]:+c}}
  if(t.dataset.sound!==undefined){if(!TTS&&!(reelCur&&reelCur.dataset.yt)){toast('Sound is not supported on this device.');return}st.sound=!st.sound;store.set('snd',st.sound);soundBtns();
-  if(reelCur&&reelCur.dataset.yt){ytCmd(reelCur,st.sound?'unMute':'mute');if(st.sound)ytCmd(reelCur,'playVideo');toast(st.sound?'Sound on':'Sound off');return}
+  if(reelCur&&reelCur.dataset.yt){if(st.sound){sndBlocked=false;document.querySelectorAll('.nosnd').forEach(x=>{x.classList.remove('nosnd');x._snd=3})}ytCmd(reelCur,st.sound?'unMute':'mute');if(st.sound)ytCmd(reelCur,'playVideo');toast(st.sound?'Sound on':'Sound off');return}
   if(st.sound){rVoice=rVoice||pickVoice();if(reelCur&&!reelCur.classList.contains('rend')){const r=REELS[+reelCur.dataset.reel],t=Math.max(0,performance.now()-reelStart),ci=Math.min(r.caps.length-1,Math.floor(t/(RDUR/r.caps.length)));rSpoken=ci;sayCap(r.caps[ci])}toast('Sound on')}else{hush();toast('Sound off')}return}
  if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.likes[id]);b.setAttribute('aria-pressed',st.likes[id]);b.querySelector('span').textContent=st.likes[id]?'Liked':'Like';b.classList.remove('pop');if(st.likes[id]){void b.offsetWidth;b.classList.add('pop')}});return}
  if(t.dataset.save){const id=t.dataset.save;st.saves[id]=!st.saves[id];store.set('saves',st.saves);document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.saves[id]);b.setAttribute('aria-pressed',st.saves[id]);b.querySelector('span').textContent=st.saves[id]?'Saved':'Save'});toast(st.saves[id]?'Saved to your mini lessons.':'Removed from saved.');return}
  if(t.dataset.rshare){const yv=t.dataset.rshare.startsWith('yt-')?YTV.find(x=>'yt-'+x.id===t.dataset.rshare):null,r=yv||REELS.find(x=>x.id===t.dataset.rshare),v='ExpoVidya mini lesson: '+r.title+(yv?' '+ytLink(yv):'');try{navigator.clipboard.writeText(v).then(()=>toast('Copied. Share it with a friend.'),()=>toast('Share: '+r.title))}catch(_){toast('Share: '+r.title)}return}
- if(t.dataset.rtop!==undefined){document.getElementById('reels').scrollTo({top:0,behavior:'smooth'});return}
+ if(t.dataset.rtop!==undefined){const b=document.getElementById('reels');if(b)reelGo(b,0);return}
  if(t.dataset.rup!==undefined){reelStep(-1);return}
  if(t.dataset.rdown!==undefined){reelStep(1);return}
  if(t.dataset.sprev!==undefined){shelfStep(-1);return}
