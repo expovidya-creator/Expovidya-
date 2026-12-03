@@ -15,6 +15,7 @@ A working **prototype** of the ExpoVidya student web app. The whole site is one 
 - Home: continue learning, today's plan, progress, previous papers
 - My subjects: 3D study-room shelf with swipe, book-opening animation, index card and topic search
 - Subject pages: Notes, Lesson summary, Videos (placeholder), Tests (5 questions with scoring), memory-match Games
+- Science (Karnataka SSLC Part 1 — chapters 1, 2, 5, 6, 11, 12): Notes = exercise questions and answers; Chapters = full chapter notes with diagrams and memory tricks (`content/science/`); 3D model tab (`chemical-reactions-3d.html`); chapter-wise PDF downloads (`downloads/science/`); works offline through `sw.js`
 - Mini: short animated reel-style lessons with captions and device-voice narration
 - Friends: invite, search, chat, share notes, study-together room with focus timer, block / report
 - Notifications, Profile (stats, badges, certificates, goals, settings), Help, Stream guide
