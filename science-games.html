@@ -10,6 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111215);--ink:light-dark(#1A1C20,#ECEEF1);--mute:light-dark(#555B66,#A3A9B3);--line:light-dark(#DCDFE4,#2C3038);--panel:light-dark(#F5F6F8,#1A1C21);--chip:light-dark(#FFFFFF,#1F2228);--acc:light-dark(#111215,#C9CED6);--accInk:light-dark(#FFFFFF,#111215);--sci:#1F9D7A;--sciSoft:light-dark(#E3F4EE,#16352C);--ok:light-dark(#1E7A4C,#6FD3A0);--okSoft:light-dark(#E2F5EA,#173326);--bad:light-dark(#C0392B,#F08A7E);--badSoft:light-dark(#FBE7E4,#3A1F1C);--gold:#D18B0B}
 :root.light{color-scheme:light}:root.dark{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 body{padding:4px 0 24px;overflow-x:clip}
 h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
@@ -120,6 +121,52 @@ table.at th:first-child,table.at td:first-child{text-align:left}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+/* ---------- Virtual lab (mix & react) ---------- */
+.labbg{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#14214A 0%,#1D3263 48%,#2B4E86 100%);padding:58px 10px 0;user-select:none;-webkit-user-select:none;touch-action:none;color:#fff}
+.labbg .scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.labbg canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.labbg .hb{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:13px;color:#C9D6F2;z-index:2;padding:0 12px}
+.rack{position:relative;z-index:3;display:flex;justify-content:center;gap:clamp(8px,3vw,26px);padding:26px 0 0;flex-wrap:nowrap}
+.tw{display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(52px,15vw,84px);cursor:grab;touch-action:none}
+.tube{position:relative;width:clamp(40px,11.5vw,58px);height:clamp(150px,40vw,210px);border:3px solid rgba(255,255,255,.92);border-top:0;border-radius:0 0 999px 999px;transition:transform .25s;background:rgba(255,255,255,.04)}
+.tube::before{content:"";position:absolute;top:-3px;left:-7px;right:-7px;height:6px;border-radius:4px;background:rgba(255,255,255,.92)}
+.tube::after{content:"";position:absolute;left:18%;top:8%;width:12%;height:62%;border-radius:8px;background:rgba(255,255,255,.18);pointer-events:none}
+.tw.sel .tube{transform:translateY(-22px)}
+.tw.drop .tube{box-shadow:0 0 0 4px rgba(245,192,74,.85);border-radius:4px 4px 999px 999px}
+.liq{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 999px 999px;overflow:hidden;transition:height .9s ease,background-color 2.6s ease,box-shadow 1.2s;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.liq.hot{box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 0 22px 6px rgba(255,140,40,.75)}
+.liq.warm{box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 0 14px 3px rgba(255,170,80,.45)}
+.ppt{position:absolute;left:0;right:0;bottom:0;height:0;transition:height 3.2s ease;border-radius:0 0 999px 999px}
+.scum{position:absolute;left:4%;right:4%;top:0;height:0;transition:height 2.5s;background:radial-gradient(circle at 20% 60%,#fff 0 22%,transparent 24%),radial-gradient(circle at 60% 40%,#fff 0 25%,transparent 27%),radial-gradient(circle at 85% 70%,#fff 0 20%,transparent 22%),rgba(255,255,255,.75);border-radius:6px}
+.foam{position:absolute;left:0;right:0;top:-2px;height:0;transition:height .6s;background:repeating-radial-gradient(circle at 30% 50%,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,.6) 4px 6px);border-radius:4px}
+.sol{position:absolute;left:8%;right:8%;bottom:6px;height:44px;transition:color 3s ease;z-index:2}
+.sol svg{width:100%;height:100%;display:block;overflow:visible}
+.tn{font:600 clamp(10.5px,2.7vw,13px)/1.2 Poppins,sans-serif;text-align:center;color:#F1F4FA;min-height:2.4em}
+.tn small{display:block;font:500 clamp(9.5px,2.3vw,11.5px) Inter,sans-serif;color:#AFC0E4}
+.ghost{position:absolute;z-index:6;pointer-events:none;transform-origin:50% 0}
+.stream{position:absolute;z-index:4;width:6px;border-radius:3px;pointer-events:none}
+.fall{position:absolute;z-index:6;pointer-events:none;width:44px;height:36px}
+.benchtop{position:relative;z-index:2;height:44px;margin:14px -10px 0;background:linear-gradient(180deg,#3A5B92,#22375F);border-top:3px solid #4D72AE}
+.labbg.shake{animation:shake .5s}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,240,170,.95),rgba(255,180,60,.4) 30%,transparent 60%);animation:fl .9s ease-out forwards}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.word{position:absolute;z-index:8;font:800 22px Poppins,sans-serif;color:#FFE27A;text-shadow:0 2px 0 #9A4B00;pointer-events:none;animation:wd 1.4s ease-out forwards}
+@keyframes wd{0%{transform:translate(-50%,0) scale(.5);opacity:0}20%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
+.mixres{margin-top:12px}
+.mixres h2{font-size:20px;display:flex;gap:8px;align-items:center}
+.mixres dl{margin:10px 0 0;display:grid;gap:8px}
+.mixres dt{font:600 12px Poppins,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--sci)}
+.mixres dd{margin:2px 0 0;font-size:15px}
+.mixres .eqn{font:600 15.5px Poppins,sans-serif;background:var(--panel);border-radius:12px;padding:8px 12px;display:inline-block}
+.safe{background:#FFF4D6;color:#7A5200;border-radius:12px;padding:8px 12px;font-size:13.5px;margin-top:10px}
+:root.dark .safe{background:#3A2E12;color:#F5D28A}
+.goals{display:grid;gap:6px;margin-top:8px}
+.goals div{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:12px;background:var(--panel)}
+.goals div.got{background:var(--okSoft)}
+.goals b{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--chip);font-size:12px}
+.goals .got b{background:var(--ok);color:#fff}
+.sndbtn{border:1px solid var(--line);background:var(--chip);border-radius:999px;min-height:40px;padding:0 12px;font-size:14px}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -136,7 +183,7 @@ const $=s=>document.querySelector(s);
 /* ============ Saved progress (this device) ============ */
 const KEY='ev-sci-games';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-S={xp:0,label:{},balance:{},quiz:{},sort:{},lab:{best:0,plays:0},days:[],...S};
+S={xp:0,label:{},balance:{},quiz:{},sort:{},lab:{best:0,plays:0},mix:{},mute:false,days:[],...S};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
 function addXP(n,text){S.xp+=n;const d=today();if(!S.days.includes(d))S.days=[...S.days,d].slice(-60);save();
@@ -220,6 +267,7 @@ const LAB=[
 /* ============ App state + router ============ */
 let G=null,TM=null;
 const GAMESL=[
+ ['mix','🧪','Virtual lab: mix & react','Pour one tube into another and watch the reaction happen — precipitates, fizz, boiling, smoke and fire.',()=>{const f=MB.reduce((a,b)=>a+(S.mix[b.id]||[]).length,0),t=MB.reduce((a,b)=>a+b.R.length,0);return `${f}/${t} reactions found`}],
  ['label','🏷️','Label the diagram','Put the right names on Suhas\'s drawings of the eye, heart, brain, flower and more.',()=>{const d=DIAG.filter(x=>S.label[x.id]).length;return `${d}/${DIAG.length} diagrams done`}],
  ['balance','⚖️','Balance the equation','Change the numbers until the atoms match on both sides. 30 equations, 3 levels.',()=>`${Object.keys(S.balance).length}/${EQ.length} solved`],
  ['quiz','⏱️','60-second speed quiz','Pick the right answer of two, fast. Build a streak for bonus points.',()=>{const b=Math.max(0,...Object.values(S.quiz));return b?`Best: ${b} points`:'No score yet'}],
@@ -230,7 +278,7 @@ function go(h){location.hash=h}
 addEventListener('hashchange',route);
 function route(){clearInterval(TM);G=null;const h=location.hash.slice(1)||'home',[p,a]=h.split('/');
  if(p==='label')a?labelStart(a):labelMenu();else if(p==='balance')a!==undefined?balStart(+a):balMenu();else if(p==='quiz')a?quizStart(a):quizMenu();
- else if(p==='sort')a?sortStart(a):sortMenu();else if(p==='lab')a?labStart():labMenu();else hub();
+ else if(p==='sort')a?sortStart(a):sortMenu();else if(p==='lab')a?labStart():labMenu();else if(p==='mix')a?mixStart(a):mixMenu();else hub();
  scrollTo(0,0);sendH()}
 function render(html){$('#app').innerHTML=html;sendH()}
 const topbar=(t,back='home')=>`<div class="top"><button class="back" data-go="${back}">‹ Back</button><h1>${t}</h1><span class="pill" title="Your total points">⭐ ${S.xp} XP</span></div>`;
@@ -240,10 +288,10 @@ new ResizeObserver(sendH).observe(document.body);
 
 /* ============ Hub ============ */
 function hub(){const L=level(),sk=streak();
- render(`<section class="hero"><div><span class="pill" style="background:#fff;color:#111215">Science · Class 10</span><h1 style="margin-top:8px">Learn by playing</h1><p style="opacity:.9;max-width:46ch;margin-top:4px">Five games built on your SSLC chapters. Every game gives points (XP). Play a little every day to keep your streak.</p></div>
+ render(`<section class="hero"><div><span class="pill" style="background:#fff;color:#111215">Science · Class 10</span><h1 style="margin-top:8px">Learn by playing</h1><p style="opacity:.9;max-width:46ch;margin-top:4px">Six games built on your SSLC chapters. Every game gives points (XP). Play a little every day to keep your streak.</p></div>
  <div class="lvl"><div class="row between"><b>Level ${L.n} · ${L.name}</b><span>${S.xp} XP</span></div><div class="bar"><i style="width:${L.pct}%"></i></div><span style="font-size:13px;opacity:.9">${L.next?`${L.next[0]-S.xp} XP to ${L.next[1]}`:'Top level reached!'} · 🔥 ${sk} day streak</span></div></section>
  <div class="games">${GAMESL.map(g=>`<button class="gcard" data-go="${g[0]}"><span class="ic" aria-hidden="true">${g[1]}</span><h2>${g[2]}</h2><p class="small muted">${g[3]}</p><span class="meta"><span>${g[4]()}</span><b style="color:var(--sci)">Play ›</b></span></button>`).join('')}</div>
- <p class="tiny muted" style="margin-top:12px">How points work: label a diagram +10 (+5 per star) · balance an equation +5 per star · speed quiz: your score · sort it +2 per right answer · lab detective +3 per right answer. Progress is saved on this device.</p>`)}
+ <p class="tiny muted" style="margin-top:12px">How points work: label a diagram +10 (+5 per star) · balance an equation +5 per star · speed quiz: your score · sort it +2 per right answer · lab detective +3 per right answer · virtual lab +4 per new reaction. Progress is saved on this device.</p>`)}
 
 /* ============ 1. Label the diagram ============ */
 function labelMenu(){
@@ -360,10 +408,204 @@ function labEnd(){const {right,miss}=G;if(!G.saved){G.saved=1;S.lab.plays++;cons
  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn sci" data-go="lab/play" data-again>New round</button><button class="btn ghost" data-go="home">All games</button></div></section>
  ${miss.length?`<section class="card review"><h2 style="font-size:18px">Cases to revise</h2>${miss.map(c=>`<div><b>${esc(c[0])}</b><br><span style="color:var(--ok)">✓ ${esc(c[2][0])}</span><br><span class="muted">${esc(c[3])}</span></div>`).join('')}</section>`:''}`)}
 
+/* ============ 6. Virtual lab: mix & react ============ */
+/* Liquids are [r,g,b,alpha]. CL = colourless solution. Solids: nails, granules, wire, ribbon, lumps, powder, piece */
+const CL=[214,236,252,.30],WATER=[120,196,240,.62];
+const MB=[
+ {id:'ppt',ch:1,t:'Precipitation bench',d:'Mix clear solutions and watch coloured solids appear.',
+  tubes:[{id:'pbn',n:'Lead nitrate',f:'Pb(NO₃)₂',c:CL},{id:'ki',n:'Potassium iodide',f:'KI',c:CL},{id:'bacl',n:'Barium chloride',f:'BaCl₂',c:CL},{id:'naso',n:'Sodium sulphate',f:'Na₂SO₄',c:CL}],
+  none:'Both products stay dissolved in water, so nothing visible happens. The solutions just mix.',
+  R:[
+   {k:'ki+pbn',e:'🟡',t:'Yellow precipitate',goal:'Make a bright yellow solid appear',fx:['ppt'],ppt:'#F2C72E',eq:'Pb(NO₃)₂ + 2KI → PbI₂↓ + 2KNO₃',obs:'Two colourless solutions give a bright yellow solid at once. It slowly settles at the bottom.',type:'Double displacement (precipitation)',fact:'The yellow solid is lead iodide. A solid that forms in a solution is called a precipitate.'},
+   {k:'bacl+naso',e:'⚪',t:'White precipitate',goal:'Make a thick white solid (barium salt)',fx:['ppt'],ppt:'#F7F7F2',eq:'Na₂SO₄ + BaCl₂ → BaSO₄↓ + 2NaCl',obs:'A white, insoluble solid forms immediately and settles.',type:'Double displacement (precipitation)',fact:'Barium sulphate is the white precipitate. Ions are exchanged between the two compounds.'},
+   {k:'naso+pbn',e:'⚪',t:'Lead sulphate forms',goal:'Make a white solid using lead nitrate',fx:['ppt'],ppt:'#EEEEE8',eq:'Pb(NO₃)₂ + Na₂SO₄ → PbSO₄↓ + 2NaNO₃',obs:'A white precipitate of lead sulphate forms.',type:'Double displacement (precipitation)',fact:'Lead sulphate does not dissolve in water, so it comes out as a solid.'},
+   {k:'bacl+pbn',e:'⚪',t:'Lead chloride forms',goal:'Make lead chloride',fx:['ppt'],ppt:'#F3F3EE',pptH:12,eq:'Pb(NO₃)₂ + BaCl₂ → PbCl₂↓ + Ba(NO₃)₂',obs:'A small amount of white solid forms. More forms when the solutions are strong and cold.',type:'Double displacement (precipitation)',fact:'Lead chloride dissolves only slightly in cold water.'}]},
+ {id:'metal',ch:3,t:'Reactivity bench',d:'Drop metals into salt solutions. Which metal can push out another?',
+  tubes:[{id:'cuso',n:'Copper sulphate',f:'CuSO₄',c:[46,128,222,.85]},{id:'feso',n:'Ferrous sulphate',f:'FeSO₄',c:[150,206,140,.72]},{id:'fe',n:'Iron nails',f:'Fe',s:'nails',sc:'#7A808A'},{id:'zn',n:'Zinc granules',f:'Zn',s:'granules',sc:'#A9B3BE'},{id:'cu',n:'Copper wire',f:'Cu',s:'wire',sc:'#C8733A'}],
+  none:'No reaction.',
+  N:{'cu+feso':'No change. Copper is less reactive than iron, so it cannot push iron out of its salt.','cu+cuso':'No change. A metal cannot displace itself.','fe+feso':'No change. A metal cannot displace itself.','cuso+feso':'No reaction. Two salt solutions just mix their colours.'},
+  R:[
+   {k:'cuso+fe',e:'🟢',t:'Iron displaces copper',goal:'Turn the blue solution green',fx:['color','dep'],col:[148,204,132,.75],dep:'#A44E26',eq:'Fe + CuSO₄ → FeSO₄ + Cu',obs:'The blue solution slowly turns light green. A brown coat of copper forms on the iron nails.',type:'Displacement',fact:'Iron is more reactive than copper. Reactivity: Zn > Fe > Cu.'},
+   {k:'cuso+zn',e:'🔵',t:'Zinc displaces copper',goal:'Make the blue colour disappear',fx:['color','dep','warm'],col:[214,236,252,.32],dep:'#A44E26',eq:'Zn + CuSO₄ → ZnSO₄ + Cu',obs:'The blue colour fades to colourless. Reddish-brown copper forms on the zinc, and the tube gets slightly warm.',type:'Displacement',fact:'Zinc is more reactive than copper, so it takes copper\'s place.'},
+   {k:'feso+zn',e:'⚫',t:'Zinc displaces iron',goal:'Use zinc to take iron out of its salt',fx:['color','dep'],col:[214,236,252,.32],dep:'#3E4148',eq:'Zn + FeSO₄ → ZnSO₄ + Fe',obs:'The pale green colour fades. A dark grey layer of iron forms on the zinc.',type:'Displacement',fact:'Zinc is above iron in the reactivity series.'}]},
+ {id:'acid',ch:2,t:'Acids and bases bench',d:'Acids, bases, metals and carbonates. Find the gases.',
+  tubes:[{id:'hcl',n:'Dilute HCl',f:'acid',c:CL},{id:'naoh',n:'Sodium hydroxide',f:'NaOH + indicator',c:[240,110,168,.78]},{id:'zn',n:'Zinc granules',f:'Zn',s:'granules',sc:'#A9B3BE'},{id:'naco',n:'Sodium carbonate',f:'Na₂CO₃',c:CL},{id:'lime',n:'Lime water',f:'Ca(OH)₂',c:CL}],
+  none:'No visible reaction between these two.',
+  R:[
+   {k:'hcl+naoh',e:'🩷',t:'Neutralisation',goal:'Make the pink colour vanish',fx:['color','warm'],col:[214,236,252,.32],eq:'NaOH + HCl → NaCl + H₂O',obs:'The pink colour disappears and the tube gets warm. Acid and base cancel each other.',type:'Neutralisation (exothermic)',fact:'Phenolphthalein is pink in a base and colourless in an acid or neutral solution.'},
+   {k:'hcl+zn',e:'💨',t:'Hydrogen gas',goal:'Make a gas that burns with a pop',fx:['bubbles','pop'],eq:'Zn + 2HCl → ZnCl₂ + H₂↑',obs:'Bubbles of gas rise from the zinc. A burning splinter at the mouth goes out with a "pop" — hydrogen.',type:'Metal + acid → salt + hydrogen',fact:'The pop test is the test for hydrogen gas.'},
+   {k:'hcl+naco',e:'🫧',t:'Brisk effervescence',goal:'Make lots of fizz with a carbonate',fx:['fizz'],eq:'Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑',obs:'Brisk bubbling (effervescence). The gas turns lime water milky — carbon dioxide.',type:'Carbonate + acid → salt + water + CO₂',fact:'All metal carbonates and hydrogencarbonates give CO₂ with acids.'},
+   {k:'hcl+lime',e:'🌡️',t:'Hidden neutralisation',goal:'Find a reaction you can feel but not see',fx:['warm'],eq:'Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O',obs:'No visible change, but the tube gets slightly warm. It is a neutralisation.',type:'Neutralisation',fact:'Many neutralisations give no colour change. An indicator shows when it is complete.'},
+   {k:'naoh+zn',e:'💨',t:'Metal + base',goal:'Make hydrogen without any acid',fx:['bubbles','warm'],slow:1,eq:'Zn + 2NaOH → Na₂ZnO₂ + H₂↑ (on warming)',obs:'On warming, slow bubbles of hydrogen rise from the zinc. Sodium zincate forms.',type:'Metal + base → salt + hydrogen',fact:'Not all metals do this — zinc and aluminium can react with sodium hydroxide.'},
+   {k:'lime+naco',e:'🥛',t:'Lime water turns milky',goal:'Turn lime water milky without blowing into it',fx:['ppt','color'],ppt:'#F4F4F0',col:[236,238,240,.7],eq:'Na₂CO₃ + Ca(OH)₂ → CaCO₃↓ + 2NaOH',obs:'The clear lime water turns milky white. Calcium carbonate forms and slowly settles.',type:'Double displacement (precipitation)',fact:'The same white calcium carbonate forms when CO₂ is passed through lime water.'}]},
+ {id:'water',ch:3,t:'Water bench',d:'What happens when reactive things meet water? Teacher-demo reactions only.',
+  tubes:[{id:'water',n:'Water',f:'H₂O',c:WATER},{id:'cao',n:'Quick lime',f:'CaO',s:'lumps',sc:'#F2F0EA'},{id:'na',n:'Sodium',f:'Na (from kerosene)',s:'piece',sc:'#D9D2BF'},{id:'mg',n:'Magnesium ribbon',f:'Mg',s:'ribbon',sc:'#C9CDD3'},{id:'cuw',n:'Anhydrous copper sulphate',f:'CuSO₄',s:'powder',sc:'#F4F4EF'}],
+  none:'Nothing happens. Both are dry solids.',
+  R:[
+   {k:'cao+water',e:'♨️',t:'Water boils with quick lime',goal:'Make water boil without a burner',fx:['boil','color'],col:[232,232,226,.82],hiss:1,eq:'CaO + H₂O → Ca(OH)₂ + heat',obs:'A hissing sound, the water boils and steam rises. The lumps crumble into white slaked lime.',type:'Combination (highly exothermic)',fact:'Slaked lime is used for white-washing walls.',safe:'Very hot — never hold the tube in your hand.'},
+   {k:'na+water',e:'💥',t:'Sodium catches fire',goal:'Find the most violent reaction',fx:['blast','fizz','flame','color'],col:[214,236,252,.4],eq:'2Na + 2H₂O → 2NaOH + H₂↑ + heat',obs:'Sodium fizzes, races over the surface and catches fire with a golden-yellow flame. Hydrogen forms and the water becomes basic.',type:'Metal + water → base + hydrogen (violent, exothermic)',fact:'That is why sodium and potassium are stored under kerosene.',safe:'Teacher demonstration only. Use a tiny piece, a safety screen and goggles.'},
+   {k:'mg+water',e:'🫧',t:'Magnesium is slow',goal:'Find the metal that hardly reacts with cold water',fx:['bubbles'],slow:1,eq:'Mg + 2H₂O → Mg(OH)₂ + H₂↑ (with hot water)',obs:'In cold water almost nothing happens. In hot water a few bubbles of hydrogen stick to the ribbon, so it floats.',type:'Metal + water → base + hydrogen',fact:'Reactivity with water: Na > Mg > Fe (iron reacts only with steam).'},
+   {k:'cuw+water',e:'💙',t:'White powder turns blue',goal:'Turn a white powder blue',fx:['color','warm','dep'],col:[60,140,226,.75],dep:'#2F7CD6',eq:'CuSO₄ + 5H₂O → CuSO₄·5H₂O',obs:'The white powder turns blue and the tube warms up. Water of crystallisation comes back.',type:'Hydration',fact:'Heating blue copper sulphate crystals drives the water out and they turn white again.'}]},
+ {id:'carbon',ch:4,t:'Carbon compounds bench',d:'Ethanoic acid, ethanol, soap and hard water.',
+  tubes:[{id:'acet',n:'Ethanoic acid',f:'CH₃COOH',c:CL},{id:'eth',n:'Ethanol',f:'C₂H₅OH',c:CL},{id:'nahco',n:'Baking soda solution',f:'NaHCO₃',c:CL},{id:'soap',n:'Soap solution',f:'soap',c:[238,233,216,.78]},{id:'hard',n:'Hard water',f:'Ca²⁺, Mg²⁺',c:[205,232,236,.5]}],
+  none:'No visible reaction between these two at room temperature.',
+  N:{'eth+soap':'No reaction. Soap simply dissolves in ethanol.'},
+  R:[
+   {k:'acet+nahco',e:'🫧',t:'Vinegar fizz',goal:'Make carbon dioxide from an organic acid',fx:['fizz'],eq:'CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑',obs:'Brisk effervescence. The gas turns lime water milky — carbon dioxide.',type:'Acid + hydrogencarbonate → salt + water + CO₂',fact:'Ethanoic acid is a weak acid, but it still reacts with carbonates and hydrogencarbonates.'},
+   {k:'hard+soap',e:'☁️',t:'Scum in hard water',goal:'Make soap form a scum',fx:['scum','color'],col:[226,228,222,.75],eq:'Soap + Ca²⁺/Mg²⁺ → insoluble scum',obs:'White curdy scum floats on top and very little lather forms.',type:'Soap in hard water',fact:'Detergents do not form scum, so they work in hard water.'},
+   {k:'acet+soap',e:'🌫️',t:'Acid spoils soap',goal:'Make soap solution turn cloudy',fx:['color','scum'],col:[240,238,232,.88],eq:'Soap + acid → insoluble fatty acid',obs:'The soap solution turns cloudy and loses its lather.',type:'Acid with soap',fact:'Soaps are sodium salts of long-chain fatty acids. An acid turns them back into the fatty acid.'},
+   {k:'acet+eth',e:'🍓',t:'Ester needs help',goal:'Try to make a sweet-smelling ester',fx:['sweet'],eq:'CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O (conc. H₂SO₄, warm)',obs:'Nothing visible at room temperature. With a few drops of conc. sulphuric acid and gentle warming, a sweet-smelling ester forms.',type:'Esterification',fact:'Esters are used in perfumes and flavours. Heating the ester with NaOH gives soap back (saponification).'}]}
+];
+const SOLID={
+ nails:'<svg viewBox="0 0 40 40"><rect x="9" y="2" width="5" height="36" rx="2" fill="currentColor"/><rect x="6" y="1" width="11" height="3" rx="1" fill="currentColor"/><rect x="24" y="6" width="5" height="32" rx="2" fill="currentColor" transform="rotate(8 26 22)"/><rect x="21" y="5" width="11" height="3" rx="1" fill="currentColor" transform="rotate(8 26 22)"/></svg>',
+ granules:'<svg viewBox="0 0 40 40"><circle cx="10" cy="33" r="6" fill="currentColor"/><circle cx="22" cy="34" r="5" fill="currentColor"/><circle cx="31" cy="32" r="6" fill="currentColor"/><circle cx="16" cy="25" r="5" fill="currentColor"/><circle cx="27" cy="24" r="4.5" fill="currentColor"/></svg>',
+ wire:'<svg viewBox="0 0 40 40"><path d="M20 2 C34 8 6 12 20 18 C34 24 6 28 20 34 L20 39" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+ ribbon:'<svg viewBox="0 0 40 40"><rect x="17" y="4" width="6" height="35" rx="1.5" fill="currentColor"/></svg>',
+ lumps:'<svg viewBox="0 0 40 40"><path d="M3 38 L6 26 L15 23 L19 31 L17 38Z" fill="currentColor"/><path d="M17 38 L20 27 L30 24 L37 33 L35 38Z" fill="currentColor"/><path d="M11 25 L16 15 L25 17 L26 25 L17 27Z" fill="currentColor"/></svg>',
+ powder:'<svg viewBox="0 0 40 40"><path d="M1 39 Q8 26 20 25 Q32 26 39 39Z" fill="currentColor"/></svg>',
+ piece:'<svg viewBox="0 0 40 40"><path d="M13 39 L13 27 L25 24 L28 36Z" fill="currentColor"/></svg>'
+};
+const rgba=c=>`rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
+const blend=(a,b)=>!a?b:!b?a:a.map((v,i)=>i<3?Math.round((v*a[3]+b[i]*b[3])/(a[3]+b[3])):Math.max(a[3],b[3]));
+const pairKey=(a,b)=>[a,b].sort().join('+');
+let MX=null;
+function mixMenu(){
+ render(`${topbar('Virtual lab')}<div class="how"><b>How to play</b><ol class="small"><li>Pick a lab bench. Each tube has a chemical — its name is written below.</li><li><b>Drag</b> one tube onto another to pour it in, or <b>tap</b> one tube and then another.</li><li>Watch closely: colour change, precipitate, bubbles, heat, steam, smoke or fire. Then read the observation and the equation.</li><li>Find every reaction on a bench to complete its missions. +4 XP for each new reaction.</li></ol></div>
+ <div class="list">${MB.map(b=>{const f=(S.mix[b.id]||[]).length;return `<button class="item" data-go="mix/${b.id}"><span class="tiny muted">Ch ${b.ch} · ${esc(CH[b.ch-1])}</span><b>${esc(b.t)}</b><span class="small muted">${esc(b.d)}</span><span class="row between small"><span class="muted">${b.tubes.length} tubes</span><span style="color:${f===b.R.length?'var(--ok)':'var(--mute)'};font-weight:600">${f}/${b.R.length} reactions found</span></span></button>`}).join('')}</div>
+ <p class="tiny muted" style="margin-top:12px">This is a safe virtual lab. In a real lab, follow your teacher, wear goggles, and never mix chemicals on your own.</p>`)}
+function mixStart(id){const b=MB.find(x=>x.id===id);if(!b)return go('mix');
+ MX={b,c:b.tubes.map(t=>({c:t.c?t.c.slice():null,lvl:t.c?58:0,s:t.s?[[t.s,t.sc]]:[]})),sel:null,busy:false,res:null};G={g:'mix'};mixDraw()}
+function tubeHTML(i){const t=MX.b.tubes[i],m=MX.c[i];
+ return `<div class="tw" data-tube="${i}" role="button" tabindex="0" aria-label="${esc(t.n)}"><div class="tube"><div class="liq" style="height:${m.c?m.lvl:0}%;background-color:${m.c?rgba(m.c):'transparent'}"><div class="foam"></div><div class="scum"></div><div class="ppt"></div></div>${m.s.map(([k,col])=>`<div class="sol" style="color:${col}">${SOLID[k]}</div>`).join('')}</div><span class="tn">${esc(t.n)}<small>${esc(t.f)}</small></span></div>`}
+const SCENE=`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".7"><circle cx="318" cy="22" r="1.4"/><circle cx="360" cy="40" r="1"/><circle cx="42" cy="30" r="1.1"/><circle cx="250" cy="14" r="1"/><circle cx="120" cy="18" r=".9"/></g>
+<g fill="#132046" opacity=".75"><rect x="0" y="236" width="400" height="64"/><path d="M8 236 L22 196 L22 176 L34 176 L34 196 L48 236Z"/><circle cx="76" cy="219" r="17"/><rect x="72" y="190" width="8" height="14"/><rect x="104" y="204" width="26" height="32" rx="3"/><rect x="146" y="180" width="6" height="56" rx="3"/><rect x="156" y="188" width="6" height="48" rx="3"/><rect x="140" y="226" width="30" height="5"/><path d="M262 236 L276 200 L276 182 L288 182 L288 200 L302 236Z"/><circle cx="330" cy="222" r="14"/><rect x="326" y="196" width="8" height="14"/><rect x="352" y="206" width="30" height="30" rx="3"/><path d="M196 236 L196 206 Q210 196 224 206 L224 236Z"/></g></svg>`;
+function mixDraw(){const b=MX.b,found=S.mix[b.id]||[];
+ render(`<div class="top"><button class="back" data-go="mix">‹ Back</button><h1>${esc(b.t)}</h1><button class="sndbtn" data-snd aria-pressed="${!S.mute}">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>
+ <div class="labbg" id="lab">${SCENE}<p class="hb" id="hb">Drag a tube onto another — or tap two tubes — to mix them.</p>
+ <div class="rack">${b.tubes.map((_,i)=>tubeHTML(i)).join('')}</div><div class="benchtop"></div><canvas id="fx"></canvas></div>
+ <div id="mixres">${MX.res||''}</div>
+ <section class="card" style="margin-top:12px"><div class="row between"><h2 style="font-size:18px">Missions</h2><span class="small muted">${found.length}/${b.R.length} found</span></div>
+ <div class="goals">${b.R.map(r=>{const g=found.includes(r.k);return `<div class="${g?'got':''}"><b>${g?'✓':'?'}</b><span>${esc(r.goal)}${g?`<br><span class="small muted">${r.e} ${esc(r.t)} — ${esc(r.eq)}</span>`:''}</span></div>`}).join('')}</div></section>`);
+ mixBind();fxInit()}
+/* ---- pointer: drag or tap ---- */
+function mixBind(){const lab=$('#lab');let dr=null;
+ const tw=i=>lab.querySelector(`[data-tube="${i}"]`);
+ const under=(x,y)=>{const el=document.elementsFromPoint(x,y).find(e=>e.closest&&e.closest('.tw')&&!e.closest('.tw.drag'));return el?+el.closest('.tw').dataset.tube:null};
+ lab.onpointerdown=e=>{const t=e.target.closest('.tw');if(!t||MX.busy)return;audioInit();dr={i:+t.dataset.tube,x:e.clientX,y:e.clientY,on:false,el:t};t.setPointerCapture(e.pointerId)};
+ lab.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.on&&Math.hypot(dx,dy)>10){dr.on=true;dr.el.classList.add('drag');dr.el.style.zIndex=9;mixSel(null)}
+  if(dr.on){dr.el.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-25,Math.min(25,dx/6))}deg)`;const j=under(e.clientX,e.clientY);lab.querySelectorAll('.tw.drop').forEach(x=>x.classList.remove('drop'));if(j!==null&&j!==dr.i)tw(j).classList.add('drop')}};
+ const end=e=>{if(!dr)return;const d=dr;dr=null;if(d.on){const j=under(e.clientX,e.clientY);d.el.classList.remove('drag');d.el.style.transform='';d.el.style.zIndex='';lab.querySelectorAll('.tw.drop').forEach(x=>x.classList.remove('drop'));if(j!==null&&j!==d.i)mixPour(d.i,j);return}
+  if(MX.res){toastLab('Press “Reset bench” to try another mix.');return}
+  if(MX.sel===null)mixSel(d.i);else if(MX.sel===d.i)mixSel(null);else{const s=MX.sel;mixSel(null);mixPour(s,d.i)}};
+ lab.onpointerup=end;lab.onpointercancel=()=>{if(dr){dr.el.classList.remove('drag');dr.el.style.transform='';dr=null}};
+ lab.onkeydown=e=>{const t=e.target.closest('.tw');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+t.dataset.tube;if(MX.sel===null)mixSel(i);else if(MX.sel!==i){const s=MX.sel;mixSel(null);mixPour(s,i)}else mixSel(null)}}}
+function mixSel(i){MX.sel=i;document.querySelectorAll('#lab .tw').forEach(x=>x.classList.toggle('sel',+x.dataset.tube===i));const hb=$('#hb');if(hb)hb.textContent=i===null?'Drag a tube onto another — or tap two tubes — to mix them.':`Now tap the tube to pour ${MX.b.tubes[i].n} into.`}
+function toastLab(m){const hb=$('#hb');if(hb){hb.textContent=m;hb.style.color='#FFE27A';setTimeout(()=>{if(hb.isConnected){hb.style.color='';hb.textContent='Drag a tube onto another — or tap two tubes — to mix them.'}},2200)}}
+/* ---- pour animation ---- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function mixPour(si,ti){if(MX.busy)return;if(MX.res){toastLab('Press “Reset bench” to try another mix.');return}
+ const lab=$('#lab'),src=MX.c[si],dst=MX.c[ti];if(!src.c&&!src.s.length){toastLab('That tube is empty.');return}
+ MX.busy=true;const lr=lab.getBoundingClientRect(),sEl=lab.querySelector(`[data-tube="${si}"] .tube`),tEl=lab.querySelector(`[data-tube="${ti}"] .tube`),sr=sEl.getBoundingClientRect(),tr=tEl.getBoundingClientRect();
+ const g=sEl.cloneNode(true);g.classList.add('ghost');Object.assign(g.style,{left:sr.left-lr.left+'px',top:sr.top-lr.top+'px',width:sr.width+'px',height:sr.height+'px',margin:0});lab.appendChild(g);sEl.style.visibility='hidden';
+ const dir=tr.left>sr.left?1:-1,ang=dir*104,tx=tr.left-lr.left+tr.width/2,ty=tr.top-lr.top-30,dx=tx-(sr.left-lr.left+sr.width/2)-dir*2,dy=ty-(sr.top-lr.top);
+ const mv=g.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.6}px,${dy-50}px) rotate(${ang*.35}deg)`},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`}],{duration:750,easing:'ease-in-out',fill:'forwards'});await mv.finished;
+ const tLiq=tEl.querySelector('.liq');
+ if(src.c){const surf=tr.top-lr.top+tr.height*(1-(dst.c?dst.lvl:0)/100)-4;const st=document.createElement('div');st.className='stream';Object.assign(st.style,{left:tx-3+'px',top:ty+4+'px',height:'0px',background:rgba([...src.c.slice(0,3),Math.max(.75,src.c[3])])});lab.appendChild(st);
+  st.animate([{height:'0px'},{height:Math.max(10,surf-ty-4)+'px'}],{duration:260,fill:'forwards'});snd('pour');
+  const gl=g.querySelector('.liq');gl.style.transition='height 1s linear';requestAnimationFrame(()=>gl.style.height='0%');
+  dst.lvl=Math.min(86,(dst.c?dst.lvl:0)+src.lvl*.62);dst.c=blend(dst.c,src.c);tLiq.style.backgroundColor=rgba(dst.c);tLiq.style.height=dst.lvl+'%';
+  await wait(1050);st.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});await wait(200);st.remove()}
+ if(src.s.length){for(const [k,col] of src.s){const f=document.createElement('div');f.className='fall';f.innerHTML=`<div style="color:${col};width:100%;height:100%">${SOLID[k]}</div>`;Object.assign(f.style,{left:tx-22+'px',top:ty+'px'});lab.appendChild(f);
+   await f.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${tr.height-6}px) rotate(${dir*40}deg)`}],{duration:520,easing:'cubic-bezier(.5,0,1,1)',fill:'forwards'}).finished;f.remove();snd('plop');
+   dst.s.push([k,col]);const d=document.createElement('div');d.className='sol';d.style.color=col;d.innerHTML=SOLID[k];tEl.appendChild(d)}}
+ src.c=null;src.lvl=0;src.s=[];g.querySelector('.liq').style.height='0%';g.querySelectorAll('.sol').forEach(x=>x.remove());
+ await g.animate([{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`},{transform:'translate(0,0) rotate(0)'}],{duration:600,easing:'ease-in-out',fill:'forwards'}).finished;
+ sEl.querySelector('.liq').style.height='0%';sEl.querySelectorAll('.sol').forEach(x=>x.remove());sEl.style.visibility='';g.remove();
+ mixReact(si,ti,tEl,lab)}
+/* ---- reaction ---- */
+function mixReact(si,ti,tEl,lab){const b=MX.b,A=b.tubes[si],B=b.tubes[ti],k=pairKey(A.id,B.id),r=b.R.find(x=>x.k===k),m=MX.c[ti],liq=tEl.querySelector('.liq');
+ const solidBoth=!A.c&&!B.c;
+ if(r){const fx=r.fx;
+  if(fx.includes('color')&&r.col){m.c=r.col.slice();setTimeout(()=>liq.style.backgroundColor=rgba(m.c),r.slow?900:300)}
+  if(fx.includes('dep'))setTimeout(()=>tEl.querySelectorAll('.sol').forEach(s=>s.style.color=r.dep),600);
+  if(fx.includes('ppt')){const p=liq.querySelector('.ppt');p.style.background=`linear-gradient(180deg,${r.ppt}cc,${r.ppt})`;setTimeout(()=>p.style.height=(r.pptH||26)+'%',900)}
+  if(fx.includes('scum'))setTimeout(()=>liq.querySelector('.scum').style.height='16%',500);
+  if(fx.includes('fizz')){liq.querySelector('.foam').style.height='14%';setTimeout(()=>{const f=liq.querySelector('.foam');if(f)f.style.height='5%'},4200)}
+  if(fx.includes('warm'))liq.classList.add('warm');
+  if(fx.includes('boil'))liq.classList.add('hot');
+  fxStart(tEl,lab,r);
+ }
+ const note=r?null:(b.N&&b.N[k])||(solidBoth?'Nothing happens. Both are solids — there is no solution for them to react in.':b.none);
+ const found=S.mix[b.id]||(S.mix[b.id]=[]),isNew=r&&!found.includes(r.k);
+ if(isNew){found.push(r.k);addXP(4,'Virtual lab: '+r.t+' ('+A.n+' + '+B.n+')')}
+ setTimeout(()=>{MX.busy=false;MX.res=r?`<section class="card mixres pop"><h2><span>${r.e}</span>${esc(r.t)}</h2><p class="small muted">${esc(A.n)} + ${esc(B.n)} · Ch ${b.ch}${isNew?' · <b style="color:var(--ok)">New reaction found! +4 XP</b>':''}</p>
+  <dl><div><dt>What you see</dt><dd>${esc(r.obs)}</dd></div><div><dt>Equation</dt><dd><span class="eqn">${esc(r.eq)}</span></dd></div><div><dt>Type of reaction</dt><dd>${esc(r.type)}</dd></div><div><dt>Remember</dt><dd>${esc(r.fact)}</dd></div></dl>
+  ${r.safe?`<p class="safe">⚠️ ${esc(r.safe)}</p>`:''}<div class="row" style="margin-top:12px"><button class="btn sci" data-mreset>Reset bench</button></div></section>`
+  :`<section class="card mixres pop"><h2><span>🤔</span>No visible reaction</h2><p class="small muted">${esc(A.n)} + ${esc(B.n)}</p><p style="margin-top:8px">${esc(note)}</p><div class="row" style="margin-top:12px"><button class="btn sci" data-mreset>Reset bench</button></div></section>`;
+  const box=$('#mixres');box.innerHTML=MX.res;mixGoals();if(isNew&&found.length===b.R.length){confetti()}
+  const rb=box.getBoundingClientRect();if(rb.bottom>innerHeight)scrollBy({top:Math.min(rb.top-12,rb.bottom-innerHeight+12),behavior:'smooth'});sendH()},r?2600:900)}
+function mixGoals(){const b=MX.b,found=S.mix[b.id]||[],sec=document.querySelector('.goals');if(!sec)return;
+ sec.innerHTML=b.R.map(r=>{const g=found.includes(r.k);return `<div class="${g?'got':''}"><b>${g?'✓':'?'}</b><span>${esc(r.goal)}${g?`<br><span class="small muted">${r.e} ${esc(r.t)} — ${esc(r.eq)}</span>`:''}</span></div>`}).join('');
+ const c=sec.parentElement.querySelector('.row .small');if(c)c.textContent=found.length+'/'+b.R.length+' found'}
+/* ---- particles: bubbles, fizz, steam, smoke, flame, sparks, precipitate flakes ---- */
+let FX={cv:null,ctx:null,P:[],E:[],raf:0};
+function fxInit(){cancelAnimationFrame(FX.raf);const cv=$('#fx');if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;FX={cv,ctx:cv.getContext('2d'),P:[],E:[],raf:0,d};FX.ctx.scale(d,d)}
+function fxStart(tEl,lab,r){const lr=lab.getBoundingClientRect(),tr=tEl.getBoundingClientRect(),liq=tEl.querySelector('.liq').getBoundingClientRect();
+ const box={x:tr.left-lr.left,w:tr.width,top:tr.top-lr.top,bot:tr.bottom-lr.top-6,surf:()=>tEl.querySelector('.liq').getBoundingClientRect().top-lr.top};
+ const now=performance.now(),fx=r.fx;
+ const add=(kind,dur,delay=0)=>FX.E.push({kind,box,t0:now+delay,t1:now+delay+dur,ppt:r.ppt,slow:r.slow});
+ if(fx.includes('ppt'))add('flakes',2600,200);
+ if(fx.includes('bubbles')){add(r.slow?'bubSlow':'bub',9000,300);snd('bubble')}
+ if(fx.includes('fizz')){add('fizz',5200,100);snd('fizz')}
+ if(fx.includes('boil')){add('boil',7000,200);add('steam',8000,600);snd('hiss')}
+ if(fx.includes('warm'))add('shimmer',3000,300);
+ if(fx.includes('flame'))add('flame',4200,700);
+ if(fx.includes('sweet'))add('sweet',3000,300);
+ if(fx.includes('pop'))setTimeout(()=>{if(!lab.isConnected)return;const w=document.createElement('div');w.className='word';w.textContent='POP!';Object.assign(w.style,{left:box.x+box.w/2+'px',top:box.top-46+'px'});lab.appendChild(w);flash(lab,box.x+box.w/2,box.top-10,.55);add('sparks',300);snd('pop');setTimeout(()=>w.remove(),1500)},2600);
+ if(fx.includes('blast'))setTimeout(()=>{if(!lab.isConnected)return;flash(lab,box.x+box.w/2,box.top,1);lab.classList.add('shake');setTimeout(()=>lab.classList.remove('shake'),550);const w=document.createElement('div');w.className='word';w.textContent='BANG!';Object.assign(w.style,{left:box.x+box.w/2+'px',top:box.top-56+'px'});lab.appendChild(w);setTimeout(()=>w.remove(),1500);
+  FX.E.push({kind:'sparks',box,t0:performance.now(),t1:performance.now()+500});FX.E.push({kind:'smoke',box,t0:performance.now()+200,t1:performance.now()+4200});snd('boom')},900);
+ fxLoop()}
+function flash(lab,x,y,a){const f=document.createElement('div');f.className='flash';f.style.setProperty('--fx',x+'px');f.style.setProperty('--fy',y+'px');f.style.opacity=a;lab.appendChild(f);setTimeout(()=>f.remove(),950)}
+const R_=(a,b)=>a+Math.random()*(b-a);
+function spawn(e,now){const b=e.box,P=FX.P,cx=b.x+b.w/2,s=b.surf(),inX=()=>R_(b.x+6,b.x+b.w-6);
+ switch(e.kind){
+  case'bub':if(Math.random()<.35)P.push({k:'b',x:R_(cx-8,cx+8),y:b.bot-6,vx:0,vy:-R_(.6,1.2),r:R_(1.5,3.5),top:s,l:999});break;
+  case'bubSlow':if(Math.random()<.08)P.push({k:'b',x:R_(cx-6,cx+6),y:b.bot-6,vx:0,vy:-R_(.3,.6),r:R_(1.2,2.6),top:s,l:999});break;
+  case'fizz':for(let i=0;i<3;i++)P.push({k:'b',x:inX(),y:R_(s+10,b.bot-4),vx:0,vy:-R_(1.2,2.4),r:R_(1,2.6),top:s,l:999});if(Math.random()<.35)P.push({k:'spray',x:R_(cx-6,cx+6),y:b.top+2,vx:R_(-.6,.6),vy:-R_(.8,1.8),r:R_(1,2),l:40});break;
+  case'boil':for(let i=0;i<2;i++)P.push({k:'b',x:inX(),y:b.bot-4,vx:R_(-.2,.2),vy:-R_(1,2.2),r:R_(2,4.5),top:s,l:999});break;
+  case'steam':if(Math.random()<.4)P.push({k:'st',x:R_(cx-8,cx+8),y:b.top-2,vx:R_(-.25,.25),vy:-R_(.5,1),r:R_(5,9),l:R_(70,110),L:110,c:'255,255,255'});break;
+  case'smoke':if(Math.random()<.5)P.push({k:'st',x:R_(cx-6,cx+6),y:b.top-4,vx:R_(-.3,.3),vy:-R_(.6,1.1),r:R_(6,11),l:R_(80,120),L:120,c:'150,156,170'});break;
+  case'shimmer':if(Math.random()<.25)P.push({k:'st',x:R_(cx-6,cx+6),y:b.top-2,vx:0,vy:-R_(.4,.7),r:R_(3,5),l:50,L:50,c:'255,200,140'});break;
+  case'sweet':if(Math.random()<.12)P.push({k:'tx',x:R_(cx-10,cx+10),y:b.top-4,vx:R_(-.2,.2),vy:-.5,l:90,L:90,t:['~','∿','~'][Math.floor(Math.random()*3)]});break;
+  case'flame':for(let i=0;i<3;i++)P.push({k:'fl',x:R_(cx-7,cx+7),y:s+2,vx:R_(-.3,.3),vy:-R_(1,2.2),r:R_(4,8),l:R_(18,30),L:30});break;
+  case'sparks':for(let i=0;i<14;i++){const a=R_(-Math.PI,0),v=R_(2,5);P.push({k:'sp',x:cx,y:s,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:R_(1.2,2.4),l:R_(25,45),L:45})}break;
+  case'flakes':if(Math.random()<.9)for(let i=0;i<2;i++)P.push({k:'fk',x:inX(),y:R_(s+4,b.bot-20),vx:R_(-.1,.1),vy:R_(.15,.5),r:R_(1.2,2.6),bot:b.bot-4,c:e.ppt,l:999});break}}
+function fxLoop(){cancelAnimationFrame(FX.raf);const step=()=>{const c=FX.ctx;if(!c||!FX.cv.isConnected){FX.E=[];FX.P=[];return}const now=performance.now();
+ FX.E=FX.E.filter(e=>now<e.t1);FX.E.forEach(e=>{if(now>=e.t0)spawn(e,now)});
+ c.clearRect(0,0,FX.cv.width,FX.cv.height);
+ FX.P=FX.P.filter(p=>{p.x+=p.vx;p.y+=p.vy;if(p.l!==999)p.l--;
+  if(p.k==='b'){p.x+=Math.sin((p.y+p.r*9)/6)*.3;if(p.y<p.top+p.r)return false;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1;c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fill();return true}
+  if(p.k==='fk'){if(p.y>=p.bot){return false}c.fillStyle=p.c;c.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);return true}
+  if(p.l<=0)return false;const a=p.l/(p.L||40);
+  if(p.k==='st'){p.r+=.18;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fillStyle=`rgba(${p.c},${.45*a})`;c.fill()}
+  else if(p.k==='spray'){p.vy+=.06;c.fillStyle=`rgba(255,255,255,${.9*a})`;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+  else if(p.k==='fl'){p.r*=.97;const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,`rgba(255,250,200,${a})`);gr.addColorStop(.5,`rgba(255,190,40,${.9*a})`);gr.addColorStop(1,'rgba(255,120,0,0)');c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+  else if(p.k==='sp'){p.vy+=.12;c.strokeStyle=`rgba(255,220,120,${a})`;c.lineWidth=p.r;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*2,p.y-p.vy*2);c.stroke()}
+  else if(p.k==='tx'){c.fillStyle=`rgba(255,182,214,${a})`;c.font='600 14px Poppins,sans-serif';c.fillText(p.t,p.x,p.y)}
+  return true});
+ if(FX.E.length||FX.P.length)FX.raf=requestAnimationFrame(step)};FX.raf=requestAnimationFrame(step)}
+/* ---- small synthetic sounds (no files) ---- */
+let AC=null;function audioInit(){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.state==='suspended'&&AC.resume()}catch(e){}}
+function noise(dur,f,q,vol,type='bandpass'){if(!AC||S.mute)return;const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=vol;n.connect(fl).connect(g).connect(AC.destination);n.start()}
+function tone(f1,f2,dur,vol){if(!AC||S.mute)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+dur);g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+function snd(k){try{if(k==='pour')noise(1,900,1.2,.12);else if(k==='plop')tone(420,140,.15,.25);else if(k==='bubble'){for(let i=0;i<6;i++)setTimeout(()=>tone(R_(500,900),R_(900,1400),.06,.08),i*260)}else if(k==='fizz')noise(3.5,5000,.8,.12,'highpass');else if(k==='hiss')noise(4,3000,.6,.14,'highpass');else if(k==='pop'){noise(.15,1200,1,.6);tone(600,120,.12,.3)}else if(k==='boom'){noise(1.2,200,.7,.9,'lowpass');tone(120,40,.6,.5)}}catch(e){}}
+
 /* ============ Clicks ============ */
 document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.go!==undefined){if(d.again!==undefined&&location.hash==='#'+d.go){route()}else go(d.go);return}
+ if(d.snd!==undefined){S.mute=!S.mute;save();t.textContent=S.mute?'🔇 Sound off':'🔊 Sound on';t.setAttribute('aria-pressed',!S.mute);return}
  if(!G)return;
+ if(G.g==='mix'&&d.mreset!==undefined){mixStart(MX.b.id);return}
  if(G.g==='label'){if(d.slot!==undefined){const i=+d.slot;if(G.placed[i]===undefined){G.sel=i;labelDraw()}return}
   if(d.name!==undefined)return labelPick(+d.name);if(d.reveal!==undefined){G.reveal=!G.reveal;labelDraw()}return}
  if(G.g==='bal'){if(d.cp!==undefined){G.c[+d.cp]=Math.min(12,G.c[+d.cp]+1);G.msg='';balDraw()}else if(d.cm!==undefined){G.c[+d.cm]=Math.max(1,G.c[+d.cm]-1);G.msg='';balDraw()}
