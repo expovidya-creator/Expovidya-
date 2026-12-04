@@ -1,5 +1,5 @@
 /* ExpoVidya offline support: the app, chapter notes, diagrams and downloaded PDFs keep working without internet. */
-const V='ev-v2';
+const V='ev-v3';
 const CORE=['./','index.html','chemical-reactions-3d.html','chemical-reactions-3d-part2.html','lab-models-3d-part1.html','lab-models-3d-part2.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('ev-v')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
