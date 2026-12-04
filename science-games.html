@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Games – ExpoVidya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111215);--ink:light-dark(#1A1C20,#ECEEF1);--mute:light-dark(#555B66,#A3A9B3);--line:light-dark(#DCDFE4,#2C3038);--panel:light-dark(#F5F6F8,#1A1C21);--chip:light-dark(#FFFFFF,#1F2228);--acc:light-dark(#111215,#C9CED6);--accInk:light-dark(#FFFFFF,#111215);--sci:#1F9D7A;--sciSoft:light-dark(#E3F4EE,#16352C);--ok:light-dark(#1E7A4C,#6FD3A0);--okSoft:light-dark(#E2F5EA,#173326);--bad:light-dark(#C0392B,#F08A7E);--badSoft:light-dark(#FBE7E4,#3A1F1C);--gold:#D18B0B}
+:root.light{color-scheme:light}:root.dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{padding:4px 0 24px;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #6B7280;outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(3vw,12px)}
+.muted{color:var(--mute)}.small{font-size:14px}.tiny{font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+.card{background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:16px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--accInk);border-radius:999px;padding:0 18px;min-height:46px;font:600 15px Poppins,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sci{background:var(--sci);border-color:var(--sci);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--panel)}
+/* hub */
+.hero{background:var(--sci);color:#fff;border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.hero h1{font-size:clamp(22px,4vw,30px)}
+.lvl{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 14px;min-width:220px;flex:1 1 220px;max-width:340px}
+.lvl .bar{height:8px;border-radius:6px;background:rgba(255,255,255,.3);margin:6px 0 4px;overflow:hidden}.lvl .bar i{display:block;height:100%;background:#fff;border-radius:6px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}
+.gcard{text-align:left;border:1px solid var(--line);background:var(--chip);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--sci)}
+.gcard .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--sciSoft);font-size:24px}
+.gcard h2{font-size:18px}
+.gcard .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);padding-top:6px;border-top:1px dashed var(--line)}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.back{border:1px solid var(--line);background:var(--chip);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.top h1{font-size:clamp(20px,3.4vw,26px);flex:1}
+.how{background:var(--panel);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.how ol{margin:6px 0 0;padding-left:20px}.how li{margin:2px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;min-height:42px;font-size:14px;font-weight:500}
+.chips button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.item{border:1px solid var(--line);background:var(--chip);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.item:hover{border-color:var(--sci)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:15px}.stars .e{color:var(--line)}
+.stat{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.stat b{color:var(--ink)}
+.fb{border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14.5px}
+.fb.ok{background:var(--okSoft);color:var(--ok)}.fb.bad{background:var(--badSoft);color:var(--bad)}
+.fb .ex{color:var(--ink);display:block;margin-top:4px;font-size:14px}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.shake{animation:shake .35s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s}
+/* label */
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:14px;align-items:start}
+@media(max-width:760px){.lab-grid{grid-template-columns:1fr}}
+.dia{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#F7F5F0}
+.dia img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
+.slot{position:absolute;border:2px dashed #1F9D7A;background:#FFFFFF;border-radius:6px;display:grid;place-items:center;padding:0;color:#111215;font:700 clamp(10px,1.8vw,15px) Poppins,sans-serif;overflow:hidden;line-height:1.05}
+.slot.sel{border-style:solid;border-color:#111215;box-shadow:0 0 0 3px #F5C04A;z-index:2}
+.slot.ok{border-style:solid;border-color:#1E7A4C;background:#E2F5EA;color:#1E7A4C;font-size:clamp(7px,1.15vw,12px);font-weight:600;padding:1px 2px;text-align:center}
+.slot.reveal{background:transparent;border-color:transparent;color:transparent}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.bank button{border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 12px;min-height:42px;font-size:14px;font-weight:500;text-align:left}
+.bank button:hover{border-color:var(--sci)}
+.bank button.used{opacity:.35;text-decoration:line-through;pointer-events:none}
+.keyl{display:grid;gap:4px;margin-top:10px;font-size:13.5px;max-height:260px;overflow:auto}
+.keyl button{display:flex;gap:8px;align-items:center;border:0;background:none;text-align:left;padding:4px 6px;border-radius:8px}
+.keyl button.sel{background:var(--sciSoft)}
+.keyl .n{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--panel);font-weight:700;font-size:12px}
+.keyl .ok .n{background:var(--okSoft);color:var(--ok)}
+/* balance */
+.eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 6px;padding:18px 8px;background:var(--panel);border-radius:18px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:18px;line-height:1}
+.step b{min-width:26px;text-align:center;font:700 20px Poppins,sans-serif;color:var(--sci)}
+.fm{font:600 clamp(17px,3vw,22px) Poppins,sans-serif}
+.op{font:600 22px Poppins,sans-serif;color:var(--mute);padding:0 2px}
+table.at{width:100%;border-collapse:collapse;font-size:14.5px}
+table.at th,table.at td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center}
+table.at th:first-child,table.at td:first-child{text-align:left}
+.tick{color:var(--ok);font-weight:700}.cross{color:var(--bad);font-weight:700}
+/* quiz */
+.qbox{text-align:center;padding:22px 16px}
+.timer{height:10px;border-radius:8px;background:var(--panel);overflow:hidden;margin:6px 0 14px}.timer i{display:block;height:100%;background:var(--sci);transition:width .25s linear}
+.timer.low i{background:var(--bad)}
+.qq{font:600 clamp(18px,3vw,22px)/1.35 Poppins,sans-serif;margin:8px 0 18px;min-height:3em;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.two button,.opts button{border:2px solid var(--line);background:var(--chip);border-radius:16px;padding:14px;min-height:64px;font-size:16px;font-weight:500}
+.two button:hover,.opts button:hover{border-color:var(--sci)}
+.two button.r,.opts button.r{border-color:var(--ok);background:var(--okSoft)}
+.two button.w,.opts button.w{border-color:var(--bad);background:var(--badSoft)}
+.big{font:700 clamp(40px,9vw,64px) Poppins,sans-serif;line-height:1}
+.streak{font:600 14px Poppins,sans-serif;color:var(--gold)}
+/* sort */
+.scard{text-align:center;padding:22px 16px;border:2px solid var(--line);border-radius:20px;background:var(--chip);margin:10px 0 14px}
+.scard .t{font:600 clamp(19px,3.4vw,24px) Poppins,sans-serif}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.buckets button{border:2px solid var(--line);border-radius:18px;background:var(--panel);min-height:84px;padding:12px;font:600 16px Poppins,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.buckets button:hover{border-color:var(--sci)}
+.buckets button small{font:500 12px Inter,sans-serif;color:var(--mute)}
+.buckets button.r{border-color:var(--ok);background:var(--okSoft)}.buckets button.w{border-color:var(--bad);background:var(--badSoft)}
+/* lab */
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;min-height:54px;display:flex;gap:10px;align-items:center}
+.opts button b{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel);font-size:13px}
+.case{background:var(--panel);border-radius:18px;padding:16px;margin-bottom:12px}
+.case .lbl{font:600 12px Poppins,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--sci)}
+.case p.o{font:500 17px/1.45 Inter,sans-serif;margin-top:6px}
+.review{margin-top:14px}.review div{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.prog{height:8px;border-radius:6px;background:var(--panel);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--sci)}
+.end{text-align:center;padding:26px 16px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+/* ============ Theme (passed from the app as ?t=dark|light) ============ */
+{const t=new URLSearchParams(location.search).get('t');if(t==='dark'||t==='light')document.documentElement.classList.add(t)}
+const CH=['Chemical reactions and equations','Acids, bases and salts','Metals and non-metals','Carbon and its compounds','Life processes','Control and coordination','How do organisms reproduce?','Heredity','Light – reflection and refraction','The human eye and the colourful world','Electricity','Magnetic effects of electric current','Our environment'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);
+
+/* ============ Saved progress (this device) ============ */
+const KEY='ev-sci-games';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S={xp:0,label:{},balance:{},quiz:{},sort:{},lab:{best:0,plays:0},days:[],...S};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+function addXP(n,text){S.xp+=n;const d=today();if(!S.days.includes(d))S.days=[...S.days,d].slice(-60);save();
+ try{parent!==window&&parent.postMessage({ev:'sci-game',text,xp:n},location.origin)}catch(e){}}
+const LV=[[0,'Rookie'],[100,'Explorer'],[250,'Lab assistant'],[500,'Young scientist'],[900,'Scientist'],[1500,'Professor']];
+function level(){let i=0;LV.forEach((l,k)=>{if(S.xp>=l[0])i=k});const nx=LV[i+1];return{n:i+1,name:LV[i][1],pct:nx?Math.round((S.xp-LV[i][0])/(nx[0]-LV[i][0])*100):100,next:nx}}
+function streak(){let n=0,d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(S.days.includes(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===today()){d.setDate(d.getDate()-1)}else break}return n}
+const starHTML=n=>`<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<span class="e">${'★'.repeat(3-n)}</span></span>`;
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='confetti';const col=['#1F9D7A','#D18B0B','#E4572E','#7B5EA7','#3B82F6'];
+ for(let i=0;i<40;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=col[i%5];p.style.animationDelay=Math.random()*.4+'s';c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
+
+/* ============ Data ============ */
+const DIAG=[{"id":"eye","ch":10,"img":"eye.jpg","t":"The human eye","crop":null,"w":896,"h":1200,"full":1200,"L":[["Ciliary muscles",56.36,18.83,25.33,4.33],["Crystalline lens",2.46,26.17,26.45,4.67],["Aqueous humour",2.23,32.75,13.84,6.58],["Pupil",2.9,41.5,9.38,4.08],["Iris",2.9,46.33,7.14,3.58],["Cornea",2.23,54.42,12.72,3.83],["Retina",78.46,35.0,11.61,3.92],["Optic nerve",79.91,43.83,19.08,3.83],["Vitreous humour",62.28,65.0,28.12,4.33]]},{"id":"heart","ch":5,"img":"heart.jpg","t":"Human heart","crop":null,"w":1299,"h":816,"full":816,"L":[["Aorta",39.26,8.33,6.7,5.15],["Vena cava (upper body)",14.86,23.04,13.55,14.83],["Pulmonary arteries",69.52,20.34,21.09,5.64],["Pulmonary veins",70.52,30.15,18.17,5.64],["Right atrium",10.24,41.67,13.93,5.76],["Left atrium",68.21,43.5,12.78,5.76],["Vena cava (lower body)",11.24,57.6,13.39,15.56],["Right ventricle",20.79,72.06,9.78,10.54],["Left ventricle",70.52,77.21,14.47,5.76],["Septum",21.79,84.07,16.47,11.15]]},{"id":"flower","ch":7,"img":"flower.jpg","t":"Longitudinal section of a flower","crop":null,"w":1200,"h":896,"full":896,"L":[["Stigma",23.33,14.62,9.92,6.58],["Style",23.83,28.24,7.33,6.03],["Pistil",10.0,37.72,7.25,5.47],["Ovary",23.0,61.5,8.17,5.69],["Anther",84.17,17.41,8.67,5.13],["Filament",83.83,26.12,10.5,5.13],["Stamen",96.08,17.08,3.67,13.84],["Petal",81.08,43.08,7.0,4.91],["Sepal",74.25,62.95,8.0,5.13]]},{"id":"brain","ch":6,"img":"brain.jpg","t":"Human brain","crop":null,"w":1200,"h":896,"full":896,"L":[["Cerebrum",51.92,11.83,11.58,4.91],["Cranium (skull)",77.17,21.54,18.42,5.25],["Fore-brain",2.75,37.17,13.25,5.25],["Mid-brain",86.5,46.65,11.58,5.47],["Hypothalamus",14.67,72.54,16.17,5.25],["Pituitary gland",16.92,78.46,17.0,5.25],["Hind-brain",24.83,84.82,12.83,5.58],["Pons",40.25,78.79,5.58,4.58],["Medulla",40.25,83.71,9.08,4.91],["Cerebellum",40.25,88.62,12.83,5.36],["Spinal cord",68.83,85.71,13.17,5.47]]},{"id":"digestive","ch":5,"img":"alimentary.jpg","t":"Human digestive system","crop":null,"w":896,"h":1200,"full":1200,"L":[["Salivary glands",67.86,16.08,23.88,4.08],["Mouth",11.5,20.67,10.83,3.83],["Pharynx",68.42,23.33,13.28,3.67],["Oesophagus",70.65,32.5,16.41,3.67],["Liver",9.6,48.58,8.48,3.67],["Stomach",79.91,52.5,13.5,3.92],["Gall bladder",6.47,56.5,16.63,3.5],["Pancreas",77.68,60.83,13.84,3.92],["Large intestine",6.25,70.0,21.32,6.0],["Small intestine",72.54,71.5,21.99,3.67],["Appendix",10.04,85.25,13.84,3.67],["Rectum",65.07,89.17,11.94,3.67],["Anus",63.95,96.08,8.26,3.67]]},{"id":"nephron","ch":5,"img":"nephron.jpg","t":"Structure of a nephron","crop":null,"w":861,"h":1007,"full":1007,"L":[["Glomerulus",31.71,3.28,19.63,4.07],["Bowman's capsule",16.03,7.25,16.96,6.85],["Tubular part",49.13,8.54,25.44,7.05],["Branch of renal artery",0.35,14.7,13.59,10.13],["Branch of renal vein",6.5,42.01,16.96,6.85],["Capillaries",12.31,57.89,18.12,3.87],["Collecting duct",68.06,51.94,16.96,6.85]]},{"id":"respiratory","ch":5,"img":"respiratory.jpg","t":"Human respiratory system","crop":null,"w":896,"h":1200,"full":1200,"L":[["Nasal cavity",7.81,26.08,19.75,3.25],["Nostril",77.01,26.67,12.72,3.08],["Pharynx",11.5,34.0,13.5,3.25],["Epiglottis",77.01,38.58,16.07,3.08],["Larynx",13.17,41.5,11.83,3.25],["Trachea",9.38,48.58,13.39,3.25],["Bronchioles",77.01,48.0,18.75,3.17],["Bronchus",6.25,60.67,13.84,3.25],["Alveoli",81.03,67.17,12.39,3.17]]},{"id":"reflex","ch":6,"img":"reflex.jpg","t":"Reflex arc","crop":null,"w":1200,"h":896,"full":896,"L":[["Spinal cord",65.25,10.04,12.0,7.81],["Sensory neuron",11.92,38.28,16.42,4.91],["Motor neuron",43.0,44.42,7.58,7.37],["Relay neuron",57.5,58.04,13.67,4.69],["Receptors in skin",2.75,58.37,22.42,8.26],["Effector (muscle)",43.83,63.17,25.5,4.91]]},{"id":"refining","ch":3,"img":"refining.jpg","t":"Electrolytic refining of copper","crop":770,"w":896,"h":770,"full":1200,"L":[["Cathode",8.48,34.16,14.62,5.71],["Anode",67.63,34.16,11.61,5.71],["Key",36.05,17.27,6.58,5.06],["Acidified copper sulphate solution",79.24,50.65,16.07,21.3],["Tank",79.24,77.66,9.71,5.71],["Impurities (anode mud)",78.46,87.01,21.09,10.65]]}];
+const EQ=[[["H2","O2"],["H2O"],[2,1,2],1,1,"Combination: hydrogen burns in oxygen to form water."],[["Mg","O2"],["MgO"],[2,1,2],1,1,"Magnesium ribbon burns with a dazzling white flame to form magnesium oxide."],[["C","O2"],["CO2"],[1,1,1],1,1,"Burning of coal: a combination reaction."],[["CaO","H2O"],["Ca(OH)2"],[1,1,1],1,1,"Quick lime + water gives slaked lime. Very exothermic."],[["CaCO3"],["CaO","CO2"],[1,1,1],1,1,"Thermal decomposition of limestone."],[["Fe","CuSO4"],["FeSO4","Cu"],[1,1,1,1],1,1,"Displacement: iron is more reactive than copper, so the blue solution turns green."],[["Na","Cl2"],["NaCl"],[2,1,2],1,3,"Sodium and chlorine form the ionic compound sodium chloride."],[["Cu","O2"],["CuO"],[2,1,2],1,1,"Oxidation: brown copper powder turns black on heating."],[["H2O"],["H2","O2"],[2,2,1],1,1,"Electrolysis of water: hydrogen volume is double the oxygen volume."],[["AgCl"],["Ag","Cl2"],[2,2,1],1,1,"Photolytic decomposition: silver chloride turns grey in sunlight."],[["Zn","HCl"],["ZnCl2","H2"],[1,2,1,1],2,2,"Metal + acid → salt + hydrogen. The gas burns with a pop sound."],[["Na","H2O"],["NaOH","H2"],[2,2,2,1],2,3,"Sodium reacts violently with cold water, so it is kept in kerosene."],[["Al","O2"],["Al2O3"],[4,3,2],2,3,"Aluminium forms a protective oxide layer."],[["CH4","O2"],["CO2","H2O"],[1,2,1,2],2,4,"Combustion of methane: carbon compounds burn to give CO₂ and water."],[["Pb(NO3)2","KI"],["PbI2","KNO3"],[1,2,1,2],2,1,"Double displacement: yellow precipitate of lead iodide."],[["BaCl2","Na2SO4"],["BaSO4","NaCl"],[1,1,1,2],2,1,"Double displacement: white precipitate of barium sulphate."],[["NaHCO3"],["Na2CO3","H2O","CO2"],[2,1,1,1],2,2,"Heating baking soda releases CO₂ — that is why cakes rise."],[["Ca(OH)2","CO2"],["CaCO3","H2O"],[1,1,1,1],2,2,"Lime water turns milky — the test for carbon dioxide."],[["Na2CO3","HCl"],["NaCl","H2O","CO2"],[1,2,2,1,1],2,2,"Carbonate + acid → salt + water + CO₂ (brisk effervescence)."],[["Cu","AgNO3"],["Cu(NO3)2","Ag"],[1,2,1,2],2,3,"Copper displaces silver; the solution turns blue."],[["Fe","H2O"],["Fe3O4","H2"],[3,4,1,4],3,3,"Iron reacts with steam to form iron(II,III) oxide."],[["C2H5OH","O2"],["CO2","H2O"],[1,3,2,3],3,4,"Ethanol burns with a clean blue flame."],[["Fe2O3","Al"],["Al2O3","Fe"],[1,2,1,2],3,3,"Thermit reaction: used to join railway tracks."],[["ZnS","O2"],["ZnO","SO2"],[2,3,2,2],3,3,"Roasting of a sulphide ore in excess air."],[["Cu2S","O2"],["Cu2O","SO2"],[2,3,2,2],3,3,"Roasting of copper glance during extraction of copper."],[["MnO2","Al"],["Mn","Al2O3"],[3,4,3,2],3,3,"Aluminium reduces manganese dioxide (highly exothermic)."],[["FeSO4"],["Fe2O3","SO2","SO3"],[2,1,1,1],3,1,"Green ferrous sulphate crystals decompose with a smell of burning sulphur."],[["Pb(NO3)2"],["PbO","NO2","O2"],[2,2,4,1],3,1,"Heating lead nitrate gives brown fumes of nitrogen dioxide."],[["NaCl","H2O"],["NaOH","Cl2","H2"],[2,2,2,1,1],3,2,"Chlor-alkali process: electrolysis of brine."],[["C2H5OH","Na"],["C2H5ONa","H2"],[2,2,2,1],3,4,"Ethanol reacts with sodium to give hydrogen gas."]];
+const SORT=[
+ {id:'reactions',ch:1,t:'Type of chemical reaction',b:['Combination','Decomposition','Displacement','Double displacement'],it:[
+  ['CaO + H₂O → Ca(OH)₂',0,'Two substances join to form one product.'],['2H₂ + O₂ → 2H₂O',0,'Two reactants combine into a single product.'],['C + O₂ → CO₂ (burning coal)',0,'Carbon and oxygen combine into one product.'],['2Mg + O₂ → 2MgO',0,'Magnesium and oxygen combine.'],
+  ['CaCO₃ → CaO + CO₂ (heat)',1,'One reactant breaks into two products — thermal decomposition.'],['2AgCl → 2Ag + Cl₂ (sunlight)',1,'Light breaks silver chloride — photolytic decomposition.'],['2H₂O → 2H₂ + O₂ (electricity)',1,'Electricity splits water — electrolytic decomposition.'],['2FeSO₄ → Fe₂O₃ + SO₂ + SO₃',1,'Heating breaks one compound into three products.'],
+  ['Fe + CuSO₄ → FeSO₄ + Cu',2,'More reactive iron pushes copper out of its salt.'],['Zn + CuSO₄ → ZnSO₄ + Cu',2,'Zinc is more reactive than copper, so it displaces it.'],['Pb + CuCl₂ → PbCl₂ + Cu',2,'Lead displaces copper from copper chloride.'],
+  ['Na₂SO₄ + BaCl₂ → BaSO₄ + 2NaCl',3,'Two compounds swap ions; white BaSO₄ precipitate forms.'],['Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃',3,'Ions are exchanged; yellow PbI₂ precipitate forms.'],['NaOH + HCl → NaCl + H₂O',3,'Neutralisation is a double displacement: ions swap partners.']]},
+ {id:'abs',ch:2,t:'Acid, base or salt?',b:['Acid','Base','Salt'],it:[
+  ['HCl (hydrochloric acid)',0,'Gives H⁺ ions in water.'],['H₂SO₄',0,'Sulphuric acid, a strong mineral acid.'],['HNO₃',0,'Nitric acid gives H⁺ ions.'],['CH₃COOH (vinegar)',0,'Acetic acid — a weak organic acid.'],['Citric acid (lemon)',0,'Natural acid in citrus fruits.'],
+  ['NaOH',1,'Sodium hydroxide gives OH⁻ ions — a strong base (alkali).'],['Ca(OH)₂',1,'Slaked lime is a base.'],['Mg(OH)₂ (milk of magnesia)',1,'A mild base used as an antacid.'],['KOH',1,'Potassium hydroxide is a strong alkali.'],['NH₄OH',1,'Ammonium hydroxide is a weak base.'],
+  ['NaCl (common salt)',2,'Formed from HCl and NaOH.'],['CuSO₄·5H₂O',2,'Blue vitriol, a salt with water of crystallisation.'],['Na₂CO₃·10H₂O (washing soda)',2,'Sodium carbonate is a salt.'],['NaHCO₃ (baking soda)',2,'Sodium hydrogencarbonate is a salt.'],['CaOCl₂ (bleaching powder)',2,'A salt made from chlorine and slaked lime.']]},
+ {id:'metals',ch:3,t:'Metal or non-metal?',b:['Metal','Non-metal'],it:[
+  ['Iron',0,'Hard, lustrous, conducts heat and electricity.'],['Copper',0,'Best used for electric wires — a metal.'],['Aluminium',0,'A light metal used in cooking utensils.'],['Sodium',0,'A soft metal you can cut with a knife.'],['Mercury',0,'The only metal that is liquid at room temperature.'],['Gold',0,'The most malleable and ductile metal.'],['Zinc',0,'Used to galvanise iron.'],
+  ['Sulphur',1,'A yellow, brittle non-metal.'],['Carbon',1,'A non-metal; graphite is the exception that conducts electricity.'],['Iodine',1,'A non-metal with a lustre.'],['Oxygen',1,'A gaseous non-metal.'],['Bromine',1,'The only non-metal that is liquid at room temperature.'],['Phosphorus',1,'Very reactive; kept under water.'],['Diamond',1,'A form of carbon — the hardest natural substance.']]},
+ {id:'carbon',ch:4,t:'Saturated or unsaturated?',b:['Saturated (single bonds)','Unsaturated (double/triple bond)'],it:[
+  ['Methane CH₄',0,'Only single bonds — an alkane.'],['Ethane C₂H₆',0,'Alkane: C–C single bond.'],['Propane C₃H₈',0,'Alkane, CₙH₂ₙ₊₂.'],['Butane C₄H₁₀',0,'Alkane used in LPG.'],['Cyclohexane C₆H₁₂',0,'A ring of carbons joined by single bonds.'],
+  ['Ethene C₂H₄',1,'Has a C=C double bond — an alkene.'],['Ethyne C₂H₂',1,'Has a C≡C triple bond — an alkyne.'],['Propene C₃H₆',1,'Alkene, CₙH₂ₙ.'],['Benzene C₆H₆',1,'A ring with alternate double bonds.'],['Burns with a sooty yellow flame',1,'Unsaturated compounds burn with a sooty flame.'],['Burns with a clean blue flame',0,'Saturated hydrocarbons burn cleanly.'],['Takes part in addition reactions',1,'Hydrogen adds across the double bond (e.g. making vanaspati).'],['Takes part in substitution reactions',0,'Saturated compounds swap H for Cl in sunlight.']]},
+ {id:'resp',ch:5,t:'Aerobic or anaerobic respiration?',b:['Aerobic','Anaerobic'],it:[
+  ['Needs oxygen',0,'Aerobic means "with air".'],['Takes place without oxygen',1,'Anaerobic means "without air".'],['Pyruvate breaks down in the mitochondria',0,'The aerobic step happens in mitochondria.'],['Glucose → ethanol + CO₂ in yeast',1,'Fermentation is anaerobic.'],['Lactic acid builds up in muscles during hard exercise',1,'Muscles run short of oxygen and respire anaerobically, causing cramps.'],['Final products are CO₂ and water',0,'Complete breakdown of glucose.'],['Releases much more energy',0,'Complete breakdown gives far more ATP.'],['Releases less energy',1,'Breakdown is incomplete.'],['Happens only in the cytoplasm',1,'Anaerobic steps stay in the cytoplasm.']]},
+ {id:'repro',ch:7,t:'Asexual or sexual reproduction?',b:['Asexual','Sexual'],it:[
+  ['Binary fission in Amoeba',0,'One parent splits into two.'],['Budding in Hydra',0,'A bud grows on a single parent.'],['Fragmentation in Spirogyra',0,'Each piece grows into a new plant.'],['Regeneration in Planaria',0,'Body parts regrow from pieces of one parent.'],['Spore formation in Rhizopus',0,'Spores from one parent.'],['Vegetative propagation in Bryophyllum',0,'New plants grow from leaf buds.'],['Multiple fission in Plasmodium',0,'One cell divides into many.'],
+  ['Fertilisation in flowering plants',1,'Male and female gametes fuse.'],['Fusion of sperm and egg',1,'Two gametes from two parents.'],['Produces more variation in offspring',1,'DNA from two parents mixes.'],['Pollen grains reaching the stigma',1,'Pollination leads to fertilisation — sexual.'],['Offspring are copies of one parent',0,'No mixing of DNA.']]},
+ {id:'mendel',ch:8,t:"Mendel's pea plants: dominant or recessive?",b:['Dominant','Recessive'],it:[
+  ['Tall stem',0,'Tall (T) shows in F1.'],['Dwarf stem',1,'Dwarf (t) shows only when tt.'],['Round seed',0,'Round is dominant over wrinkled.'],['Wrinkled seed',1,'Recessive trait.'],['Yellow seed',0,'Yellow is dominant over green seed.'],['Green seed',1,'Recessive seed colour.'],['Violet flower',0,'Violet is dominant over white.'],['White flower',1,'Recessive flower colour.'],['Green pod',0,'Green pod is dominant over yellow pod.'],['Yellow pod',1,'Recessive pod colour.']]},
+ {id:'image',ch:9,t:'Real or virtual image?',b:['Real image','Virtual image'],it:[
+  ['Image in a plane mirror',1,'Erect, cannot be taken on a screen.'],['Image in a convex (rear-view) mirror',1,'Always virtual, erect and diminished.'],['Image on a cinema screen',0,'It is caught on a screen, so it is real.'],['Object beyond C of a concave mirror',0,'Real, inverted, diminished, between F and C.'],['Object between F and P of a concave mirror',1,'Virtual, erect, enlarged — used as a shaving mirror.'],['Image formed by a concave (diverging) lens',1,'Always virtual and erect.'],['Magnifying glass (object inside F)',1,'Virtual, erect and enlarged.'],['Image on the retina of the eye',0,'Real and inverted.'],['Image that is always inverted',0,'Real images formed by a single mirror or lens are inverted.'],['Image in a camera on the film/sensor',0,'Real image formed by a convex lens.']]},
+ {id:'eye',ch:10,t:'Myopia or hypermetropia?',b:['Myopia (short-sight)','Hypermetropia (long-sight)'],it:[
+  ['Can see near things clearly, not far',0,'Myopia = near-sightedness.'],['Can see far things clearly, not near',1,'Hypermetropia = far-sightedness.'],['Image forms in front of the retina',0,'Light focuses too early.'],['Image forms behind the retina',1,'Light focuses too late.'],['Corrected with a concave lens',0,'A diverging lens pushes the image back onto the retina.'],['Corrected with a convex lens',1,'A converging lens brings the image forward.'],['Eyeball is too long',0,'Elongated eyeball causes myopia.'],['Eyeball is too short',1,'Short eyeball causes hypermetropia.'],['Far point is nearer than infinity',0,'Distant objects blur.'],['Near point is farther than 25 cm',1,'Reading becomes hard.']]},
+ {id:'circuit',ch:11,t:'Series or parallel?',b:['Series','Parallel'],it:[
+  ['Same current through every resistor',0,'Only one path for current.'],['Same potential difference across every resistor',1,'Each branch is connected directly across the supply.'],['Total resistance R = R₁ + R₂ + R₃',0,'Resistances add up in series.'],['1/R = 1/R₁ + 1/R₂ + 1/R₃',1,'Total resistance becomes less than the smallest resistor.'],['If one bulb fuses, all go off',0,'The single path is broken.'],['Used in house wiring',1,'Each appliance gets full voltage and its own switch.'],['Fairy lights where one failure darkens the string',0,'Bulbs are in one chain.'],['Each appliance can be switched on or off separately',1,'Independent branches.']]},
+ {id:'waste',ch:13,t:'Biodegradable or non-biodegradable?',b:['Biodegradable','Non-biodegradable'],it:[
+  ['Vegetable peels',0,'Broken down by microbes.'],['Paper',0,'Decomposes by bacteria and fungi.'],['Cotton cloth',0,'Natural fibre that rots.'],['Dry leaves',0,'Make compost.'],['Cow dung',0,'Used to make biogas and manure.'],['Wood',0,'Decays slowly by fungi.'],
+  ['Plastic bag',1,'Microbes cannot break it down.'],['Glass bottle',1,'Stays for thousands of years.'],['DDT (pesticide)',1,'Persists and builds up in food chains — biological magnification.'],['Aluminium foil',1,'Metal is not decomposed by microbes.'],['Polythene',1,'A plastic.'],['Thermocol',1,'Polystyrene does not decompose.']]}
+];
+const LAB=[
+ ['A gas from the reaction turns lime water milky.','Which gas is it?',['Carbon dioxide','Oxygen','Hydrogen','Nitrogen'],'CO₂ + Ca(OH)₂ → CaCO₃ (white, insoluble) + H₂O. The milkiness is calcium carbonate.',1],
+ ['A burning matchstick brought near the gas goes out with a "pop" sound.','Which gas is it?',['Hydrogen','Carbon dioxide','Oxygen','Chlorine'],'Hydrogen burns with a pop sound. Metals + dilute acids give this gas.',2],
+ ['A glowing splinter bursts into flame when put into the gas.','Which gas is it?',['Oxygen','Hydrogen','Carbon dioxide','Sulphur dioxide'],'Oxygen supports burning, so a glowing splinter relights.',1],
+ ['Lead nitrate solution is mixed with potassium iodide solution. A yellow solid appears.','What is the yellow solid?',['Lead iodide','Potassium nitrate','Lead oxide','Potassium iodide'],'Pb(NO₃)₂ + 2KI → PbI₂↓ (yellow) + 2KNO₃ — a double displacement (precipitation) reaction.',1],
+ ['Sodium sulphate solution is mixed with barium chloride solution. A white solid settles.','What is the white precipitate?',['Barium sulphate','Sodium chloride','Barium chloride','Sodium sulphate'],'Na₂SO₄ + BaCl₂ → BaSO₄↓ (white) + 2NaCl.',1],
+ ['An iron nail kept in blue copper sulphate solution for 20 minutes turns brownish, and the solution turns light green.','What happened?',['Iron displaced copper from the solution','Copper displaced iron','The nail rusted','Water evaporated'],'Iron is more reactive than copper: Fe + CuSO₄ → FeSO₄ (green) + Cu (brown coating).',1],
+ ['Green crystals are heated in a dry boiling tube. They lose water, turn brown, and smell like burning sulphur.','Which substance was heated?',['Ferrous sulphate','Copper sulphate','Lead nitrate','Calcium carbonate'],'2FeSO₄ → Fe₂O₃ (brown) + SO₂ + SO₃ — thermal decomposition.',1],
+ ['A cleaned ribbon burns with a dazzling white flame and leaves a white powder.','What is the white powder?',['Magnesium oxide','Magnesium hydroxide','Zinc oxide','Calcium oxide'],'2Mg + O₂ → 2MgO. Clean the ribbon first to remove the oxide layer.',1],
+ ['White silver chloride kept in sunlight turns grey.','Why?',['Light decomposes it into silver and chlorine','It absorbs water','It reacts with oxygen','It melts'],'2AgCl → 2Ag + Cl₂ in sunlight. Used in black-and-white photography.',1],
+ ['Brown copper powder heated in a china dish turns black.','What is the black substance?',['Copper oxide','Copper sulphate','Carbon','Copper hydroxide'],'2Cu + O₂ → 2CuO. Passing hydrogen over hot CuO turns it brown again (reduction).',1],
+ ['A few drops of a solution turn blue litmus red and have no effect on red litmus.','The solution is…',['Acidic','Basic','Neutral','A salt solution of pH 7'],'Acids turn blue litmus red. Bases turn red litmus blue.',2],
+ ['Phenolphthalein added to a solution turns pink.','The solution is…',['Basic','Acidic','Neutral','Pure water'],'Phenolphthalein is colourless in acids and pink in bases.',2],
+ ['Sodium hydrogencarbonate is added to ethanoic acid. Brisk bubbling is seen.','Which gas causes the bubbles?',['Carbon dioxide','Hydrogen','Oxygen','Methane'],'CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑.',4],
+ ['Soap is shaken with hard water. A white, curdy scum forms and little lather is seen.','Why?',['Calcium and magnesium salts react with soap','The water is too cold','Soap is acidic','Hard water has no ions'],'Ca²⁺ and Mg²⁺ ions form insoluble scum with soap. Detergents work in hard water.',4],
+ ['A small piece of a metal reacts so violently with cold water that it catches fire.','Which metal could it be?',['Sodium','Copper','Iron','Gold'],'Sodium (and potassium) react violently, so they are stored in kerosene.',3],
+ ['Copper wire is placed in silver nitrate solution. The solution turns blue and a shiny coating forms on the wire.','What is the coating?',['Silver','Copper','Copper oxide','Silver oxide'],'Cu + 2AgNO₃ → Cu(NO₃)₂ (blue) + 2Ag. Copper is more reactive than silver.',3],
+ ['Iron nails: tube A has water and air, tube B has boiled water with an oil layer, tube C has dry air with calcium chloride. Only A rusts.','What do the results show?',['Both air and water are needed for rusting','Only water is needed','Only air is needed','Oil causes rusting'],'B has no air and C has no moisture, so neither rusts.',3],
+ ['A salt solution in a beaker is connected to a battery and bulb. The bulb glows.','Why does the solution conduct?',['Ions move in the solution','Water molecules carry electrons','Salt is a metal','The beaker conducts'],'Ionic compounds conduct electricity in solution or when molten because their ions are free to move.',3],
+ ['A destarched potted plant with variegated (green and white) leaves is kept in sunlight. The leaf is tested with iodine. Only the green parts turn blue-black.','What does this show?',['Chlorophyll is needed for photosynthesis','Sunlight is not needed','CO₂ is not needed','White parts make more starch'],'Starch (blue-black with iodine) forms only where chlorophyll is present.',5],
+ ['A potted plant has one leaf sealed in a bottle with KOH, which absorbs CO₂. That leaf gives no blue-black colour with iodine.','What does this show?',['CO₂ is needed for photosynthesis','Water is not needed','Light is not needed','KOH makes starch'],'Without CO₂ the leaf cannot make starch.',5],
+ ['A compass needle placed near a wire swings when current is switched on, and swings the other way when the current is reversed.','What does this show?',['A current-carrying wire produces a magnetic field','The wire is a magnet even without current','The compass is broken','Current flows in the needle'],'Oersted\'s discovery. The field direction follows the right-hand thumb rule.',12],
+ ['A bar magnet is pushed into a coil connected to a galvanometer. The needle moves only while the magnet is moving.','What is this effect?',['Electromagnetic induction','Electrolysis','Static electricity','Heating effect of current'],'A changing magnetic field induces current (Faraday). This is how generators work.',12],
+ ['White light passes through a glass prism and comes out as a band of seven colours.','What is this called?',['Dispersion','Reflection','Scattering','Total internal reflection'],'Different colours bend by different amounts: VIBGYOR. Violet bends most, red least.',10],
+ ['A pencil partly dipped in water appears bent at the surface.','Why?',['Refraction of light','Reflection of light','Dispersion','Scattering'],'Light changes speed and direction when it goes from water to air.',9],
+ ['The sky looks blue on a clear day, but the sun looks reddish at sunrise and sunset.','What explains both?',['Scattering of light','Dispersion by raindrops','Refraction in the eye','Reflection by clouds'],'Tiny air particles scatter blue light more. At sunrise, light travels farther, so blue is scattered away and red reaches us.',10],
+ ['Stars twinkle but planets do not.','Why do stars twinkle?',['Atmospheric refraction of starlight','Stars switch on and off','Reflection from the moon','Scattering by dust'],'Starlight is refracted by layers of air of changing density; stars are point sources.',10],
+ ['A candle flame has a yellow, bright region that leaves soot on a glass plate held in it.','Why is this zone yellow?',['Unburnt carbon particles glow','Complete combustion','Water vapour','Oxygen is in excess'],'Incomplete combustion leaves carbon particles that glow yellow.',4],
+ ['Germinating seeds are kept in a sealed flask with a small tube of KOH. The water level in the bent glass tube rises.','What does this show?',['Seeds release CO₂ during respiration','Seeds release oxygen','Seeds absorb water from the tube','KOH produces gas'],'KOH absorbs the CO₂ released by the seeds, lowering the pressure, so the water rises.',5],
+ ['Wires of the same material: doubling the length doubles the resistance; doubling the area halves it.','Which formula fits?',['R = ρL/A','R = ρA/L','R = V × I','R = I/V'],'Resistance is proportional to length and inversely proportional to area.',11],
+ ['A tube of electrolysed water collects twice as much gas at one electrode as at the other.','Which gas has the larger volume?',['Hydrogen','Oxygen','Chlorine','Carbon dioxide'],'2H₂O → 2H₂ + O₂: hydrogen volume is twice oxygen volume.',1]
+];
+
+/* ============ App state + router ============ */
+let G=null,TM=null;
+const GAMESL=[
+ ['label','🏷️','Label the diagram','Put the right names on Suhas\'s drawings of the eye, heart, brain, flower and more.',()=>{const d=DIAG.filter(x=>S.label[x.id]).length;return `${d}/${DIAG.length} diagrams done`}],
+ ['balance','⚖️','Balance the equation','Change the numbers until the atoms match on both sides. 30 equations, 3 levels.',()=>`${Object.keys(S.balance).length}/${EQ.length} solved`],
+ ['quiz','⏱️','60-second speed quiz','Pick the right answer of two, fast. Build a streak for bonus points.',()=>{const b=Math.max(0,...Object.values(S.quiz));return b?`Best: ${b} points`:'No score yet'}],
+ ['sort','🗂️','Sort it','Put each item in the right box: acid or base, metal or non-metal, series or parallel…',()=>`${Object.keys(S.sort).length}/${SORT.length} sets played`],
+ ['lab','🔬','Lab detective','Read what happened in the experiment and find the gas, reaction or reason.',()=>S.lab.best?`Best: ${S.lab.best}/10`:'No score yet']
+];
+function go(h){location.hash=h}
+addEventListener('hashchange',route);
+function route(){clearInterval(TM);G=null;const h=location.hash.slice(1)||'home',[p,a]=h.split('/');
+ if(p==='label')a?labelStart(a):labelMenu();else if(p==='balance')a!==undefined?balStart(+a):balMenu();else if(p==='quiz')a?quizStart(a):quizMenu();
+ else if(p==='sort')a?sortStart(a):sortMenu();else if(p==='lab')a?labStart():labMenu();else hub();
+ scrollTo(0,0);sendH()}
+function render(html){$('#app').innerHTML=html;sendH()}
+const topbar=(t,back='home')=>`<div class="top"><button class="back" data-go="${back}">‹ Back</button><h1>${t}</h1><span class="pill" title="Your total points">⭐ ${S.xp} XP</span></div>`;
+/* tell the app how tall we are, so the frame has no inner scroll bar */
+let lastH=0;function sendH(){requestAnimationFrame(()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-lastH)>2){lastH=h;try{parent!==window&&parent.postMessage({ev:'sci-games-h',h},location.origin)}catch(e){}}})}
+new ResizeObserver(sendH).observe(document.body);
+
+/* ============ Hub ============ */
+function hub(){const L=level(),sk=streak();
+ render(`<section class="hero"><div><span class="pill" style="background:#fff;color:#111215">Science · Class 10</span><h1 style="margin-top:8px">Learn by playing</h1><p style="opacity:.9;max-width:46ch;margin-top:4px">Five games built on your SSLC chapters. Every game gives points (XP). Play a little every day to keep your streak.</p></div>
+ <div class="lvl"><div class="row between"><b>Level ${L.n} · ${L.name}</b><span>${S.xp} XP</span></div><div class="bar"><i style="width:${L.pct}%"></i></div><span style="font-size:13px;opacity:.9">${L.next?`${L.next[0]-S.xp} XP to ${L.next[1]}`:'Top level reached!'} · 🔥 ${sk} day streak</span></div></section>
+ <div class="games">${GAMESL.map(g=>`<button class="gcard" data-go="${g[0]}"><span class="ic" aria-hidden="true">${g[1]}</span><h2>${g[2]}</h2><p class="small muted">${g[3]}</p><span class="meta"><span>${g[4]()}</span><b style="color:var(--sci)">Play ›</b></span></button>`).join('')}</div>
+ <p class="tiny muted" style="margin-top:12px">How points work: label a diagram +10 (+5 per star) · balance an equation +5 per star · speed quiz: your score · sort it +2 per right answer · lab detective +3 per right answer. Progress is saved on this device.</p>`)}
+
+/* ============ 1. Label the diagram ============ */
+function labelMenu(){
+ render(`${topbar('Label the diagram')}<div class="how"><b>How to play</b><ol class="small"><li>Pick a diagram. The names are hidden behind numbered boxes.</li><li>Tap a box (or it picks the next empty one), then tap the right name below.</li><li>Right answers stay in place. Wrong ones cost a star: 0–1 mistakes ★★★, 2–3 ★★, more ★.</li><li>At the end, see the full labelled drawing to revise.</li></ol></div>
+ <div class="list">${DIAG.map(d=>{const b=S.label[d.id];return `<button class="item" data-go="label/${d.id}"><span class="tiny muted">Ch ${d.ch} · ${esc(CH[d.ch-1])}</span><b>${esc(d.t)}</b><span class="row between small"><span class="muted">${d.L.length} labels</span>${b?starHTML(b):'<span class="muted">Not played</span>'}</span></button>`}).join('')}</div>`)}
+function labelStart(id){const d=DIAG.find(x=>x.id===id);if(!d)return go('label');
+ G={g:'label',d,placed:{},sel:0,mis:0,t0:Date.now(),bank:shuf(d.L.map((l,i)=>i)),reveal:false};labelDraw()}
+function labelDraw(){const {d,placed,sel,mis,reveal}=G,done=Object.keys(placed).length===d.L.length;
+ if(done&&!G.saved){G.saved=1;G.st=mis<=1?3:mis<=3?2:1;S.label[d.id]=Math.max(S.label[d.id]||0,G.st);addXP(10+G.st*5,'Science game: labelled '+d.t+' ('+G.st+'★)');if(G.st===3)confetti()}
+ const imgH=d.full/d.h*100;
+ render(`${topbar(esc(d.t),'label')}
+ <div class="lab-grid"><div><div class="dia" style="aspect-ratio:${d.w}/${d.h}"><img src="content/science/img/${d.img}" alt="${esc(d.t)} (labels hidden)" style="height:${imgH}%;width:100%;object-fit:cover;object-position:top" draggable="false">
+ ${d.L.map((l,i)=>{const ok=placed[i]!==undefined;return `<button class="slot${ok?' ok':''}${i===sel&&!done?' sel':''}${reveal?' reveal':''}" data-slot="${i}" style="left:${l[1]}%;top:${l[2]}%;width:${l[3]}%;height:${l[4]}%" aria-label="Box ${i+1}${ok?': '+esc(l[0]):''}">${ok?esc(l[0]):i+1}</button>`}).join('')}</div>
+ <p class="tiny muted" style="margin-top:6px">Drawing by Suhas · Ch ${d.ch} ${esc(CH[d.ch-1])}</p></div>
+ <div class="card"><div class="stat"><span>Placed <b>${Object.keys(placed).length}/${d.L.length}</b></span><span>Mistakes <b>${mis}</b></span></div>
+ ${done?labelEnd():`<p class="small" style="margin:10px 0 8px">Box <b>${sel+1}</b> is selected. Which name goes here?</p>
+ <div class="bank">${G.bank.map(i=>`<button data-name="${i}" class="${placed[i]!==undefined?'used':''}">${esc(d.L[i][0])}</button>`).join('')}</div>
+ <div id="lfb"></div>
+ <div class="keyl">${d.L.map((l,i)=>`<button data-slot="${i}" class="${placed[i]!==undefined?'ok':''}${i===sel?' sel':''}"><span class="n">${i+1}</span><span>${placed[i]!==undefined?esc(l[0]):'<span class="muted">…</span>'}</span></button>`).join('')}</div>`}</div></div>`)}
+function labelEnd(){const {d,mis,st}=G,sec=Math.round((G.tEnd||(G.tEnd=Date.now()))-G.t0)/1000|0;
+ return `<div class="end" style="padding:14px 0 4px">${starHTML(st).replace('stars"','stars" style="font-size:30px"')}<h2 style="margin:6px 0 4px">All ${d.L.length} labels placed!</h2><p class="small muted">${mis} mistake${mis===1?'':'s'} · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} · +${10+st*5} XP</p>
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-reveal>${G.reveal?'Show my labels':'See the labelled drawing'}</button><button class="btn sci" data-go="label/${d.id}" data-again>Play again</button><button class="btn ghost" data-go="label">More diagrams</button></div>
+ <p class="tiny muted" style="margin-top:10px">Exam tip: in the board exam, draw the diagram neatly with a pencil and label at least 4 parts with straight lines.</p></div>`}
+function labelPick(i){const {d,placed}=G;
+ if(placed[G.sel]!==undefined)return;
+ if(i===G.sel){placed[i]=1;const next=d.L.findIndex((_,k)=>placed[k]===undefined&&k>i),first=d.L.findIndex((_,k)=>placed[k]===undefined);G.sel=next>=0?next:first;labelDraw();
+  const s=document.querySelector(`.slot[data-slot="${i}"]`);s&&s.classList.add('pop')}
+ else{G.mis++;labelDraw();const fb=$('#lfb');fb.innerHTML=`<div class="fb bad">Not box ${G.sel+1}. “${esc(d.L[i][0])}” goes somewhere else — look at where the arrow points.</div>`;const b=document.querySelector(`.bank [data-name="${i}"]`);b&&b.classList.add('shake')}}
+
+/* ============ 2. Balance the equation ============ */
+const parseF=f=>{const p=(s,i)=>{const c={};while(i<s.length){if(s[i]==='('){const r=p(s,i+1);i=r[1];const m=s.slice(i).match(/^\d*/)[0];const n=+m||1;i+=m.length;for(const k in r[0])c[k]=(c[k]||0)+r[0][k]*n}else if(s[i]===')')return[c,i+1];else{const m=s.slice(i).match(/^([A-Z][a-z]?)(\d*)/);c[m[1]]=(c[m[1]]||0)+(+m[2]||1);i+=m[0].length}}return[c,i]};return p(f,0)[0]};
+const fmtF=f=>esc(f).replace(/(\d+)/g,'<sub>$1</sub>');
+const LVN=['','Easy','Medium','Hard'];
+function balMenu(){
+ render(`${topbar('Balance the equation')}<div class="how"><b>How to play</b><ol class="small"><li>Use <b>+</b> and <b>−</b> to change the number in front of each substance. Never change the small numbers inside a formula.</li><li>Count every atom on the left and the right. The atom table helps — but opening it costs a star.</li><li>Press <b>Check</b>. Use the smallest whole numbers (2H₂ + O₂, not 4H₂ + 2O₂).</li><li>★★★ = right first time without the table.</li></ol></div>
+ ${[1,2,3].map(lv=>`<h2 style="font-size:18px;margin:16px 0 8px">${LVN[lv]}</h2><div class="list">${EQ.map((e,i)=>[e,i]).filter(([e])=>e[3]===lv).map(([e,i])=>`<button class="item" data-go="balance/${i}"><span class="tiny muted">Ch ${e[4]} · #${i+1}</span><b class="fm" style="font-size:16px">${e[0].map(fmtF).join(' + ')} → ${e[1].map(fmtF).join(' + ')}</b><span>${S.balance[i]?starHTML(S.balance[i]):'<span class="small muted">Not solved</span>'}</span></button>`).join('')}</div>`).join('')}`)}
+function balStart(i){const e=EQ[i];if(!e)return go('balance');G={g:'bal',i,e,c:e[2].map(()=>1),table:false,wrong:0,done:false,msg:''};balDraw()}
+function balCount(){const {e,c}=G,L={},R={},sp=[...e[0],...e[1]];sp.forEach((f,k)=>{const side=k<e[0].length?L:R,m=parseF(f);for(const el in m)side[el]=(side[el]||0)+m[el]*c[k]});const els=[...new Set([...Object.keys(L),...Object.keys(R)])];return els.map(el=>[el,L[el]||0,R[el]||0])}
+function balDraw(){const {e,c,i}=G,n0=e[0].length,rows=balCount();
+ const sp=(f,k)=>`<div class="sp"><div class="step"><button data-cm="${k}" aria-label="Less ${f}" ${G.done?'disabled':''}>−</button><b>${c[k]}</b><button data-cp="${k}" aria-label="More ${f}" ${G.done?'disabled':''}>+</button></div><span class="fm">${c[k]>1?`<span style="color:var(--sci)">${c[k]}</span>`:''}${fmtF(f)}</span></div>`;
+ render(`${topbar('Balance the equation','balance')}
+ <div class="row between small muted" style="margin-bottom:8px"><span>#${i+1} · ${LVN[e[3]]} · Ch ${e[4]} ${esc(CH[e[4]-1])}</span><span>Wrong checks: <b>${G.wrong}</b></span></div>
+ <div class="eq">${e[0].map((f,k)=>sp(f,k)).join('<span class="op">+</span>')}<span class="op">→</span>${e[1].map((f,k)=>sp(f,k+n0)).join('<span class="op">+</span>')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn sci" data-check ${G.done?'disabled':''}>Check</button><button class="btn ghost" data-table>${G.table?'Hide atom table':'Show atom table (−1★)'}</button><button class="btn ghost" data-reset ${G.done?'disabled':''}>Reset</button></div>
+ ${G.msg}
+ ${G.table||G.done?`<div class="card" style="margin-top:12px"><table class="at"><thead><tr><th>Atom</th><th>Left side</th><th>Right side</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[1]===r[2]?'<span class="tick">✓</span>':'<span class="cross">✗</span>'}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${G.done?`<div class="row" style="margin-top:12px">${EQ[i+1]?`<button class="btn sci" data-go="balance/${i+1}">Next equation ›</button>`:''}<button class="btn ghost" data-go="balance">All equations</button></div>`:''}`)}
+function balCheck(){const rows=balCount(),ok=rows.every(r=>r[1]===r[2]),g=G.c.reduce((a,b)=>{while(b){[a,b]=[b,a%b]}return a});
+ if(ok&&g===1){G.done=true;const st=Math.max(1,3-(G.table?1:0)-(G.wrong?1:0));S.balance[G.i]=Math.max(S.balance[G.i]||0,st);addXP(st*5,'Science game: balanced equation #'+(G.i+1)+' ('+st+'★)');
+  G.msg=`<div class="fb ok pop"><b>Balanced!</b> ${starHTML(st)} +${st*5} XP<span class="ex">${esc(G.e[5])}</span></div>`;if(st===3)confetti()}
+ else if(ok){G.wrong++;G.msg=`<div class="fb bad"><b>Balanced, but not the smallest numbers.</b> Every number can be divided by ${g}. Divide them all by ${g}.</div>`}
+ else{G.wrong++;const bad=rows.filter(r=>r[1]!==r[2]).map(r=>r[0]);G.msg=`<div class="fb bad"><b>Not balanced yet.</b> ${G.table?'Check: '+bad.join(', ')+'.':'Count the atoms again — or open the atom table.'} Tip: balance atoms that appear in only one substance on each side first, and leave H and O for last.</div>`}
+ balDraw()}
+
+/* ============ 3. Speed quiz ============ */
+let MCQ=null;
+const loadMCQ=()=>MCQ?Promise.resolve(MCQ):fetch('content/science/mcq.json').then(r=>r.json()).then(j=>MCQ=j);
+function quizMenu(){
+ render(`${topbar('60-second speed quiz')}<div class="how"><b>How to play</b><ol class="small"><li>Choose a chapter, or all chapters.</li><li>You get 60 seconds. Each question has two answers — tap the right one.</li><li>+1 point per right answer. After 5 in a row, every answer gives +2 (streak bonus).</li><li>A wrong answer breaks the streak and shows you the correct one.</li></ol></div>
+ <div class="list"><button class="item" data-go="quiz/all"><b>🎲 All chapters</b><span class="small muted">${S.quiz.all?'Best: '+S.quiz.all+' points':'Mixed questions from all 13 chapters'}</span></button>
+ ${CH.map((c,i)=>`<button class="item" data-go="quiz/ch${i+1}"><span class="tiny muted">Chapter ${i+1}</span><b>${esc(c)}</b><span class="small muted">${S.quiz['ch'+(i+1)]?'Best: '+S.quiz['ch'+(i+1)]+' points':'Not played'}</span></button>`).join('')}</div>`)}
+function quizStart(k){render(`${topbar('Speed quiz','quiz')}<div class="card"><p class="muted">Loading questions…</p></div>`);
+ loadMCQ().then(()=>{const pool=(k==='all'?Object.keys(MCQ):[k]).flatMap(c=>(MCQ[c]||[]).map(q=>({q,c})));if(!pool.length)return go('quiz');
+  G={g:'quiz',k,pool:shuf(pool),n:0,score:0,st:0,best:0,right:0,wrong:[],t:60,lock:false};G.end=Date.now()+60000;quizNext();
+  TM=setInterval(()=>{if(!G||G.g!=='quiz')return clearInterval(TM);G.t=Math.max(0,Math.ceil((G.end-Date.now())/1000));const b=$('.timer');if(b){b.firstChild.style.width=G.t/60*100+'%';b.classList.toggle('low',G.t<=10);$('#tl').textContent=G.t+'s'}if(G.t<=0){clearInterval(TM);quizEnd()}},250)}).catch(()=>render(`${topbar('Speed quiz','quiz')}<div class="card"><p>Questions could not load. Check your internet and try again.</p></div>`))}
+function quizNext(){if(G.n>=G.pool.length)G.pool=G.pool.concat(shuf(G.pool));const it=G.pool[G.n],[q,o,e]=it.q,wrong=o[1+Math.floor(Math.random()*(o.length-1))];
+ G.cur={q,a:o[0],e,c:it.c,opts:shuf([o[0],wrong])};G.lock=false;quizDraw()}
+function quizDraw(fb=''){const c=G.cur;
+ render(`${topbar('Speed quiz','quiz')}<section class="card qbox"><div class="row between small"><span class="muted">${G.k==='all'?'All chapters':'Chapter '+G.k.slice(2)}</span><span id="tl" style="font:700 18px Poppins">${G.t}s</span></div>
+ <div class="timer${G.t<=10?' low':''}"><i style="width:${G.t/60*100}%"></i></div>
+ <div class="row between"><span>Score <b style="font-size:20px">${G.score}</b></span><span class="streak">${G.st>=5?'🔥 Streak ×2 · ':''}${G.st} in a row</span></div>
+ <p class="qq">${esc(c.q)}</p><div class="two">${c.opts.map((o,i)=>`<button data-qa="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb">${fb}</div></section>`)}
+function quizAns(i){if(G.lock)return;G.lock=true;const c=G.cur,ok=c.opts[i]===c.a,btn=document.querySelectorAll('.two button');
+ btn.forEach((b,k)=>{if(c.opts[k]===c.a)b.classList.add('r');else if(k===i)b.classList.add('w')});
+ if(ok){G.st++;G.right++;G.score+=G.st>5?2:1;G.best=Math.max(G.best,G.st)}else{G.st=0;G.wrong.push(c)}
+ G.n++;setTimeout(()=>{if(G&&G.g==='quiz'&&G.t>0)quizNext()},ok?350:1300)}
+function quizEnd(){const k=G.k,prev=S.quiz[k]||0,score=G.score,right=G.right,best=G.best,wrong=G.wrong;
+ S.quiz[k]=Math.max(prev,score);addXP(score,'Science speed quiz ('+(k==='all'?'all chapters':'Ch '+k.slice(2))+'): '+score+' points');
+ const nb=score>prev&&score>0;if(nb)confetti();G={g:'done'};
+ const seen=new Set(),miss=wrong.filter(c=>!seen.has(c.q)&&seen.add(c.q));
+ render(`${topbar('Speed quiz','quiz')}<section class="card end"><span class="pill">Time up!</span><p class="big" style="margin:10px 0 4px">${score}</p><p class="muted">points · ${right} right · ${wrong.length} wrong · longest streak ${best}</p>
+ <p style="margin-top:8px;font-weight:600;color:${nb?'var(--ok)':'var(--mute)'}">${nb?'New best score! 🎉':'Your best: '+S.quiz[k]+' points'}</p>
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="btn sci" data-go="quiz/${k}" data-again>Play again</button><button class="btn ghost" data-go="quiz">Change chapter</button></div></section>
+ ${miss.length?`<section class="card review"><h2 style="font-size:18px">Learn from your mistakes</h2>${miss.map(c=>`<div><b>${esc(c.q)}</b><br><span style="color:var(--ok)">✓ ${esc(c.a)}</span><br><span class="muted">${esc(c.e)}</span></div>`).join('')}</section>`:''}`)}
+
+/* ============ 4. Sort it ============ */
+function sortMenu(){
+ render(`${topbar('Sort it')}<div class="how"><b>How to play</b><ol class="small"><li>Pick a set. Items come one at a time.</li><li>Tap the box the item belongs in.</li><li>Every answer shows a short reason, so you learn as you play.</li><li>90%+ right ★★★ · 70%+ ★★ · otherwise ★.</li></ol></div>
+ <div class="list">${SORT.map(s=>`<button class="item" data-go="sort/${s.id}"><span class="tiny muted">Ch ${s.ch} · ${esc(CH[s.ch-1])}</span><b>${esc(s.t)}</b><span class="row between small"><span class="muted">${s.it.length} items · ${s.b.length} boxes</span>${S.sort[s.id]?starHTML(S.sort[s.id]):'<span class="muted">Not played</span>'}</span></button>`).join('')}</div>`)}
+function sortStart(id){const s=SORT.find(x=>x.id===id);if(!s)return go('sort');G={g:'sort',s,q:shuf(s.it),i:0,right:0,miss:[],ans:null};sortDraw()}
+function sortDraw(){const {s,q,i}=G;if(i>=q.length)return sortEnd();const it=q[i];
+ render(`${topbar(esc(s.t),'sort')}<div class="row between small muted"><span>Item ${i+1} of ${q.length}</span><span>Right ${G.right}</span></div><div class="prog"><i style="width:${i/q.length*100}%"></i></div>
+ <div class="scard ${G.ans===null?'pop':''}"><span class="tiny muted">Where does this go?</span><p class="t" style="margin-top:6px">${esc(it[0])}</p></div>
+ <div class="buckets">${s.b.map((b,k)=>{let c='';if(G.ans!==null){if(k===it[1])c='r';else if(k===G.ans)c='w'}return `<button data-bk="${k}" class="${c}" ${G.ans!==null?'disabled':''}>${esc(b)}</button>`}).join('')}</div>
+ ${G.ans!==null?`<div class="fb ${G.ans===it[1]?'ok':'bad'}"><b>${G.ans===it[1]?'Right!':'It goes in “'+esc(s.b[it[1]])+'”.'}</b><span class="ex">${esc(it[2])}</span></div><div class="row" style="margin-top:12px"><button class="btn sci" data-snext>${i+1===q.length?'See result':'Next ›'}</button></div>`:''}`)}
+function sortEnd(){const {s,q,right,miss}=G,p=Math.round(right/q.length*100),st=p>=90?3:p>=70?2:1;
+ if(!G.saved){G.saved=1;S.sort[s.id]=Math.max(S.sort[s.id]||0,st);addXP(right*2,'Science game: Sort it – '+s.t+' '+right+'/'+q.length);if(st===3)confetti()}
+ render(`${topbar(esc(s.t),'sort')}<section class="card end">${starHTML(st).replace('stars"','stars" style="font-size:30px"')}<p class="big" style="margin:8px 0 4px">${right}/${q.length}</p><p class="muted">${p}% right · +${right*2} XP</p>
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="btn sci" data-go="sort/${s.id}" data-again>Play again</button><button class="btn ghost" data-go="sort">Other sets</button></div></section>
+ ${miss.length?`<section class="card review"><h2 style="font-size:18px">Check these again</h2>${miss.map(it=>`<div><b>${esc(it[0])}</b> → <span style="color:var(--ok)">${esc(s.b[it[1]])}</span><br><span class="muted">${esc(it[2])}</span></div>`).join('')}</section>`:''}`)}
+
+/* ============ 5. Lab detective ============ */
+function labMenu(){
+ render(`${topbar('Lab detective')}<div class="how"><b>How to play</b><ol class="small"><li>Each round has 10 experiments from the textbook activities.</li><li>Read what was <b>observed</b>, then pick the right gas, product or reason.</li><li>Read the explanation after each answer — these are common 1- and 2-mark questions.</li><li>+3 XP per right answer.</li></ol></div>
+ <section class="card" style="text-align:center;padding:26px 16px"><p style="font-size:42px">🔬</p><h2>${LAB.length} experiments in the case book</h2><p class="muted small" style="margin:6px 0 14px">${S.lab.plays?`Played ${S.lab.plays} time${S.lab.plays>1?'s':''} · best ${S.lab.best}/10`:'Not played yet'}</p><button class="btn sci" data-go="lab/play">Start a round</button></section>`)}
+function labStart(){G={g:'lab',q:shuf(LAB).slice(0,10).map(c=>{const o=shuf(c[2].map((x,k)=>[x,k]));return{c,o:o.map(x=>x[0]),a:o.findIndex(x=>x[1]===0)}}),i:0,right:0,ans:null,miss:[]};labDraw()}
+function labDraw(){const {q,i}=G;if(i>=q.length)return labEnd();const {c,o,a}=q[i];
+ render(`${topbar('Lab detective','lab')}<div class="row between small muted"><span>Case ${i+1} of 10 · Ch ${c[4]} ${esc(CH[c[4]-1])}</span><span>Right ${G.right}</span></div><div class="prog"><i style="width:${i*10}%"></i></div>
+ <div class="case"><span class="lbl">Observation</span><p class="o">${esc(c[0])}</p><p style="margin-top:10px;font-weight:600">${esc(c[1])}</p></div>
+ <div class="opts">${o.map((x,k)=>{let cl='';if(G.ans!==null){if(k===a)cl='r';else if(k===G.ans)cl='w'}return `<button data-lo="${k}" class="${cl}" ${G.ans!==null?'disabled':''}><b>${'ABCD'[k]}</b>${esc(x)}</button>`}).join('')}</div>
+ ${G.ans!==null?`<div class="fb ${G.ans===a?'ok':'bad'}"><b>${G.ans===a?'Case solved!':'Not quite — the answer is '+esc(o[a])+'.'}</b><span class="ex">${esc(c[3])}</span></div><div class="row" style="margin-top:12px"><button class="btn sci" data-lnext>${i===9?'See result':'Next case ›'}</button></div>`:''}`)}
+function labEnd(){const {right,miss}=G;if(!G.saved){G.saved=1;S.lab.plays++;const nb=right>S.lab.best;S.lab.best=Math.max(S.lab.best,right);addXP(right*3,'Science game: Lab detective '+right+'/10');if(nb||right>=9)confetti()}
+ render(`${topbar('Lab detective','lab')}<section class="card end"><span class="pill">Round over</span><p class="big" style="margin:10px 0 4px">${right}/10</p><p class="muted">${right>=9?'Brilliant detective work!':right>=6?'Good work. Read the explanations below.':'Revise the activities in the Chapters tab and try again.'} · +${right*3} XP</p>
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="btn sci" data-go="lab/play" data-again>New round</button><button class="btn ghost" data-go="home">All games</button></div></section>
+ ${miss.length?`<section class="card review"><h2 style="font-size:18px">Cases to revise</h2>${miss.map(c=>`<div><b>${esc(c[0])}</b><br><span style="color:var(--ok)">✓ ${esc(c[2][0])}</span><br><span class="muted">${esc(c[3])}</span></div>`).join('')}</section>`:''}`)}
+
+/* ============ Clicks ============ */
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.go!==undefined){if(d.again!==undefined&&location.hash==='#'+d.go){route()}else go(d.go);return}
+ if(!G)return;
+ if(G.g==='label'){if(d.slot!==undefined){const i=+d.slot;if(G.placed[i]===undefined){G.sel=i;labelDraw()}return}
+  if(d.name!==undefined)return labelPick(+d.name);if(d.reveal!==undefined){G.reveal=!G.reveal;labelDraw()}return}
+ if(G.g==='bal'){if(d.cp!==undefined){G.c[+d.cp]=Math.min(12,G.c[+d.cp]+1);G.msg='';balDraw()}else if(d.cm!==undefined){G.c[+d.cm]=Math.max(1,G.c[+d.cm]-1);G.msg='';balDraw()}
+  else if(d.check!==undefined)balCheck();else if(d.table!==undefined){G.table=!G.table;balDraw()}else if(d.reset!==undefined){G.c=G.c.map(()=>1);G.msg='';balDraw()}return}
+ if(G.g==='quiz'&&d.qa!==undefined)return quizAns(+d.qa);
+ if(G.g==='sort'){if(d.bk!==undefined&&G.ans===null){G.ans=+d.bk;const it=G.q[G.i];if(G.ans===it[1])G.right++;else G.miss.push(it);sortDraw()}else if(d.snext!==undefined){G.i++;G.ans=null;sortDraw()}return}
+ if(G.g==='lab'){if(d.lo!==undefined&&G.ans===null){G.ans=+d.lo;const c=G.q[G.i];if(G.ans===c.a)G.right++;else G.miss.push(c.c);labDraw()}else if(d.lnext!==undefined){G.i++;G.ans=null;labDraw()}}
+});
+route();
+</script>
+</body>
+</html>
