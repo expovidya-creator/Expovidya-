@@ -143,7 +143,7 @@ table.at th:first-child,table.at td:first-child{text-align:left}
 .sol svg{width:100%;height:100%;display:block;overflow:visible}
 .tn{font:600 clamp(10.5px,2.7vw,13px)/1.2 Poppins,sans-serif;text-align:center;color:#F1F4FA;min-height:2.4em}
 .tn small{display:block;font:500 clamp(9.5px,2.3vw,11.5px) Inter,sans-serif;color:#AFC0E4}
-.ghost{position:absolute;z-index:6;pointer-events:none;transform-origin:50% 0}
+.pghost{position:absolute;z-index:6;pointer-events:none;transform-origin:50% 0}
 .stream{position:absolute;z-index:4;width:6px;border-radius:3px;pointer-events:none}
 .fall{position:absolute;z-index:6;pointer-events:none;width:44px;height:36px}
 .benchtop{position:relative;z-index:2;height:44px;margin:14px -10px 0;background:linear-gradient(180deg,#3A5B92,#22375F);border-top:3px solid #4D72AE}
@@ -165,6 +165,8 @@ table.at th:first-child,table.at td:first-child{text-align:left}
 .goals div.got{background:var(--okSoft)}
 .goals b{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--chip);font-size:12px}
 .goals .got b{background:var(--ok);color:#fff}
+.colnote{background:#FFF4D6;color:#5C4300;border-radius:14px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}
+:root.dark .colnote{background:#3A2E12;color:#F5D28A}
 .sndbtn{border:1px solid var(--line);background:var(--chip);border-radius:999px;min-height:40px;padding:0 12px;font-size:14px}
 
 /* ---------- Hub stage (lab room + fan wheel) ---------- */
@@ -213,7 +215,7 @@ const $=s=>document.querySelector(s);
 /* ============ Saved progress (this device) ============ */
 const KEY='ev-sci-games';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-S={xp:0,label:{},balance:{},quiz:{},sort:{},lab:{best:0,plays:0},mix:{},mute:false,days:[],...S};
+S={xp:0,label:{},balance:{},quiz:{},sort:{},lab:{best:0,plays:0},mix:{},mute:false,realCol:false,days:[],...S};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
 function addXP(n,text){S.xp+=n;const d=today();if(!S.days.includes(d))S.days=[...S.days,d].slice(-60);save();
@@ -541,21 +543,33 @@ function mixMenu(){
  render(`${topbar('Virtual lab')}<div class="how"><b>How to play</b><ol class="small"><li>Pick a lab bench. Each tube has a chemical — its name is written below.</li><li><b>Drag</b> one tube onto another to pour it in, or <b>tap</b> one tube and then another.</li><li>Watch closely: colour change, precipitate, bubbles, heat, steam, smoke or fire. Then read the observation and the equation.</li><li>Find every reaction on a bench to complete its missions. +4 XP for each new reaction.</li></ol></div>
  <div class="list">${MB.map(b=>{const f=(S.mix[b.id]||[]).length;return `<button class="item" data-go="mix/${b.id}"><span class="tiny muted">Ch ${b.ch} · ${esc(CH[b.ch-1])}</span><b>${esc(b.t)}</b><span class="small muted">${esc(b.d)}</span><span class="row between small"><span class="muted">${b.tubes.length} tubes</span><span style="color:${f===b.R.length?'var(--ok)':'var(--mute)'};font-weight:600">${f}/${b.R.length} reactions found</span></span></button>`}).join('')}</div>
  <p class="tiny muted" style="margin-top:12px">This is a safe virtual lab. In a real lab, follow your teacher, wear goggles, and never mix chemicals on your own.</p>`)}
+/* Memory colours: colourless solutions get their own made-up colour so students can tell them apart.
+   Real coloured ones (copper sulphate blue, ferrous sulphate green, pink indicator, soap, water) keep their real colour. */
+const MEMC={pbn:[150,110,232,.75],ki:[255,150,60,.75],bacl:[38,190,170,.72],naso:[132,212,90,.72],hcl:[236,72,72,.75],naco:[250,170,60,.75],lime:[96,206,236,.66],acet:[240,192,60,.75],eth:[176,124,236,.66],nahco:[110,184,252,.7],hard:[60,182,170,.6]};
+const tCol=t=>!S.realCol&&MEMC[t.id]?MEMC[t.id]:t.c;
 function mixStart(id){const b=MB.find(x=>x.id===id);if(!b)return go('mix');
- MX={b,c:b.tubes.map(t=>({c:t.c?t.c.slice():null,lvl:t.c?58:0,s:t.s?[[t.s,t.sc]]:[]})),sel:null,busy:false,res:null};G={g:'mix'};mixDraw()}
-function tubeHTML(i){const t=MX.b.tubes[i],m=MX.c[i];
- return `<div class="tw" data-tube="${i}" role="button" tabindex="0" aria-label="${esc(t.n)}"><div class="tube"><div class="liq" style="height:${m.c?m.lvl:0}%;background-color:${m.c?rgba(m.c):'transparent'}"><div class="foam"></div><div class="scum"></div><div class="ppt"></div></div>${m.s.map(([k,col])=>`<div class="sol" style="color:${col}">${SOLID[k]}</div>`).join('')}</div><span class="tn">${esc(t.n)}<small>${esc(t.f)}</small></span></div>`}
+ MX={b,c:b.tubes.map(t=>mixFresh(t)),sel:null,busy:false,res:null,cnt:0};G={g:'mix'};mixDraw()}
+function mixFresh(t){return{c:t.c?tCol(t).slice():null,rc:t.c?t.c.slice():null,lvl:t.c?42:0,s:t.s?[[t.s,t.sc]]:[],ids:[t.id]}}
+function tubeLabel(i){const b=MX.b,m=MX.c[i],t=b.tubes[i];if(!m.ids.length)return `<span style="opacity:.55">Empty</span><small>${esc(t.n)}</small>`;
+ if(m.ids.length===1)return `${esc(t.n)}<small>${esc(t.f)}</small>`;const ts=m.ids.map(id=>b.tubes.find(x=>x.id===id));return `Mixture<small>${ts.map(x=>esc(x.f)).join(' + ')}</small>`}
+function tubeHTML(i){const m=MX.c[i];
+ return `<div class="tw" data-tube="${i}" role="button" tabindex="0" aria-label="${esc(MX.b.tubes[i].n)}"><div class="tube"><div class="liq" style="height:${m.c?m.lvl:0}%;background-color:${m.c?rgba(m.c):'transparent'}"><div class="foam"></div><div class="scum"></div><div class="ppt"></div></div>${m.s.map(([k,col])=>`<div class="sol" style="color:${col}">${SOLID[k]}</div>`).join('')}</div><span class="tn">${tubeLabel(i)}</span></div>`}
 const SCENE=`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".7"><circle cx="318" cy="22" r="1.4"/><circle cx="360" cy="40" r="1"/><circle cx="42" cy="30" r="1.1"/><circle cx="250" cy="14" r="1"/><circle cx="120" cy="18" r=".9"/></g>
 <g fill="#132046" opacity=".75"><rect x="0" y="236" width="400" height="64"/><path d="M8 236 L22 196 L22 176 L34 176 L34 196 L48 236Z"/><circle cx="76" cy="219" r="17"/><rect x="72" y="190" width="8" height="14"/><rect x="104" y="204" width="26" height="32" rx="3"/><rect x="146" y="180" width="6" height="56" rx="3"/><rect x="156" y="188" width="6" height="48" rx="3"/><rect x="140" y="226" width="30" height="5"/><path d="M262 236 L276 200 L276 182 L288 182 L288 200 L302 236Z"/><circle cx="330" cy="222" r="14"/><rect x="326" y="196" width="8" height="14"/><rect x="352" y="206" width="30" height="30" rx="3"/><path d="M196 236 L196 206 Q210 196 224 206 L224 236Z"/></g></svg>`;
 function mixDraw(){const b=MX.b,found=S.mix[b.id]||[];
  render(`<div class="top"><button class="back" data-go="mix">‹ Back</button><h1>${esc(b.t)}</h1><button class="sndbtn" data-snd aria-pressed="${!S.mute}">${S.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>
+ <div class="row" style="margin:-4px 0 10px;gap:8px"><div class="chips" role="group" aria-label="Tube colours"><button data-colmode="mem" class="${S.realCol?'':'on'}" aria-pressed="${!S.realCol}">🎨 Memory colours</button><button data-colmode="real" class="${S.realCol?'on':''}" aria-pressed="${!!S.realCol}">🧪 Real colours</button></div></div>
+ <p class="colnote">${S.realCol?'<b>Real colours:</b> this is how the chemicals really look. Many solutions are colourless, like water.':'<b>Memory colours are not real.</b> Each colourless solution is given its own made-up colour only to help you remember it. In a real lab most of these look like plain water. Colours that appear in a reaction — precipitates and colour changes — are real.'}</p>
  <div class="labbg" id="lab">${SCENE}<p class="hb" id="hb">Drag a tube onto another — or tap two tubes — to mix them.</p>
  <div class="rack">${b.tubes.map((_,i)=>tubeHTML(i)).join('')}</div><div class="benchtop"></div><canvas id="fx"></canvas></div>
+ <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost" data-mrefill>↺ Refill empty tubes</button><button class="btn ghost" data-mreset>Reset bench</button></div>
  <div id="mixres">${MX.res||''}</div>
  <section class="card" style="margin-top:12px"><div class="row between"><h2 style="font-size:18px">Missions</h2><span class="small muted">${found.length}/${b.R.length} found</span></div>
  <div class="goals">${b.R.map(r=>{const g=found.includes(r.k);return `<div class="${g?'got':''}"><b>${g?'✓':'?'}</b><span>${esc(r.goal)}${g?`<br><span class="small muted">${r.e} ${esc(r.t)} — ${esc(r.eq)}</span>`:''}</span></div>`}).join('')}</div></section>`);
  mixBind();fxInit()}
-/* ---- pointer: drag or tap ---- */
+function mixRefill(){if(MX.busy)return;const lab=$('#lab'),done=[];MX.c.forEach((m,i)=>{if(!m.ids.length&&!m.s.length){MX.c[i]=mixFresh(MX.b.tubes[i]);done.push(i)}});if(!done.length){toastLab('No empty tubes to refill.');return}
+ done.forEach(i=>{const w=lab.querySelector(`[data-tube="${i}"]`),tmp=document.createElement('div');tmp.innerHTML=tubeHTML(i);w.replaceWith(tmp.firstElementChild)});toastLab('Empty tubes refilled.')}
+/* ---- pointer: drag or tap (mixing is never locked: students can keep pouring, and try again after a miss) ---- */
 function mixBind(){const lab=$('#lab');let dr=null;
  const tw=i=>lab.querySelector(`[data-tube="${i}"]`);
  const under=(x,y)=>{const el=document.elementsFromPoint(x,y).find(e=>e.closest&&e.closest('.tw')&&!e.closest('.tw.drag'));return el?+el.closest('.tw').dataset.tube:null};
@@ -563,55 +577,59 @@ function mixBind(){const lab=$('#lab');let dr=null;
  lab.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.on&&Math.hypot(dx,dy)>10){dr.on=true;dr.el.classList.add('drag');dr.el.style.zIndex=9;mixSel(null)}
   if(dr.on){dr.el.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-25,Math.min(25,dx/6))}deg)`;const j=under(e.clientX,e.clientY);lab.querySelectorAll('.tw.drop').forEach(x=>x.classList.remove('drop'));if(j!==null&&j!==dr.i)tw(j).classList.add('drop')}};
  const end=e=>{if(!dr)return;const d=dr;dr=null;if(d.on){const j=under(e.clientX,e.clientY);d.el.classList.remove('drag');d.el.style.transform='';d.el.style.zIndex='';lab.querySelectorAll('.tw.drop').forEach(x=>x.classList.remove('drop'));if(j!==null&&j!==d.i)mixPour(d.i,j);return}
-  if(MX.res){toastLab('Press “Reset bench” to try another mix.');return}
-  if(MX.sel===null)mixSel(d.i);else if(MX.sel===d.i)mixSel(null);else{const s=MX.sel;mixSel(null);mixPour(s,d.i)}};
+  if(MX.sel===null){const m=MX.c[d.i];if(!m.ids.length&&!m.s.length){toastLab('That tube is empty. Tap “Refill empty tubes”.');return}mixSel(d.i)}else if(MX.sel===d.i)mixSel(null);else{const s=MX.sel;mixSel(null);mixPour(s,d.i)}};
  lab.onpointerup=end;lab.onpointercancel=()=>{if(dr){dr.el.classList.remove('drag');dr.el.style.transform='';dr=null}};
  lab.onkeydown=e=>{const t=e.target.closest('.tw');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+t.dataset.tube;if(MX.sel===null)mixSel(i);else if(MX.sel!==i){const s=MX.sel;mixSel(null);mixPour(s,i)}else mixSel(null)}}}
-function mixSel(i){MX.sel=i;document.querySelectorAll('#lab .tw').forEach(x=>x.classList.toggle('sel',+x.dataset.tube===i));const hb=$('#hb');if(hb)hb.textContent=i===null?'Drag a tube onto another — or tap two tubes — to mix them.':`Now tap the tube to pour ${MX.b.tubes[i].n} into.`}
-function toastLab(m){const hb=$('#hb');if(hb){hb.textContent=m;hb.style.color='#FFE27A';setTimeout(()=>{if(hb.isConnected){hb.style.color='';hb.textContent='Drag a tube onto another — or tap two tubes — to mix them.'}},2200)}}
-/* ---- pour animation ---- */
+function mixSel(i){MX.sel=i;document.querySelectorAll('#lab .tw').forEach(x=>x.classList.toggle('sel',+x.dataset.tube===i));const hb=$('#hb');if(hb)hb.textContent=i===null?'Drag a tube onto another — or tap two tubes — to mix them.':`Now tap the tube to pour ${MX.c[i].ids.length>1?'the mixture':MX.b.tubes[i].n} into.`}
+function toastLab(m){const hb=$('#hb');if(hb){hb.textContent=m;hb.style.color='#FFE27A';clearTimeout(toastLab.t);toastLab.t=setTimeout(()=>{if(hb.isConnected){hb.style.color='';hb.textContent='Drag a tube onto another — or tap two tubes — to mix them.'}},2400)}}
+/* ---- pour animation: the reaction starts while it is still pouring ---- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function mixPour(si,ti){if(MX.busy)return;if(MX.res){toastLab('Press “Reset bench” to try another mix.');return}
- const lab=$('#lab'),src=MX.c[si],dst=MX.c[ti];if(!src.c&&!src.s.length){toastLab('That tube is empty.');return}
+async function mixPour(si,ti){if(MX.busy)return;
+ const lab=$('#lab'),src=MX.c[si],dst=MX.c[ti];if(!src.ids.length&&!src.s.length){toastLab('That tube is empty. Tap “Refill empty tubes”.');return}
+ if(dst.lvl>=88&&src.c){toastLab('That tube is full. Pour it somewhere else, or reset the bench.');return}
  MX.busy=true;const lr=lab.getBoundingClientRect(),sEl=lab.querySelector(`[data-tube="${si}"] .tube`),tEl=lab.querySelector(`[data-tube="${ti}"] .tube`),sr=sEl.getBoundingClientRect(),tr=tEl.getBoundingClientRect();
- const g=sEl.cloneNode(true);g.classList.add('ghost');Object.assign(g.style,{left:sr.left-lr.left+'px',top:sr.top-lr.top+'px',width:sr.width+'px',height:sr.height+'px',margin:0});lab.appendChild(g);sEl.style.visibility='hidden';
+ const r=mixFind(src,dst),srcIds=src.ids.slice(),dstIds=dst.ids.slice(),hadLiq=!!(src.c||dst.c);
+ const g=sEl.cloneNode(true);g.classList.add('pghost');Object.assign(g.style,{left:sr.left-lr.left+'px',top:sr.top-lr.top+'px',width:sr.width+'px',height:sr.height+'px',margin:0});lab.appendChild(g);sEl.style.visibility='hidden';
  const dir=tr.left>sr.left?1:-1,ang=dir*104,tx=tr.left-lr.left+tr.width/2,ty=tr.top-lr.top-30,dx=tx-(sr.left-lr.left+sr.width/2)-dir*2,dy=ty-(sr.top-lr.top);
- const mv=g.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.6}px,${dy-50}px) rotate(${ang*.35}deg)`},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`}],{duration:750,easing:'ease-in-out',fill:'forwards'});await mv.finished;
- const tLiq=tEl.querySelector('.liq');
+ await g.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.6}px,${dy-50}px) rotate(${ang*.35}deg)`},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`}],{duration:750,easing:'ease-in-out',fill:'forwards'}).finished;
+ const tLiq=tEl.querySelector('.liq');let started=false;const fire=()=>{if(started)return;started=true;mixEffects(r,ti,tEl,lab,srcIds,dstIds,hadLiq)};
  if(src.c){const surf=tr.top-lr.top+tr.height*(1-(dst.c?dst.lvl:0)/100)-4;const st=document.createElement('div');st.className='stream';Object.assign(st.style,{left:tx-3+'px',top:ty+4+'px',height:'0px',background:rgba([...src.c.slice(0,3),Math.max(.75,src.c[3])])});lab.appendChild(st);
   st.animate([{height:'0px'},{height:Math.max(10,surf-ty-4)+'px'}],{duration:260,fill:'forwards'});snd('pour');
-  const gl=g.querySelector('.liq');gl.style.transition='height 1s linear';requestAnimationFrame(()=>gl.style.height='0%');
-  dst.lvl=Math.min(86,(dst.c?dst.lvl:0)+src.lvl*.62);dst.c=blend(dst.c,src.c);tLiq.style.backgroundColor=rgba(dst.c);tLiq.style.height=dst.lvl+'%';
-  await wait(1050);st.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});await wait(200);st.remove()}
+  const gl=g.querySelector('.liq');gl.style.transition='height 1.2s linear';requestAnimationFrame(()=>gl.style.height='0%');
+  dst.lvl=Math.min(90,(dst.c?dst.lvl:0)+src.lvl*.56);dst.c=blend(dst.c,src.c);dst.rc=blend(dst.rc,src.rc);tLiq.style.backgroundColor=rgba(dst.c);tLiq.style.height=dst.lvl+'%';
+  await wait(320);fire();await wait(900);st.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});await wait(200);st.remove()}
  if(src.s.length){for(const [k,col] of src.s){const f=document.createElement('div');f.className='fall';f.innerHTML=`<div style="color:${col};width:100%;height:100%">${SOLID[k]}</div>`;Object.assign(f.style,{left:tx-22+'px',top:ty+'px'});lab.appendChild(f);
    await f.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${tr.height-6}px) rotate(${dir*40}deg)`}],{duration:520,easing:'cubic-bezier(.5,0,1,1)',fill:'forwards'}).finished;f.remove();snd('plop');
-   dst.s.push([k,col]);const d=document.createElement('div');d.className='sol';d.style.color=col;d.innerHTML=SOLID[k];tEl.appendChild(d)}}
- src.c=null;src.lvl=0;src.s=[];g.querySelector('.liq').style.height='0%';g.querySelectorAll('.sol').forEach(x=>x.remove());
+   dst.s.push([k,col]);const d=document.createElement('div');d.className='sol';d.style.color=col;d.innerHTML=SOLID[k];tEl.appendChild(d)}fire()}
+ dst.ids=dst.ids.concat(src.ids);src.c=null;src.rc=null;src.lvl=0;src.s=[];src.ids=[];g.querySelector('.liq').style.height='0%';g.querySelectorAll('.sol').forEach(x=>x.remove());
+ const sw=lab.querySelector(`[data-tube="${si}"] .tn`),tw2=lab.querySelector(`[data-tube="${ti}"] .tn`);if(sw)sw.innerHTML=tubeLabel(si);if(tw2)tw2.innerHTML=tubeLabel(ti);
  await g.animate([{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`},{transform:'translate(0,0) rotate(0)'}],{duration:600,easing:'ease-in-out',fill:'forwards'}).finished;
- sEl.querySelector('.liq').style.height='0%';sEl.querySelectorAll('.sol').forEach(x=>x.remove());sEl.style.visibility='';g.remove();
- mixReact(si,ti,tEl,lab)}
-/* ---- reaction ---- */
-function mixReact(si,ti,tEl,lab){const b=MX.b,A=b.tubes[si],B=b.tubes[ti],k=pairKey(A.id,B.id),r=b.R.find(x=>x.k===k),m=MX.c[ti],liq=tEl.querySelector('.liq');
- const solidBoth=!A.c&&!B.c;
+ sEl.querySelector('.liq').style.height='0%';sEl.querySelectorAll('.sol').forEach(x=>x.remove());sEl.style.visibility='';g.remove();MX.busy=false}
+/* which reaction happens? Every chemical in the poured tube meets every chemical already in the target tube. */
+function mixFind(src,dst){const keys=[];src.ids.forEach(a=>dst.ids.forEach(b=>{if(a!==b)keys.push(pairKey(a,b))}));const r=MX.b.R.find(x=>keys.includes(x.k));return{r,keys}}
+/* ---- reaction: effects start during the pour, the result card follows ---- */
+function mixEffects(F,ti,tEl,lab,srcIds,dstIds,hadLiq){const b=MX.b,r=F.r,m=MX.c[ti],liq=tEl.querySelector('.liq');MX.cnt++;const my=MX.cnt;
+ const nm=ids=>ids.length>1?'Mixture ('+ids.map(id=>b.tubes.find(x=>x.id===id).f).join(' + ')+')':b.tubes.find(x=>x.id===ids[0]).n;
+ const A=nm(srcIds),B=nm(dstIds);
  if(r){const fx=r.fx;
-  if(fx.includes('color')&&r.col){m.c=r.col.slice();setTimeout(()=>liq.style.backgroundColor=rgba(m.c),r.slow?900:300)}
-  if(fx.includes('dep'))setTimeout(()=>tEl.querySelectorAll('.sol').forEach(s=>s.style.color=r.dep),600);
-  if(fx.includes('ppt')){const p=liq.querySelector('.ppt');p.style.background=`linear-gradient(180deg,${r.ppt}cc,${r.ppt})`;setTimeout(()=>p.style.height=(r.pptH||26)+'%',900)}
-  if(fx.includes('scum'))setTimeout(()=>liq.querySelector('.scum').style.height='16%',500);
+  const real=r.col?r.col.slice():(m.rc||m.c);if(real&&m.c){m.c=real.slice();setTimeout(()=>{if(liq.isConnected)liq.style.backgroundColor=rgba(m.c)},r.slow?900:250)}
+  if(fx.includes('dep'))setTimeout(()=>tEl.querySelectorAll('.sol').forEach(s=>s.style.color=r.dep),500);
+  if(fx.includes('ppt')){const p=liq.querySelector('.ppt');p.style.background=`linear-gradient(180deg,${r.ppt}cc,${r.ppt})`;setTimeout(()=>p.style.height=(r.pptH||26)+'%',500)}
+  if(fx.includes('scum'))setTimeout(()=>liq.querySelector('.scum').style.height='16%',400);
   if(fx.includes('fizz')){liq.querySelector('.foam').style.height='14%';setTimeout(()=>{const f=liq.querySelector('.foam');if(f)f.style.height='5%'},4200)}
   if(fx.includes('warm'))liq.classList.add('warm');
   if(fx.includes('boil'))liq.classList.add('hot');
-  fxStart(tEl,lab,r);
- }
- const note=r?null:(b.N&&b.N[k])||(solidBoth?'Nothing happens. Both are solids — there is no solution for them to react in.':b.none);
+  fxStart(tEl,lab,r)}
+ const solidBoth=!hadLiq,k1=F.keys.length===1?F.keys[0]:null;
+ const note=r?null:(k1&&b.N&&b.N[k1])||(solidBoth?'Nothing happens. Both are solids — there is no solution for them to react in.':!F.keys.length?'These are the same chemical, so nothing new happens.':b.none);
  const found=S.mix[b.id]||(S.mix[b.id]=[]),isNew=r&&!found.includes(r.k);
- if(isNew){found.push(r.k);addXP(4,'Virtual lab: '+r.t+' ('+A.n+' + '+B.n+')')}
- setTimeout(()=>{MX.busy=false;MX.res=r?`<section class="card mixres pop"><h2><span>${r.e}</span>${esc(r.t)}</h2><p class="small muted">${esc(A.n)} + ${esc(B.n)} · Ch ${b.ch}${isNew?' · <b style="color:var(--ok)">New reaction found! +4 XP</b>':''}</p>
+ if(isNew){found.push(r.k);addXP(4,'Virtual lab: '+r.t)}
+ setTimeout(()=>{if(MX.cnt!==my||!lab.isConnected)return;MX.res=r?`<section class="card mixres pop"><h2><span>${r.e}</span>${esc(r.t)}</h2><p class="small muted">${esc(A)} → ${esc(B)} · Ch ${b.ch}${isNew?' · <b style="color:var(--ok)">New reaction found! +4 XP</b>':''}</p>
   <dl><div><dt>What you see</dt><dd>${esc(r.obs)}</dd></div><div><dt>Equation</dt><dd><span class="eqn">${esc(r.eq)}</span></dd></div><div><dt>Type of reaction</dt><dd>${esc(r.type)}</dd></div><div><dt>Remember</dt><dd>${esc(r.fact)}</dd></div></dl>
-  ${r.safe?`<p class="safe">⚠️ ${esc(r.safe)}</p>`:''}<div class="row" style="margin-top:12px"><button class="btn sci" data-mreset>Reset bench</button></div></section>`
-  :`<section class="card mixres pop"><h2><span>🤔</span>No visible reaction</h2><p class="small muted">${esc(A.n)} + ${esc(B.n)}</p><p style="margin-top:8px">${esc(note)}</p><div class="row" style="margin-top:12px"><button class="btn sci" data-mreset>Reset bench</button></div></section>`;
-  const box=$('#mixres');box.innerHTML=MX.res;mixGoals();if(isNew&&found.length===b.R.length){confetti()}
-  const rb=box.getBoundingClientRect();if(rb.bottom>innerHeight)scrollBy({top:Math.min(rb.top-12,rb.bottom-innerHeight+12),behavior:'smooth'});sendH()},r?2600:900)}
+  ${r.safe?`<p class="safe">⚠️ ${esc(r.safe)}</p>`:''}<p class="small muted" style="margin-top:10px">Keep going: pour another tube in, or try a new pair.</p></section>`
+  :`<section class="card mixres pop"><h2><span>🤔</span>No visible reaction</h2><p class="small muted">${esc(A)} → ${esc(B)}</p><p style="margin-top:8px">${esc(note)}</p><p class="small" style="margin-top:8px"><b>Try again:</b> pour a different tube, or tap “Refill empty tubes”. Look at the missions below for hints.</p></section>`;
+  const box=$('#mixres');box.innerHTML=MX.res;mixGoals();if(isNew&&found.length===b.R.length)confetti();
+  sendH()},r?2900:1500)}
 function mixGoals(){const b=MX.b,found=S.mix[b.id]||[],sec=document.querySelector('.goals');if(!sec)return;
  sec.innerHTML=b.R.map(r=>{const g=found.includes(r.k);return `<div class="${g?'got':''}"><b>${g?'✓':'?'}</b><span>${esc(r.goal)}${g?`<br><span class="small muted">${r.e} ${esc(r.t)} — ${esc(r.eq)}</span>`:''}</span></div>`}).join('');
  const c=sec.parentElement.querySelector('.row .small');if(c)c.textContent=found.length+'/'+b.R.length+' found'}
@@ -629,7 +647,7 @@ function fxStart(tEl,lab,r){const lr=lab.getBoundingClientRect(),tr=tEl.getBound
  if(fx.includes('warm'))add('shimmer',3000,300);
  if(fx.includes('flame'))add('flame',4200,700);
  if(fx.includes('sweet'))add('sweet',3000,300);
- if(fx.includes('pop'))setTimeout(()=>{if(!lab.isConnected)return;const w=document.createElement('div');w.className='word';w.textContent='POP!';Object.assign(w.style,{left:box.x+box.w/2+'px',top:box.top-46+'px'});lab.appendChild(w);flash(lab,box.x+box.w/2,box.top-10,.55);add('sparks',300);snd('pop');setTimeout(()=>w.remove(),1500)},2600);
+ if(fx.includes('pop'))setTimeout(()=>{if(!lab.isConnected)return;const w=document.createElement('div');w.className='word';w.textContent='POP!';Object.assign(w.style,{left:box.x+box.w/2+'px',top:box.top-46+'px'});lab.appendChild(w);flash(lab,box.x+box.w/2,box.top-10,.55);FX.E.push({kind:'mflame',box,t0:performance.now(),t1:performance.now()+450});FX.E.push({kind:'sparks',box,t0:performance.now(),t1:performance.now()+120});fxLoop();snd('pop');setTimeout(()=>w.remove(),1500)},2600);
  if(fx.includes('blast'))setTimeout(()=>{if(!lab.isConnected)return;flash(lab,box.x+box.w/2,box.top,1);lab.classList.add('shake');setTimeout(()=>lab.classList.remove('shake'),550);const w=document.createElement('div');w.className='word';w.textContent='BANG!';Object.assign(w.style,{left:box.x+box.w/2+'px',top:box.top-56+'px'});lab.appendChild(w);setTimeout(()=>w.remove(),1500);
   FX.E.push({kind:'sparks',box,t0:performance.now(),t1:performance.now()+500});FX.E.push({kind:'smoke',box,t0:performance.now()+200,t1:performance.now()+4200});snd('boom')},900);
  fxLoop()}
@@ -645,6 +663,7 @@ function spawn(e,now){const b=e.box,P=FX.P,cx=b.x+b.w/2,s=b.surf(),inX=()=>R_(b.
   case'smoke':if(Math.random()<.5)P.push({k:'st',x:R_(cx-6,cx+6),y:b.top-4,vx:R_(-.3,.3),vy:-R_(.6,1.1),r:R_(6,11),l:R_(80,120),L:120,c:'150,156,170'});break;
   case'shimmer':if(Math.random()<.25)P.push({k:'st',x:R_(cx-6,cx+6),y:b.top-2,vx:0,vy:-R_(.4,.7),r:R_(3,5),l:50,L:50,c:'255,200,140'});break;
   case'sweet':if(Math.random()<.12)P.push({k:'tx',x:R_(cx-10,cx+10),y:b.top-4,vx:R_(-.2,.2),vy:-.5,l:90,L:90,t:['~','∿','~'][Math.floor(Math.random()*3)]});break;
+  case'mflame':for(let i=0;i<4;i++)P.push({k:'fl',x:R_(cx-5,cx+5),y:b.top-6,vx:R_(-.4,.4),vy:-R_(1.2,2.4),r:R_(5,9),l:R_(16,26),L:26});break;
   case'flame':for(let i=0;i<3;i++)P.push({k:'fl',x:R_(cx-7,cx+7),y:s+2,vx:R_(-.3,.3),vy:-R_(1,2.2),r:R_(4,8),l:R_(18,30),L:30});break;
   case'sparks':for(let i=0;i<14;i++){const a=R_(-Math.PI,0),v=R_(2,5);P.push({k:'sp',x:cx,y:s,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:R_(1.2,2.4),l:R_(25,45),L:45})}break;
   case'flakes':if(Math.random()<.9)for(let i=0;i<2;i++)P.push({k:'fk',x:inX(),y:R_(s+4,b.bot-20),vx:R_(-.1,.1),vy:R_(.15,.5),r:R_(1.2,2.6),bot:b.bot-4,c:e.ppt,l:999});break}}
@@ -673,7 +692,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
  if(d.go!==undefined){if(d.again!==undefined&&location.hash==='#'+d.go){route()}else go(d.go);return}
  if(d.snd!==undefined){S.mute=!S.mute;save();t.textContent=S.mute?'🔇 Sound off':'🔊 Sound on';t.setAttribute('aria-pressed',!S.mute);return}
  if(!G)return;
- if(G.g==='mix'&&d.mreset!==undefined){mixStart(MX.b.id);return}
+ if(G.g==='mix'){if(d.mreset!==undefined){if(!MX.busy)mixStart(MX.b.id);return}if(d.mrefill!==undefined){mixRefill();return}if(d.colmode){S.realCol=d.colmode==='real';save();if(!MX.busy)mixStart(MX.b.id);return}}
  if(G.g==='label'){if(d.slot!==undefined){const i=+d.slot;if(G.placed[i]===undefined){G.sel=i;labelDraw()}return}
   if(d.name!==undefined)return labelPick(+d.name);if(d.reveal!==undefined){G.reveal=!G.reveal;labelDraw()}return}
  if(G.g==='bal'){if(d.cp!==undefined){G.c[+d.cp]=Math.min(12,G.c[+d.cp]+1);G.msg='';balDraw()}else if(d.cm!==undefined){G.c[+d.cm]=Math.max(1,G.c[+d.cm]-1);G.msg='';balDraw()}
