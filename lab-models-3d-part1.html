@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Lab Models – Science Part 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* ExpoVidya: charcoal #111215 + silver #C9CED6 on white; Poppins + Inter. Real lab apparatus on a wooden bench. */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111215);--ink:light-dark(#1A1C20,#ECEEF1);--mute:light-dark(#555B66,#A3A9B3);--line:light-dark(#DCDFE4,#2C3038);--panel:light-dark(#F5F6F8,#1A1C21);--chip:light-dark(#FFFFFF,#1F2228);--acc:light-dark(#111215,#C9CED6);--accInk:light-dark(#FFFFFF,#111215);--ok:light-dark(#1E7A4C,#6FD3A0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Poppins;font-size:20px}
+.brand b{font-weight:600;color:var(--mute)}
+.brand svg path,.brand svg rect{stroke:var(--ink)}.brand svg .fil{stroke:var(--mute)}
+.tag{font-size:13px;color:var(--mute)}
+h1{font-size:clamp(28px,4.4vw,44px);margin:10px 0 6px}
+.lede{color:var(--mute);max-width:66ch;margin:0 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.chips .grp{flex:none;align-self:center;font:600 12px Poppins,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:0 2px 0 6px}
+.chips button,.opts button{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;font:500 14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true],.opts button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #6B7280;outline-offset:2px}
+.stage{position:relative;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.fig{position:relative;height:clamp(340px,min(62vh,100vw),600px);touch-action:none;cursor:grab}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ttl{position:absolute;bottom:10px;left:14px;font:600 13px Poppins,sans-serif;color:#2A2E35;background:rgba(255,255,255,.9);border:1px solid #DCDFE4;border-radius:999px;padding:4px 12px;pointer-events:none}
+.hint{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12.5px;color:#4A505A;pointer-events:none}
+.nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mute)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0;background:var(--chip);border-top:1px solid var(--line)}
+.opts:empty{display:none}
+.opts span{align-self:center;font-size:13px;color:var(--mute)}
+.ctl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);background:var(--chip);flex-wrap:wrap}
+.opts:not(:empty)+.ctl{border-top:0}
+.ctl button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
+.ctl button.main{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.ctl input{flex:1 1 180px;accent-color:#6B7280;height:44px}
+.pct{font:600 14px Inter;color:var(--mute);min-width:7.5em;white-space:nowrap}
+.now{font-family:Poppins;font-size:clamp(17px,2.6vw,22px);font-weight:500;text-align:center;padding:16px 8px 2px;min-height:2.6em}
+.eq{text-align:center;color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:18px;margin-bottom:10px}
+ol{margin:0;padding-left:20px}ol li{margin:4px 0}ol li.on{font-weight:600}
+dl{margin:0}dt{font-weight:600;margin-top:10px}dt:first-child{margin-top:0}dd{margin:2px 0 0;color:var(--mute)}
+.trick{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px dashed var(--mute)}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;font-size:13px;color:var(--mute)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><svg width="26" height="31" viewBox="0 0 100 118" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 76 C34 71 31 68 26 63 C20 57 14 50 14 38 C14 18 30 4 50 4 C70 4 86 18 86 38 C86 50 80 57 74 63 C69 68 66 71 66 76" stroke-width="5"/><path class="fil" d="M40.6 36 L50 57 L59.4 36 M50 57 L50 76" stroke-width="4"/><rect x="33" y="78" width="34" height="6.5" rx="2.6" stroke-width="4.5"/><rect x="35.5" y="87.5" width="29" height="6" rx="2.6" stroke-width="4.5"/><rect x="33" y="97" width="34" height="6.5" rx="2.6" stroke-width="4.5"/></svg><span>Expo<b>Vidya</b></span></div>
+ <span class="tag">SSLC Science Part 1 · Lab models</span>
+</header>
+<h1>Textbook experiments as real 3D lab models</h1>
+<p class="lede">Test tubes, burners, a battery, magnets and compasses on a lab bench. Pick an experiment, press Play to run it, and drag to look from any side. Pinch or scroll to zoom.</p>
+<nav class="chips" id="chips" aria-label="Choose an experiment"></nav>
+
+<div class="stage">
+ <div class="fig" id="fig" aria-label="3D model of the experiment">
+  <canvas id="gl"></canvas><canvas id="ov"></canvas>
+  <span class="ttl" id="ttl"></span>
+  <div class="nogl" id="nogl">3D needs WebGL, which this browser has switched off. Try Chrome or another device.</div>
+ </div>
+ <div class="opts" id="opts"></div>
+ <div class="ctl">
+  <button class="main" id="play" type="button">▶ Play</button>
+  <button id="back" type="button" aria-label="Start again">↺</button>
+  <label for="t" class="pct" id="pct">Start</label>
+  <input id="t" type="range" min="0" max="1000" value="0" aria-label="Experiment progress">
+ </div>
+</div>
+
+<div class="now" id="now"></div>
+<p class="eq" id="eq"></p>
+<div class="grid">
+ <section class="card"><h2>What happens, step by step</h2><ol id="steps"></ol></section>
+ <section class="card"><h2>What you should know</h2><dl id="info"></dl><div class="trick" id="trick"></div></section>
+</div>
+<footer>ExpoVidya · Free study help for Class 10 · Models are drawn to look real but are simplified; sizes are not to scale.</footer>
+</div>
+
+<script>
+{
+/* ---------- tiny WebGL engine ---------- */
+const fig=document.getElementById('fig'),cv=document.getElementById('gl'),ov=document.getElementById('ov'),ox=ov.getContext('2d');
+const gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+if(!gl){document.getElementById('nogl').style.display='grid';throw new Error('no webgl')}
+const VS=`attribute vec3 aP;attribute vec3 aN;uniform mat4 uM,uVP;uniform vec3 uS;varying vec3 vW,vN,vL;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=(uM*vec4(aN/(uS*uS),0.)).xyz;vL=aP;gl_Position=uVP*w;}`;
+const FS=`precision mediump float;uniform vec3 uC,uC2,uCam,uL;uniform float uA,uE,uSh,uGl,uY0,uY1,uG,uSoft,uRad,uRim;varying vec3 vW,vN,vL;
+void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;
+vec3 c=mix(uC,uC2,uG*smoothstep(uY0,uY1,vL.y));
+float d=max(dot(n,uL),0.),d2=max(dot(n,normalize(vec3(-.6,.35,-.5))),0.);
+vec3 h=normalize(uL+v);float sp=uSh>1.?pow(max(dot(n,h),0.),uSh):0.;float fr=pow(1.-max(dot(n,v),0.),3.);
+vec3 col=c*(.34+.62*d+.2*d2)+vec3(sp)*.5;col=mix(col,c,uE);float a=uA;
+if(uGl>0.){a=clamp(uA+fr*.5+sp*.7,0.,1.);col=mix(col,vec3(1.),fr*.3);}
+if(uSoft>0.)a*=pow(max(dot(n,v),0.),uSoft);
+if(uRim>0.)a*=pow(1.-max(dot(n,v),0.),uRim);
+if(uRad>0.)a*=1.-smoothstep(.2,1.,length(vL.xz)/uRad);
+gl_FragColor=vec4(col,a);}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const U={};['uM','uVP','uS','uC','uC2','uCam','uL','uA','uE','uSh','uGl','uY0','uY1','uG','uSoft','uRad','uRim'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const aP=gl.getAttribLocation(pr,'aP'),aN=gl.getAttribLocation(pr,'aN');gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aN);
+gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+
+function mk(P,N){const b1=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b1);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);
+  const b2=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b2);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW);return{p:b1,n:b2,c:P.length/3}}
+function lathe(prof,seg=40){const P=[],N=[],n=prof.length,sn=[];
+  for(let i=0;i<n-1;i++){const dr=prof[i+1][0]-prof[i][0],dy=prof[i+1][1]-prof[i][1],l=Math.hypot(dr,dy)||1;sn.push([dy/l,-dr/l])}
+  const vn=(i,s)=>{const o=sn[s],nb=i===s?sn[s-1]:sn[s+1];if(!nb)return o;if(o[0]*nb[0]+o[1]*nb[1]<.7)return o;const a=[o[0]+nb[0],o[1]+nb[1]],l=Math.hypot(a[0],a[1]);return[a[0]/l,a[1]/l]};
+  for(let s=0;s<n-1;s++){const A=vn(s,s),B=vn(s+1,s);
+    for(let k=0;k<seg;k++){const a0=k/seg*6.2832,a1=(k+1)/seg*6.2832;
+      const v=(i,a,q)=>{const r=prof[i][0];P.push(r*Math.cos(a),prof[i][1],r*Math.sin(a));N.push(q[0]*Math.cos(a),q[1],q[0]*Math.sin(a))};
+      v(s,a0,A);v(s+1,a0,B);v(s+1,a1,B);v(s,a0,A);v(s+1,a1,B);v(s,a1,A)}}
+  return mk(P,N)}
+function sphere(r=1,seg=24){const p=[];for(let i=0;i<=14;i++){const a=-Math.PI/2+i/14*Math.PI;p.push([r*Math.cos(a),r*Math.sin(a)])}return lathe(p,seg)}
+function cyl(r,h,seg=28){return lathe([[0,0],[r,0],[r,h],[0,h]],seg)}
+function box(w,h,d){const x=w/2,y=h/2,z=d/2,P=[],N=[];
+  const f=(n,a,b,c,e)=>{[a,b,c,a,c,e].forEach(q=>{P.push(...q);N.push(...n)})};
+  f([0,0,1],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]);f([0,0,-1],[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]);
+  f([1,0,0],[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]);f([-1,0,0],[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]);
+  f([0,1,0],[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]);f([0,-1,0],[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]);return mk(P,N)}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sc=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=a=>{const l=Math.hypot(...a)||1;return sc(a,1/l)};
+function tube(pts,r,seg=14){const P=[],N=[],rings=[];let nPrev=null;
+  for(let i=0;i<pts.length;i++){const t=nz(sub(pts[Math.min(i+1,pts.length-1)],pts[Math.max(i-1,0)]));
+    if(!nPrev){nPrev=Math.abs(t[1])<.9?nz(cr(t,[0,1,0])):nz(cr(t,[1,0,0]))}
+    const b=nz(cr(t,nPrev)),n=nz(cr(b,t));nPrev=n;const ring=[];
+    for(let k=0;k<=seg;k++){const a=k/seg*6.2832,d=add3(sc(n,Math.cos(a)),sc(b,Math.sin(a)));ring.push([add3(pts[i],sc(d,r)),d])}rings.push(ring)}
+  for(let i=0;i<rings.length-1;i++)for(let k=0;k<seg;k++){const A=rings[i][k],B=rings[i+1][k],C=rings[i+1][k+1],D=rings[i][k+1];
+    [A,B,C,A,C,D].forEach(q=>{P.push(...q[0]);N.push(...q[1])})}
+  return mk(P,N)}
+function prismMesh(pts2,d){const P=[],N=[],z=d/2;const tri=(a,b,c,n)=>{[a,b,c].forEach(q=>{P.push(...q);N.push(...n)})};
+  const [A,B,C]=pts2;tri([...A,z],[...B,z],[...C,z],[0,0,1]);tri([...A,-z],[...C,-z],[...B,-z],[0,0,-1]);
+  [[A,B],[B,C],[C,A]].forEach(([p,q])=>{const e=[q[0]-p[0],q[1]-p[1]],n=nz([e[1],-e[0],0]);
+    tri([...p,z],[...p,-z],[...q,-z],n);tri([...p,z],[...q,-z],[...q,z],n)});return mk(P,N)}
+function poly(pts,y=0){const P=[],N=[];for(let i=1;i<pts.length-1;i++){[pts[0],pts[i],pts[i+1]].forEach(q=>{P.push(q[0],q[1],q[2]);N.push(0,0,1)})}return mk(P,N)}
+const FL=lathe([[0,0],[.55,.12],[.85,.35],[.9,.6],[.72,1],[.42,1.4],[.16,1.75],[0,2]],32); // flame teardrop
+const CONE=lathe([[0,0],[.16,.04],[.17,.3],[.12,.8],[.05,1.2],[0,1.45]],28);           // burner flame
+const SPH=sphere(1,20),SPHs=sphere(1,10),DISC=lathe([[1,0],[0,0]],36);
+
+function m4mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+function compose(p,r,s){const cx=Math.cos(r[0]),sx=Math.sin(r[0]),cy=Math.cos(r[1]),sy=Math.sin(r[1]),cz=Math.cos(r[2]),sz=Math.sin(r[2]);
+  const T=[1,0,0,0,0,1,0,0,0,0,1,0,p[0],p[1],p[2],1],Ry=[cy,0,-sy,0,0,1,0,0,sy,0,cy,0,0,0,0,1],Rx=[1,0,0,0,0,cx,sx,0,0,-sx,cx,0,0,0,0,1],
+  Rz=[cz,sz,0,0,-sz,cz,0,0,0,0,1,0,0,0,0,1],S=[s[0],0,0,0,0,s[1],0,0,0,0,s[2],0,0,0,0,1];return m4mul(T,m4mul(Ry,m4mul(Rx,m4mul(Rz,S))))}
+function persp(f,a,n,fr){const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/a;o[5]=t;o[10]=(fr+n)/(n-fr);o[11]=-1;o[14]=2*fr*n/(n-fr);return o}
+function look(e,t){const z=nz(sub(e,t)),x=nz(cr([0,1,0],z)),y=cr(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1])}
+
+const O=(m,o)=>Object.assign({m,c:[.8,.8,.8],c2:[1,1,1],g:0,y0:0,y1:1,a:1,e:0,sh:30,glass:0,soft:0,rad:0,rim:0,add:0,ord:0,p:[0,0,0],r:[0,0,0],s:[1,1,1],vis:true},o);
+const COL={glass:[.86,.93,.97],water:[.55,.75,.92],steel:[.66,.68,.72],brass:[.78,.62,.32],cork:[.62,.45,.28],wood:[.55,.38,.24],dark:[.16,.17,.19],cu:[.86,.5,.3],red:[.8,.15,.12],black:[.12,.12,.13]};
+const glassO=(m,o)=>O(m,Object.assign({c:COL.glass,a:.1,glass:1,sh:90},o));
+const shadow=(x,z,r,k=.22)=>O(DISC,{c:[0,0,0],a:k,rad:1,p:[x,.012,z],s:[r,1,r],ord:-5,e:1,sh:0});
+const TT=(r,h)=>lathe([[0,0],[r*.55,r*.16],[r*.86,r*.5],[r,r],[r,h],[r*1.12,h],[r*1.12,h+.04]],36);  // test tube
+function burner(x,z,h=2){const o=[];
+  o.push(O(lathe([[0,0],[.7,0],[.72,.08],[.6,.18],[.24,.26],[.2,.3],[0,.3]],36),{c:COL.dark,sh:40,p:[x,0,z]}));
+  o.push(O(cyl(.17,h-.3),{c:COL.steel,sh:70,p:[x,.3,z]}));
+  o.push(O(cyl(.21,.35),{c:[.5,.52,.56],sh:70,p:[x,.75,z]}));
+  o.push(O(cyl(.07,.7),{c:COL.dark,p:[x+.55,.2,z],r:[0,0,1.45]}));
+  const f1=O(CONE,{c:[.2,.4,1],c2:[.45,.35,.95],g:1,y0:.2,y1:1.4,a:.6,e:1,soft:1.4,p:[x,h,z],s:[1.6,1.1,1.6],ord:2});
+  const f2=O(CONE,{c:[.55,.85,1],a:.7,e:1,soft:1,p:[x,h,z],s:[.9,.45,.9],ord:3});
+  o.push(f1,f2,shadow(x,z,.9));return{o,f:[f1,f2]}}
+function stand(x,z,h,armY,armL,armDir=1){const o=[];
+  o.push(O(box(2.2,.22,1.6),{c:[.24,.25,.28],sh:20,p:[x,.11,z]}),O(cyl(.08,h),{c:COL.steel,sh:80,p:[x-.6*armDir,.22,z]}),
+    O(box(.4,.3,.4),{c:[.3,.31,.34],p:[x-.6*armDir,armY,z]}),O(cyl(.05,armL),{c:COL.steel,sh:80,p:[x-.6*armDir,armY,z],r:[0,0,-armDir*Math.PI/2]}),shadow(x,z,1.4,.18));return o}
+
+/* ---------- scenes (Part 1) ---------- */
+const SC=[];
+const LQ=(r,h)=>lathe([[0,0],[r*.5,r*.14],[r*.8,r*.45],[r*.92,r*.9],[r*.92,h],[0,h]],32);
+const lerp=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),clamp=(v)=>Math.max(0,Math.min(1,v)),ss=v=>{v=clamp(v);return v*v*(3-2*v)};
+function rack(xs,y=2.6){const w=(Math.max(...xs)-Math.min(...xs))+2.2,cx=(Math.max(...xs)+Math.min(...xs))/2;
+  return[O(box(w,.3,1.4),{c:COL.wood,sh:15,p:[cx,.15,0]}),O(box(w,.18,1.2),{c:COL.wood,sh:15,p:[cx,y,0]}),O(box(.2,y-.2,1.2),{c:COL.wood,p:[cx-w/2+.1,y/2+.05,0]}),O(box(.2,y-.2,1.2),{c:COL.wood,p:[cx+w/2-.1,y/2+.05,0]}),shadow(cx,0,w/1.6,.14)]}
+function candle(x,z,h=1.6){const o=[];o.push(O(cyl(.28,h,30),{c:[.97,.94,.86],sh:12,p:[x,0,z]}),O(cyl(.025,.22),{c:[.1,.08,.07],p:[x,h,z]}));
+  const fm=O(FL,{c:[1,.55,.08],c2:[1,.92,.55],g:1,y0:.2,y1:1.4,a:.92,e:1,soft:.7,p:[x,h+.06,z],s:[.17,.42,.17],ord:3}),
+    fo=O(FL,{c:[.2,.4,1],c2:[.45,.55,1],g:1,y0:.4,y1:1.6,a:.9,e:1,rim:1.6,p:[x,h+.02,z],s:[.22,.5,.22],ord:5}),
+    halo=O(SPH,{c:[1,.62,.25],a:.07,e:1,soft:2.5,add:1,p:[x,h+.45,z],s:[.6,.8,.6],ord:1});o.push(fm,fo,halo,shadow(x,z,.5));return{o,f:[fm,fo,halo],h}}
+function dropper(){const g=glassO(lathe([[.02,0],[.09,.35],[.11,1.6],[.11,1.7]],20),{a:.2,ord:6}),b=O(lathe([[.11,0],[.2,.15],[.22,.45],[.12,.62],[0,.66]],20),{c:[.75,.15,.12],sh:30});return[g,b]}
+function placeDropper(d,x,y,z){d[0].p=[x,y,z];d[1].p=[x,y+1.7,z]}
+function bubbles(n,o){const b=[];for(let i=0;i<n;i++){const q=glassO(SPHs,{a:.3,ord:5});b.push(q);o.push(q)}return b}
+
+// 1 Burning magnesium
+SC.push({g:'Ch 1 · Chemical reactions',k:'Burning Mg',ttl:'Burning a magnesium ribbon',dur:11,tgt:[.8,2,0],dist:11,yaw:.35,pitch:.2,
+ eq:'2Mg + O₂ → 2MgO  (combination · oxidation · exothermic)',
+ steps:[['Clean the ribbon with sandpaper to remove the oxide layer',0],['Hold it with tongs over the burner flame',.08],['It burns with a dazzling white flame',.2],['White powder (magnesium oxide) collects in the watch glass',.55]],
+ info:[['Observation','Dazzling white light, heat, and a white powder – magnesium oxide.'],['Type of reaction','Combination (two substances → one product) and oxidation (Mg gains oxygen). It gives out heat – exothermic.'],['Safety','Do not look straight at the flame; hold the ribbon far from your eyes.']],
+ trick:'Mg + O → white glow and white powder: "Mg makes MgO – white as snow".',
+ build(){const o=[],L=[];const B=burner(0,0,1.8);o.push(...B.o);
+  const rib=O(box(1.6,.05,.22),{c:[.86,.87,.9],sh:120,p:[.9,3.05,0]});o.push(rib);
+  o.push(O(tube([[1.55,3.05,.04],[2.6,3.15,.1],[3.6,3.3,.14]],.035,8),{c:[.35,.36,.4],sh:70}),O(tube([[1.55,3.05,-.04],[2.6,3.15,-.1],[3.6,3.3,-.14]],.035,8),{c:[.35,.36,.4],sh:70}),
+    O(tube([[3.6,3.3,.14],[3.75,3.32,0],[3.6,3.3,-.14]],.04,8),{c:[.35,.36,.4],sh:70}));
+  const wg=glassO(lathe([[0,0],[.5,.04],[.9,.14],[.95,.16]],36),{p:[1.6,0,1.4],a:.25,ord:2});o.push(wg,shadow(1.6,1.4,1));
+  const ash=[];for(let i=0;i<14;i++){const q=O(SPHs,{c:[.97,.97,.95],sh:5,p:[1.6+.45*Math.cos(i*2.4)*((i%4)/4+.2),.06,1.4+.45*Math.sin(i*2.4)*((i%4)/4+.2)],s:[.001,.001,.001]});ash.push(q);o.push(q)}
+  const glow=O(SPH,{c:[1,1,1],a:.0,e:1,soft:1.6,add:1,ord:7}),core=O(SPH,{c:[1,1,1],e:1,s:[.16,.16,.16]});o.push(glow,core);
+  const smoke=[];for(let i=0;i<8;i++){const q=O(SPHs,{c:[.95,.95,.95],a:0,e:.5,soft:1,ord:4});smoke.push(q);o.push(q)}
+  L.push({t:'Magnesium ribbon',at:()=>[1.4,3.08,0],to:[1.6,4.6,0]},{t:'Tongs',at:()=>[2.8,3.18,0],to:[3.6,4.2,0]},{t:'Burner',at:()=>[0,1,0],to:[-2,.9,0]},
+    {t:'Dazzling white flame',at:()=>core.p,to:[-1.8,4.4,0],show:t=>t>.2&&t<.83},{t:'Watch glass',at:()=>[2.5,.15,1.4],to:[3.6,.8,1.6]},{t:'White powder (MgO)',at:()=>[1.6,.12,1.4],to:[-.6,-.2,2.4],show:t=>t>.55});
+  return{o,L,upd(t,T){B.f.forEach(f=>f.vis=t>.04);const b=ss((t-.2)/.65),xe=.1+1.55*b;rib.s=[Math.max(.001,(1.7-xe)/1.6),1,1];rib.p=[(xe+1.7)/2,3.05,0];rib.vis=b<.995;
+    const on=t>.2&&b<.99,fl=1+.15*Math.sin(T*23)+.1*Math.sin(T*37);glow.vis=core.vis=on;glow.p=core.p=[xe,3.05,0];glow.s=[.75*fl,.75*fl,.75*fl];glow.a=.5;
+    smoke.forEach((q,i)=>{const ph=(T*.4+i/8)%1;q.vis=on;q.p=[xe+.2*Math.sin(i+T),3.1+ph*1.6,.1*Math.cos(i)];q.s=[.1+ph*.25,.1+ph*.25,.1+ph*.25];q.a=.35*Math.sin(ph*Math.PI)});
+    ash.forEach((q,i)=>{const k=clamp(b*1.3-i*.05)*.09;q.s=[k+.001,k*.6+.001,k+.001]})}}}
+});
+// 2 Electrolysis of water
+SC.push({k:'Electrolysis',ttl:'Electrolysis of water',dur:12,tgt:[0,2.3,.5],dist:12.5,yaw:.4,pitch:.2,
+ eq:'2H₂O → 2H₂ + O₂   (decomposition using electricity)',
+ steps:[['Fill the mug with water and add a few drops of dilute sulphuric acid',0],['Invert two water-filled test tubes over the carbon electrodes',.05],['Switch on the current',.12],['Bubbles rise; gas collects at the top of each tube',.2],['Hydrogen volume becomes double the oxygen volume',.7]],
+ info:[['Which gas where?','Cathode (−) gives hydrogen – it burns with a pop. Anode (+) gives oxygen – it relights a glowing splinter.'],['Why 2 : 1?','Water (H₂O) has two hydrogen atoms for every oxygen atom.'],['Why add acid?','Pure water conducts poorly; a little acid helps current to flow.']],
+ trick:'"Cathode = Count Double": the negative side collects twice the gas (H₂).',
+ build(){const o=[],L=[];const Y=.6;o.push(O(box(3,Y,2.6),{c:[.26,.27,.3],sh:20,p:[0,Y/2,0]}),shadow(0,0,2.2,.16));
+  o.push(glassO(lathe([[0,0],[1.7,0],[1.82,2.3],[1.9,2.34]],44),{p:[0,Y,0],a:.13,ord:3}));
+  o.push(O(lathe([[0,0],[1.69,0],[1.79,2.0],[0,2.0]],44),{c:COL.water,a:.28,sh:80,p:[0,Y+.02,0],ord:1}));
+  const xs=[-.75,.75];xs.forEach(x=>{o.push(O(cyl(.09,1.1,16),{c:[.2,.21,.23],sh:20,p:[x,Y,0]}));o.push(glassO(TT(.36,2.9),{p:[x,Y+4.1,0],r:[Math.PI,0,0],a:.13,ord:4}))});
+  const col=xs.map(x=>{const q=O(cyl(.33,1,28),{c:COL.water,a:.3,sh:80,p:[x,Y+1.25,0],ord:2});o.push(q);return q});
+  o.push(O(box(1.4,.7,.7),{c:[.18,.2,.24],sh:40,p:[0,.35,2.3]}),O(cyl(.07,.12),{c:COL.red,p:[.4,.7,2.3]}),O(cyl(.07,.12),{c:COL.black,p:[-.4,.7,2.3]}));
+  o.push(O(tube([[.4,.8,2.3],[.4,.9,1.6],[.75,.9,1.3],[.75,.5,1.3]],.035,8),{c:COL.red}),O(tube([[-.4,.8,2.3],[-.4,.9,1.6],[-.75,.9,1.3],[-.75,.5,1.3]],.035,8),{c:COL.black}));
+  const bH=bubbles(16,o),bO=bubbles(8,o);
+  L.push({t:'Cathode (−): hydrogen',at:()=>[-.75,4.2,0],to:[-2.9,5.2,0]},{t:'Anode (+): oxygen',at:()=>[.75,4.2,0],to:[2.9,5.2,0]},{t:'Test tube',at:()=>[1.1,3.6,0],to:[3.2,3.9,0]},
+    {t:'Water + few drops of dilute H₂SO₄',at:()=>[-1.2,1.6,.8],to:[-3.4,1.4,1.6]},{t:'Carbon electrode',at:()=>[.75,1.4,.1],to:[3.2,2.2,.5]},{t:'Battery',at:()=>[0,.7,2.3],to:[1.6,-.1,3]},
+    {t:'H₂ : O₂ = 2 : 1',at:()=>[0,4.4,0],to:[0,5.6,0],show:t=>t>.7});
+  return{o,L,upd(t,T){const g=clamp((t-.15)/.82),top=Y+4.1-.36,base=Y+1.25;const lv=[top-2.1*g,top-1.05*g];
+    col.forEach((c,i)=>{c.s=[1,Math.max(.01,lv[i]-base),1]});
+    const run=t>.14&&t<.995;[[bH,-.75,0],[bO,.75,1]].forEach(([arr,x,i])=>arr.forEach((q,k)=>{const ph=(T*(i?.6:.9)+k/arr.length)%1,y=Y+1.15+ph*(lv[i]-Y-1.15);q.vis=run;q.p=[x+.12*Math.sin(k*2.3+T*2),y,.12*Math.cos(k*1.7)];const r=.04+.02*(k%3);q.s=[r,r,r]}))}}}
+});
+// 3 Iron nail in copper sulphate
+SC.push({k:'Fe + CuSO₄',ttl:'Iron nail in copper sulphate solution',dur:10,tgt:[0,1.9,0],dist:10,yaw:.3,pitch:.18,lab:t=>t<.05?'0 min':Math.round(t*20)+' min',
+ eq:'Fe + CuSO₄ (blue) → FeSO₄ (pale green) + Cu (brown)',
+ steps:[['Tube A: copper sulphate with an iron nail hanging in it',0],['Tube B: same solution, no nail (to compare)',.04],['Wait about 20 minutes',.12],['Solution in A turns pale green; the nail gets a brown coat',.5]],
+ info:[['Observation','The blue colour fades to light green and the nail becomes brownish.'],['Why?','Iron is more reactive than copper, so it displaces copper from its salt solution – a displacement reaction.'],['Compare','The nail kept outside stays grey; tube B stays blue.']],
+ trick:'"More reactive kicks out less reactive": Fe kicks Cu out of CuSO₄.',
+ build(){const o=[],L=[];o.push(...rack([-1.1,1.1],3.3));const xs=[-1.1,1.1],liq=[];
+  xs.forEach(x=>{o.push(glassO(TT(.45,3.4),{p:[x,.3,0],a:.13,ord:4}));const l=O(LQ(.45,2.1),{c:[.2,.5,.95],a:.6,sh:80,p:[x,.33,0],ord:1});liq.push(l);o.push(l)});
+  const nail=[O(cyl(.055,1.9,12),{c:[.66,.68,.72],sh:80,p:[-1.1,.7,0]}),O(cyl(.15,.06,16),{c:[.66,.68,.72],sh:80,p:[-1.1,2.6,0]}),O(lathe([[.055,0],[0,-.2]],10),{c:[.66,.68,.72],sh:80,p:[-1.1,.7,0]})];o.push(...nail);
+  o.push(O(tube([[-1.1,2.66,0],[-1.1,3.45,0]],.012,6),{c:[.95,.95,.9]}));
+  o.push(O(cyl(.055,1.9,12),{c:[.66,.68,.72],sh:80,p:[2.9,.06,.9],r:[0,.4,Math.PI/2]}));
+  L.push({t:'A – nail in CuSO₄',at:()=>[-1.1,3.75,0],to:[-2.6,4.7,0]},{t:'B – CuSO₄ only',at:()=>[1.1,3.75,0],to:[2.6,4.7,0]},{t:'Thread',at:()=>[-1.1,3.1,0],to:[-3.3,3.3,.5]},
+    {t:'Nail kept aside',at:()=>[2.9,.1,.9],to:[4,.9,1.4]},{t:'Copper sulphate solution (blue)',at:()=>[1.1,1.2,.4],to:[3.6,1.9,1]},{t:'Brown copper coat',at:()=>[-1.05,1.4,.1],to:[-3.6,1.2,1],show:t=>t>.5},
+    {t:'Pale green FeSO₄',at:()=>[-1.3,.8,.35],to:[-3.4,.2,1.5],show:t=>t>.55});
+  return{o,L,upd(t,T){const k=ss((t-.12)/.8);liq[0].c=lerp([.2,.5,.95],[.62,.84,.55],k);liq[0].a=.6-.2*k;nail.forEach((q,i)=>{if(i===1)return;q.c=lerp([.66,.68,.72],[.66,.36,.2],k);q.sh=80-60*k})}}}
+});
+// 4 Lead nitrate + potassium iodide
+SC.push({k:'Yellow precipitate',ttl:'Lead nitrate + potassium iodide',dur:10,tgt:[.3,2.6,0],dist:11,yaw:.35,pitch:.16,
+ eq:'Pb(NO₃)₂ + 2KI → PbI₂ (yellow precipitate) + 2KNO₃',
+ steps:[['Take lead nitrate solution in a test tube (colourless)',0],['Add potassium iodide solution drop by drop',.15],['A bright yellow solid forms at once',.3],['The yellow precipitate settles at the bottom',.7]],
+ info:[['Precipitate','An insoluble solid formed in a solution. Here it is lead iodide (PbI₂).'],['Type of reaction','Double displacement – the two salts exchange their ions (Pb pairs with I, K pairs with NO₃).'],['Another example','Na₂SO₄ + BaCl₂ → BaSO₄ (white ppt) + 2NaCl.']],
+ trick:'Double displacement = "partner swap": AB + CD → AD + CB.',
+ build(){const o=[],L=[];o.push(...stand(.3,0,4.3,2.4,.5,-1));o.push(glassO(TT(.45,3.2),{p:[0,.3,0],a:.13,ord:4}));
+  const liq=O(LQ(.45,1),{c:[.9,.95,1],a:.22,sh:80,p:[0,.33,0],ord:1});o.push(liq);const layer=O(LQ(.45,1),{c:[1,.84,.1],sh:20,p:[0,.33,0],s:[1,.001,1]});o.push(layer);
+  const d=dropper();o.push(...d);const drops=[];for(let i=0;i<6;i++){const q=O(SPHs,{c:[.92,.96,1],a:.6,glass:1,sh:90,s:[.06,.08,.06],ord:5});drops.push(q);o.push(q)}
+  const ppt=[];for(let i=0;i<40;i++){const q=O(SPHs,{c:[1,.83,.1],sh:20,s:[.05,.05,.05]});ppt.push(q);o.push(q)}
+  o.push(O(lathe([[0,0],[.5,0],[.5,1.3],[.2,1.45],[.2,1.7],[0,1.7]],30),{c:[.92,.95,.98],a:.25,glass:1,sh:90,p:[2.4,0,1],ord:3}),O(lathe([[0,0],[.48,0],[.48,.9],[0,.9]],30),{c:[.95,.97,1],a:.25,p:[2.4,.02,1],ord:1}));
+  L.push({t:'Lead nitrate solution',at:()=>[.35,.8,.2],to:[-2.6,.9,.8]},{t:'Dropper – potassium iodide',at:()=>[0,4.3,0],to:[-2.3,4.9,0]},{t:'KI solution',at:()=>[2.4,1.3,1],to:[3.6,2.3,1.4]},
+    {t:'Yellow precipitate (PbI₂)',at:()=>[0,.55,.3],to:[2.8,.2,2],show:t=>t>.3},{t:'Stand and clamp',at:()=>[.9,3.6,0],to:[2.4,4.5,0]});
+  return{o,L,upd(t,T){const dy=t<.12?5.2-1.2*ss(t/.12):4.0;placeDropper(d,0,dy,0);d[0].vis=d[1].vis=t<.98;
+    const sl=.33+1*(1+.3*clamp((t-.15)/.5));liq.s=[1,1+.3*clamp((t-.15)/.5),1];
+    drops.forEach((q,i)=>{const ts=.15+i*.08,ph=(t-ts)/.05;q.vis=ph>0&&ph<1;q.p=[0,4.0-ph*(4.0-sl),0]});
+    const cl=clamp((t-.2)/.25),se=clamp((t-.6)/.35);liq.c=lerp([.9,.95,1],[1,.86,.2],cl*(1-se*.8));liq.a=.22+.5*cl*(1-se*.7);
+    layer.s=[1,.001+.3*se,1];layer.vis=se>0;
+    ppt.forEach((q,i)=>{const ts=.2+(i%6)*.08,a=t-ts;q.vis=a>0&&se<.95;const yb=.45+(i%4)*.06;const y=Math.max(yb,sl-.1-a*2.2*(.4+(i%5)*.15));q.p=[.3*Math.cos(i*2.4)*((i%3)/3+.3),y,.3*Math.sin(i*2.4)*((i%3)/3+.3)]})}}}
+});
+// 5 Zinc + acid → hydrogen, soap bubbles pop
+SC.push({g:'Ch 2 · Acids, bases, salts',k:'Zn + acid',ttl:'Zinc with dilute sulphuric acid',dur:12,tgt:[.3,2.3,0],dist:12,yaw:.3,pitch:.18,
+ eq:'Zn + H₂SO₄ → ZnSO₄ + H₂↑',
+ steps:[['Put zinc granules in a test tube and add dilute sulphuric acid',0],['Bubbles of gas form on the zinc',.08],['Pass the gas through soap solution – soap bubbles form',.25],['Bring a burning candle near a bubble',.55],['The bubble burns with a pop sound – hydrogen!',.65]],
+ info:[['Rule','Acid + metal → salt + hydrogen gas.'],['Test for hydrogen','A burning candle or splinter near the gas gives a pop sound.'],['Which metals?','Metals above hydrogen in the reactivity series (Mg, Al, Zn, Fe). Copper does not react.']],
+ trick:'"AM → SH": Acid + Metal → Salt + Hydrogen.',
+ build(){const o=[],L=[];const X=-2.4;o.push(...stand(X+.4,-1.2,4.5,2.2,1.3,1).map(q=>{if(q.r[2]){q.r=[Math.PI/2,0,0];q.p=[X-.2,2.2,-1.2]}return q}));
+  o.push(glassO(TT(.42,3),{p:[X,.8,0],a:.13,ord:4}),O(LQ(.42,1.1),{c:[.85,.92,1],a:.3,sh:80,p:[X,.83,0],ord:1}),O(cyl(.44,.45),{c:COL.cork,sh:6,p:[X,3.65,0]}));
+  for(let i=0;i<9;i++)o.push(O(SPHs,{c:[.55,.57,.6],sh:60,p:[X+.2*Math.cos(i*2.1),.95+.08*(i%3),.2*Math.sin(i*2.1)],s:[.12,.09,.11],r:[i,i*2,0]}));
+  const path=[[X,3.9,0],[X,4.5,0],[X+.3,4.75,0],[1.0,4.75,0],[1.25,4.5,0],[1.25,.5,0]];o.push(glassO(tube(path,.06),{a:.3}));
+  o.push(glassO(lathe([[0,0],[1.1,0],[1.1,1.9],[1.18,1.95]],40),{p:[1.25,0,0],a:.13,ord:3}),O(lathe([[0,0],[1.08,0],[1.08,1.3],[0,1.3]],40),{c:[.88,.92,.96],a:.35,sh:80,p:[1.25,.02,0],ord:1}),shadow(1.25,0,1.3));
+  const C=candle(3.6,0,2.2);o.push(...C.o);const bin=bubbles(10,o);
+  const sb=[];for(let i=0;i<4;i++){const q=O(SPH,{c:[.85,.75,1],c2:[.6,.95,1],g:1,y0:-1,y1:1,a:.12,glass:1,sh:120,ord:6});sb.push(q);o.push(q)}
+  const flash=O(SPH,{c:[1,.75,.3],a:0,e:1,soft:1.2,add:1,ord:8});o.push(flash);
+  L.push({t:'Zinc granules',at:()=>[X+.2,1,.3],to:[X-2,.6,1]},{t:'Dilute sulphuric acid',at:()=>[X-.35,1.6,.2],to:[X-2.3,2.1,.6]},{t:'Delivery tube',at:()=>[-.6,4.75,0],to:[-.9,5.6,0]},
+    {t:'Soap solution',at:()=>[1.9,1,.5],to:[2.4,-.3,2]},{t:'Hydrogen-filled soap bubble',at:()=>sb[0].p,to:[.2,3.6,1.6],show:t=>t>.3},{t:'Burning candle',at:()=>[3.6,1.4,.3],to:[5,1.4,.6]},
+    {t:'POP!',at:()=>[3.6,2.8,0],to:[4.6,3.8,0],show:t=>(t>.62&&t<.7)||(t>.82&&t<.9)});
+  return{o,L,upd(t,T){const run=t>.06&&t<.995;bin.forEach((q,k)=>{const ph=(T*.8+k/10)%1;q.vis=run;q.p=[X+.25*Math.sin(k*2.3),.95+ph*.95,.25*Math.cos(k*1.9)];const r=.035+.015*(k%3);q.s=[r,r,r]});
+    let fl=0;sb.forEach((q,i)=>{const ts=.25+i*.2,a=(t-ts)/.37;q.vis=a>0&&a<1;const k=ss(a/.7);
+      q.p=[1.25+(3.6-1.25)*k,1.45+1.4*k+.08*Math.sin(T*2+i),.0];const r=.18+.14*clamp(a*4);q.s=[r,r,r];
+      if(a>=1&&a<1.12)fl=Math.max(fl,1-(a-1)/.12)});
+    flash.vis=fl>0;flash.a=.8*fl;flash.p=[3.6,2.85,0];flash.s=[.4+1.2*(1-fl),.4+1.2*(1-fl),.4+1.2*(1-fl)];
+    const f=1+.05*Math.sin(T*13);C.f[0].s=[.17,.42*f,.17];C.f[1].s=[.22,.5*f,.22]}}}
+});
+// 6 Carbonate + acid → CO2 → lime water milky
+SC.push({k:'Lime water test',ttl:'Carbon dioxide turns lime water milky',dur:11,tgt:[0,2.2,0],dist:11.5,yaw:.32,pitch:.18,
+ eq:'Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑     Ca(OH)₂ + CO₂ → CaCO₃ (milky) + H₂O',
+ steps:[['Sodium carbonate in tube A; add dilute hydrochloric acid',0],['Brisk fizzing – a gas is given off',.1],['The gas bubbles through lime water in tube B',.25],['Lime water turns milky',.5]],
+ info:[['Rule','Metal carbonate (or hydrogen carbonate) + acid → salt + water + carbon dioxide.'],['Why milky?','CO₂ forms white, insoluble calcium carbonate with lime water.'],['Too much CO₂','Passing excess CO₂ makes the milkiness disappear: CaCO₃ + H₂O + CO₂ → Ca(HCO₃)₂ (soluble).'],['Ch 5 link','The air we breathe out also turns lime water milky – it has more CO₂.']],
+ trick:'Lime water + CO₂ = "Milk": the classic test for carbon dioxide.',
+ build(){const o=[],L=[];o.push(...rack([-1.6,1.6],3.2));
+  o.push(glassO(TT(.45,3.2),{p:[-1.6,.3,0],a:.13,ord:4}),O(LQ(.45,1.3),{c:[.9,.95,1],a:.28,sh:80,p:[-1.6,.33,0],ord:1}),O(cyl(.47,.45),{c:COL.cork,sh:6,p:[-1.6,3.15,0]}));
+  for(let i=0;i<12;i++)o.push(O(SPHs,{c:[.97,.97,.97],sh:5,p:[-1.6+.22*Math.cos(i*2.2),.45+.06*(i%3),.22*Math.sin(i*2.2)],s:[.1,.06,.1]}));
+  o.push(glassO(TT(.45,3.2),{p:[1.6,.3,0],a:.13,ord:4}));const lw=O(LQ(.45,1.8),{c:[.92,.96,1],a:.22,sh:80,p:[1.6,.33,0],ord:1});o.push(lw,O(cyl(.47,.45),{c:COL.cork,sh:6,p:[1.6,3.15,0]}));
+  o.push(glassO(tube([[-1.6,3.4,0],[-1.6,4.2,0],[-1.3,4.5,0],[1.3,4.5,0],[1.6,4.2,0],[1.6,.7,0]],.06),{a:.3}));
+  const bA=bubbles(14,o),bB=bubbles(8,o);
+  L.push({t:'A – sodium carbonate + dilute HCl',at:()=>[-1.6,1.2,.3],to:[-3.8,2.2,.8]},{t:'Delivery tube',at:()=>[0,4.5,0],to:[0,5.4,0]},{t:'B – lime water',at:()=>[1.6,1.6,.3],to:[3.6,2.6,.8]},
+    {t:'Carbon dioxide bubbles',at:()=>[1.6,.9,.1],to:[3.8,.9,1.2],show:t=>t>.25},{t:'Turns milky (CaCO₃)',at:()=>[1.6,1.9,.35],to:[3.4,3.6,.6],show:t=>t>.5},{t:'Cork',at:()=>[-1.6,3.5,0],to:[-3,4.3,0]});
+  return{o,L,upd(t,T){const run=t>.08&&t<.995;bA.forEach((q,k)=>{const ph=(T*1.1+k/14)%1;q.vis=run;q.p=[-1.6+.28*Math.sin(k*2.3),.5+ph*1.1,.28*Math.cos(k*1.9)];const r=.03+.015*(k%3);q.s=[r,r,r]});
+    bB.forEach((q,k)=>{const ph=(T*.7+k/8)%1;q.vis=t>.22&&t<.995;q.p=[1.6+.06*Math.sin(k*2.3),.75+ph*1.35,.06*Math.cos(k*1.9)];const r=.05;q.s=[r,r,r]});
+    const m=ss((t-.3)/.5);lw.c=lerp([.92,.96,1],[.97,.97,.96],m);lw.a=.22+.65*m;lw.glass=0}}}
+});
+// 7 Starch test on a variegated leaf
+SC.push({g:'Ch 5 · Life processes',k:'Leaf starch test',ttl:'Chlorophyll is needed for photosynthesis',dur:12,tgt:[0,.8,0],dist:8.5,yaw:.2,pitch:.75,
+ eq:'6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O  (sunlight + chlorophyll)',
+ steps:[['A variegated leaf (green middle, white edges) kept in sunlight',0],['Boil it in alcohol – chlorophyll is removed and the leaf turns pale',.2],['Put the leaf in a petri dish and add iodine solution',.45],['Green parts turn blue-black; white parts turn brown',.65]],
+ info:[['Iodine test','Iodine turns blue-black where starch is present.'],['Result','Only the parts that were green made starch. The white parts had no chlorophyll, so no photosynthesis.'],['Why boil in alcohol?','To remove chlorophyll so that the colour change can be seen clearly (alcohol is heated in a water bath, never over a flame).']],
+ trick:'"Green → Glucose → starch → Black with iodine".',
+ build(){const o=[],L=[];o.push(glassO(lathe([[0,0],[2.4,0],[2.45,.3],[2.5,.32]],48),{a:.18,ord:3}),shadow(0,0,2.6,.12));
+  const leaf=(sc,y)=>{const p=[[0,y,0]];for(let i=0;i<=60;i++){const a=i/60*6.2832,x=1.9*Math.cos(a),z=(.95+.12*Math.cos(a))*Math.sin(a)*(1-.35*Math.max(0,Math.cos(a))**3);p.push([x*sc,y+.03*Math.cos(a*2),z*sc])}return mk(...(()=>{const P=[],N=[];for(let i=1;i<p.length-1;i++){[p[0],p[i],p[i+1]].forEach(q=>{P.push(...q);N.push(0,1,0)})}return[P,N]})())};
+  const outer=O(leaf(1,.04),{c:[.88,.93,.78],sh:10}),inner=O(leaf(.62,.055),{c:[.18,.52,.2],sh:20});o.push(outer,inner);
+  o.push(O(tube([[-1.9,.07,0],[1.6,.07,0]],.025,6),{c:[.7,.8,.55]}),O(tube([[-1.9,.06,0],[-2.6,.05,.2]],.035,6),{c:[.55,.7,.4]}));
+  const d=dropper();o.push(...d);const drops=[];for(let i=0;i<5;i++){const q=O(SPHs,{c:[.55,.3,.08],a:.85,sh:60,s:[.07,.09,.07],ord:5});drops.push(q);o.push(q)}
+  const sun=O(SPH,{c:[1,.85,.3],e:1,a:.85,soft:1,add:1,p:[-2.6,3.4,-1.5],s:[.5,.5,.5],ord:8});o.push(sun);
+  L.push({t:'Green part (has chlorophyll)',at:()=>[.3,.07,.25],to:[1.2,1.4,1.8],show:t=>t<.65},{t:'White part (no chlorophyll)',at:()=>[1.4,.06,.4],to:[3.2,.7,1.4],show:t=>t<.65},
+    {t:'Blue-black: starch made',at:()=>[.3,.07,.25],to:[1.2,1.4,1.8],show:t=>t>=.65},{t:'Brown: no starch',at:()=>[1.4,.06,.4],to:[3.2,.7,1.4],show:t=>t>=.65},
+    {t:'Petri dish',at:()=>[-2.3,.25,.6],to:[-3.4,.9,1.6]},{t:'Dropper – iodine solution',at:()=>[0,2.6,0],to:[-2.4,2.9,0],show:t=>t>.42},{t:'Sunlight',at:()=>sun.p,to:[-3.6,4,-1],show:t=>t<.2});
+  return{o,L,upd(t,T){const pale=ss((t-.2)/.2),io=ss((t-.62)/.3);sun.vis=t<.2;
+    inner.c=lerp(lerp([.18,.52,.2],[.9,.9,.75],pale),[.07,.07,.16],io);outer.c=lerp(lerp([.88,.93,.78],[.93,.92,.8],pale),[.78,.55,.22],io);
+    const dy=t<.45?6:t<.52?6-3.6*ss((t-.45)/.07):2.4;placeDropper(d,.2,dy,0);d[0].vis=d[1].vis=t>.42&&t<.97;
+    drops.forEach((q,i)=>{const ts=.53+i*.035,ph=(t-ts)/.04;q.vis=ph>0&&ph<1;q.p=[.2+.4*Math.sin(i*2.6),2.4-ph*2.3,.3*Math.cos(i*1.8)]})}}}
+});
+// 8 Magnetic field around a straight wire
+SC.push({g:'Ch 12 · Magnetic effects',k:'Field around a wire',ttl:'Magnetic field around a current-carrying wire',dur:9,tgt:[.6,2,0],dist:11,yaw:.35,pitch:.5,
+ opts:['Current upward','Current downward'],optLbl:'Direction of current:',
+ eq:'Field lines are concentric circles around the wire · direction by the right-hand thumb rule',
+ steps:[['A straight copper wire passes through a cardboard; compasses are placed around it',0],['With no current, all compass needles point north',.05],['Close the key – current flows',.2],['Needles turn to make a circle round the wire',.3],['Tap the cardboard: iron filings form circles',.55]],
+ info:[['Right-hand thumb rule','Hold the wire with your right hand, thumb along the current: your fingers curl in the direction of the magnetic field.'],['Reverse the current','The needles turn the other way – the field reverses. Try the buttons above.'],['Stronger field','Closer to the wire, or with more current, the field is stronger.']],
+ trick:'"Thumb = current, Fingers = field" (right hand).',
+ build(){const o=[],L=[];const Y=2;o.push(O(box(5,.06,5),{c:[.93,.91,.86],sh:5,p:[0,Y,0]}));[[-2.1,-2.1],[2.1,-2.1],[-2.1,2.1],[2.1,2.1]].forEach(([x,z])=>o.push(O(box(.3,Y,.3),{c:COL.wood,p:[x,Y/2,z]})));
+  o.push(O(cyl(.07,4.2,16),{c:COL.cu,sh:90,p:[0,.2,0]}),shadow(0,0,3,.12));
+  o.push(O(box(1.6,.6,.8),{c:[.18,.2,.24],sh:40,p:[3.6,.3,2]}),O(box(.9,.15,.5),{c:[.25,.18,.12],p:[1.8,.08,2.6]}),O(cyl(.1,.25),{c:[.6,.62,.66],sh:80,p:[1.8,.15,2.6]}));
+  o.push(O(tube([[0,4.4,0],[0,4.7,0],[4.2,4.7,0],[4.2,.65,2]],.035,8),{c:COL.red}),O(tube([[0,.2,0],[0,.08,1.2],[1.4,.08,2.6]],.035,8),{c:COL.black}),O(tube([[2.2,.08,2.6],[3,.3,2.4],[3,.65,2]],.035,8),{c:COL.black}));
+  const comp=[],N=8,R=1.5;for(let i=0;i<N;i++){const a=i/N*6.2832,x=R*Math.cos(a),z=R*Math.sin(a);
+    o.push(O(cyl(.3,.1,26),{c:[.97,.97,.95],sh:20,p:[x,Y+.03,z]}),O(lathe([[.3,0],[.33,0],[.33,.13],[.3,.13]],26),{c:COL.brass,sh:60,p:[x,Y+.03,z]}));
+    const n1=O(box(.24,.03,.07),{c:[.85,.15,.12],sh:60}),n2=O(box(.24,.03,.07),{c:[.75,.77,.8],sh:60});comp.push({x,z,n1,n2});o.push(n1,n2)}
+  const fil=[];const rr=[.45,.75,1.05,2.0];rr.forEach(r=>{const n=Math.round(r*22);for(let i=0;i<n;i++){const a=i/n*6.2832+r,q=O(box(.09,.02,.025),{c:[.2,.2,.22],sh:30});q.base=[r*Math.cos(a),r*Math.sin(a),Math.random()*6.28];fil.push(q);o.push(q)}});
+  L.push({t:'Copper wire',at:()=>[0,3.6,0],to:[-1.6,4.6,0]},{t:'Cardboard',at:()=>[-2,Y,1.6],to:[-3.6,1.2,2.4]},{t:'Compass needle',at:()=>[comp[1].x,Y+.1,comp[1].z],to:[2.6,3.4,2.4]},
+    {t:'Iron filings form circles',at:()=>[-1.05,Y+.05,0],to:[-3.2,3.2,0],show:t=>t>.55},{t:'Battery',at:()=>[3.6,.6,2],to:[4.8,1.6,2.6]},{t:'Key',at:()=>[1.8,.3,2.6],to:[1.4,.8,3.8]},{t:'',dyn:1,at:()=>[0,4.2,0],to:[1.4,5.4,0],show:t=>t>.2});
+  let dirS=1;return{o,L,sel:i=>{dirS=i===0?1:-1;L[6].t=i===0?'Current ↑ – field anticlockwise (seen from top)':'Current ↓ – field clockwise (seen from top)'},
+   upd(t,T){const k=ss((t-.22)/.12);comp.forEach(c=>{const dx=c.z*dirS,dz=-c.x*dirS,aT=Math.atan2(-dz,dx),aN=Math.PI/2;let d=aT-aN;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;
+      const a=aN+d*k+.03*Math.sin(T*3)*(1-k)*0;[c.n1,c.n2].forEach((n,j)=>{const s=j?-1:1;n.r=[0,a,0];n.p=[c.x+s*.12*Math.cos(a),Y+.15,c.z-s*.12*Math.sin(a)]})});
+    const f=ss((t-.55)/.25);fil.forEach(q=>{const[x,z,rnd]=q.base,tang=Math.atan2(x,z);q.r=[0,rnd+(tang-rnd)*f,0];q.p=[x,Y+.04,z];q.vis=t>.5})}}}
+});
+// 9 Electromagnetic induction
+SC.push({k:'Magnet and coil',ttl:'Electromagnetic induction',dur:12,tgt:[-.2,1.4,0],dist:11.5,yaw:.25,pitch:.28,
+ lab:t=>t<.05?'Ready':t<.35?'Moving in':t<.5?'Stopped':t<.8?'Moving out':'Stopped',
+ eq:'A changing magnetic field through a coil produces (induces) a current',
+ steps:[['A coil of copper wire is joined to a galvanometer',0],['Push the north pole of a magnet into the coil – the needle moves one way',.05],['Hold the magnet still – the needle returns to zero',.35],['Pull the magnet out – the needle moves the other way',.5],['Magnet still again – no current',.8]],
+ info:[['Key idea','Current flows only while the magnet (or coil) is moving – while the magnetic field through the coil changes.'],['Direction','Moving in and moving out give opposite currents. Fleming’s right-hand rule gives the direction.'],['Bigger current','Move the magnet faster, use a stronger magnet, or more turns in the coil.'],['Use','This is how an electric generator works.']],
+ trick:'"No motion, no current": the galvanometer moves only while the magnet moves.',
+ build(){const o=[],L=[];const Y=1.3;o.push(O(box(.5,.5,1.6),{c:COL.wood,p:[-1.1,.25,0]}),O(box(.5,.5,1.6),{c:COL.wood,p:[1.1,.25,0]}),shadow(0,0,2,.15));
+  o.push(O(lathe([[.72,0],[.72,2.8]],32),{c:[.86,.78,.6],sh:8,p:[-1.4,Y,0],r:[0,0,-Math.PI/2]}));
+  const hp=[];for(let i=0;i<=420;i++){const a=i/420*14*6.2832,x=-1.3+i/420*2.6;hp.push([x,Y+.78*Math.cos(a),.78*Math.sin(a)])}o.push(O(tube(hp,.045,8),{c:COL.cu,sh:90}));
+  const gx=-1.8,gz=2.4;o.push(O(box(1.8,1.3,.8),{c:[.2,.21,.24],sh:30,p:[gx,.65,gz]}),O(box(1.5,1,.02),{c:[.97,.96,.92],sh:5,p:[gx,.7,gz+.41]}),O(box(.03,.16,.01),{c:[.1,.1,.1],p:[gx,1.12,gz+.425]}));
+  for(let i=-3;i<=3;i++){if(!i)continue;const a=i*.22;o.push(O(box(.02,.08,.01),{c:[.3,.3,.3],p:[gx+.5*Math.sin(a),.3+.82*Math.cos(a),gz+.425],r:[0,0,-a]}))}
+  const nd=O(box(.035,.8,.012),{c:[.85,.15,.12],e:.2});o.push(nd,O(cyl(.06,.03),{c:[.2,.2,.2],p:[gx,.3,gz+.42],r:[Math.PI/2,0,0]}));
+  o.push(O(tube([[-1.3,Y+.78,0],[-1.6,Y+.9,.6],[-2.2,1.5,1.6],[-2.3,1.3,2.2]],.035,8),{c:COL.cu}),O(tube([[1.3,Y+.78,0],[1.0,.2,1.3],[-1.3,.1,2.1],[-1.3,1.3,2.2]],.035,8),{c:COL.cu}));
+  const mN=O(box(1,.5,.55),{c:[.85,.2,.18],sh:50}),mS=O(box(1,.5,.55),{c:[.2,.4,.85],sh:50});o.push(mN,mS,shadow(4,0,1.1,.14));
+  L.push({t:'Coil of copper wire',at:()=>[.3,Y+.8,0],to:[.6,3.2,0]},{t:'N pole',at:()=>mN.p,to:[mN.p[0]-.3,Y+1.6,.8]},{t:'S pole',at:()=>mS.p,to:[mS.p[0]+1,Y+1.3,0]},{t:'Galvanometer',at:()=>[gx-.7,1.2,gz],to:[-4,2,gz]},
+    {t:'Needle moves only while the magnet moves',at:()=>[gx,1,gz+.42],to:[1.4,-.3,3.6]},{t:'Bar magnet',at:()=>[mS.p[0]+.4,Y-.25,0],to:[5.4,.3,.8]});
+  const xAt=t=>t<.05?4.6:t<.35?4.6-3*ss((t-.05)/.3):t<.5?1.6:t<.8?1.6+3*ss((t-.5)/.3):4.6;
+  return{o,L,upd(t,T){const x=xAt(t),v=(xAt(Math.min(1,t+.004))-xAt(Math.max(0,t-.004)))/.008;mN.p=[x-.5,Y,0];mS.p=[x+.5,Y,0];
+    const a=Math.max(-.7,Math.min(.7,-v*.12))+.02*Math.sin(T*9)*Math.min(1,Math.abs(v)/3);nd.r=[0,0,-a];nd.p=[gx+.4*Math.sin(a),.3+.4*Math.cos(a),gz+.43]}}}
+});
+
+/* ---------- UI + loop ---------- */
+const chips=document.getElementById('chips'),slider=document.getElementById('t'),pct=document.getElementById('pct'),playB=document.getElementById('play'),optsEl=document.getElementById('opts');
+chips.innerHTML=SC.map(s=>(s.g?`<span class="grp">${s.g}</span>`:'')+`<button type="button" aria-pressed="false">${s.k}</button>`).join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,S=null,live=null,t=0,yaw=0,pitch=.2,dist=10,tgt=[0,0,0],playing=false,last=0,clock=0,W=1,H=1,VP=null,eye=[0,0,10];
+const cache={};
+const bench=O(box(40,.4,24),{c:[.8,.68,.54],sh:12,p:[0,-.2,0]});
+function pick(i){cur=i;S=SC[i];live=cache[i]||(cache[i]=S.build());playing=false;playB.textContent='▶ Play';
+  yaw=S.yaw;pitch=S.pitch;dist=S.dist;tgt=S.tgt;document.getElementById('ttl').textContent=S.ttl;document.getElementById('eq').textContent=S.eq;
+  document.getElementById('info').innerHTML=S.info.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');document.getElementById('trick').innerHTML='<b>Memory trick:</b> '+S.trick;
+  document.getElementById('steps').innerHTML=S.steps.map(s=>`<li>${s[0]}</li>`).join('');
+  optsEl.innerHTML=S.opts?'<span>'+(S.optLbl||'Liquid in the beaker:')+'</span>'+S.opts.map((o,k)=>`<button type="button" aria-pressed="${k===0}">${o}</button>`).join(''):'';
+  if(S.opts){live.sel(0);[...optsEl.querySelectorAll('button')].forEach((b,k)=>b.addEventListener('click',()=>{live.sel(k);[...optsEl.querySelectorAll('button')].forEach((x,j)=>x.setAttribute('aria-pressed',j===k))}))}
+  [...chips.querySelectorAll('button')].forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);if(k===i&&b.scrollIntoView)chips.scrollTo({left:b.offsetLeft-chips.offsetLeft-40,behavior:'smooth'})});setT(0)}
+function setT(v){t=Math.max(0,Math.min(1,v));slider.value=Math.round(t*1000);
+  let st=0;S.steps.forEach((s,k)=>{if(t>=s[1])st=k});[...document.querySelectorAll('#steps li')].forEach((li,k)=>li.classList.toggle('on',k===st));
+  document.getElementById('now').textContent=t<.001?'Press Play to start':S.steps[st][0];
+  pct.textContent=S.lab?S.lab(t):t<.005?'Start':t>.995?'Done':Math.round(t*100)+'%'}
+chips.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>pick(i)));
+function resize(){const r=fig.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;[cv,ov].forEach(c=>{c.width=W*d;c.height=H*d});ox.setTransform(d,0,0,d,0,0);gl.viewport(0,0,cv.width,cv.height)}
+new ResizeObserver(resize).observe(fig);resize();
+const proj=p=>{const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];return{x:(x/w*.5+.5)*W,y:(1-(y/w*.5+.5))*H,ok:w>0}};
+function drawO(o){const M=compose(o.p,o.r,o.s);gl.uniformMatrix4fv(U.uM,false,M);gl.uniform3fv(U.uS,o.s.map(v=>Math.abs(v)<1e-4?1e-4:v));
+  gl.uniform3fv(U.uC,o.c);gl.uniform3fv(U.uC2,o.c2);gl.uniform1f(U.uG,o.g);gl.uniform1f(U.uY0,o.y0);gl.uniform1f(U.uY1,o.y1);gl.uniform1f(U.uA,o.a);gl.uniform1f(U.uE,o.e);
+  gl.uniform1f(U.uSh,o.sh);gl.uniform1f(U.uGl,o.glass);gl.uniform1f(U.uSoft,o.soft);gl.uniform1f(U.uRad,o.rad);gl.uniform1f(U.uRim,o.rim);
+  gl.bindBuffer(gl.ARRAY_BUFFER,o.m.p);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,o.m.n);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,o.m.c)}
+function render(){const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  gl.clearColor(dark?.11:.93,dark?.12:.945,dark?.14:.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  eye=[tgt[0]+dist*Math.cos(pitch)*Math.sin(yaw),tgt[1]+dist*Math.sin(pitch),tgt[2]+dist*Math.cos(pitch)*Math.cos(yaw)];
+  VP=m4mul(persp(.62,W/H,.1,200),look(eye,tgt));gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uCam,eye);gl.uniform3fv(U.uL,nz([.45,.85,.55]));
+  bench.c=dark?[.36,.28,.21]:[.8,.68,.54];
+  const all=[bench,...live.o].filter(o=>o.vis),opq=all.filter(o=>!(o.a<1||o.glass||o.add||o.soft||o.rad||o.rim)),tr=all.filter(o=>!opq.includes(o));
+  gl.depthMask(true);gl.disable(gl.BLEND);opq.forEach(drawO);
+  gl.enable(gl.BLEND);gl.depthMask(false);const dd=o=>{const d=sub(o.p,eye);return d[0]*d[0]+d[1]*d[1]+d[2]*d[2]};
+  tr.sort((a,b)=>(a.ord-b.ord)||(dd(b)-dd(a)));tr.forEach(o=>{if(o.add)gl.blendFunc(gl.SRC_ALPHA,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);drawO(o)});gl.depthMask(true);
+  // labels
+  ox.clearRect(0,0,W,H);ox.font='600 12.5px Inter,system-ui,sans-serif';ox.textBaseline='middle';const sm=W<560;
+  live.L.forEach(l=>{if(l.show&&!l.show(t))return;if(!l.t)return;const a=proj(l.at()),b=proj(l.to);if(!a.ok||!b.ok)return;
+    ox.strokeStyle='rgba(30,32,36,.75)';ox.lineWidth=1.2;ox.beginPath();ox.moveTo(a.x,a.y);ox.lineTo(b.x,b.y);ox.stroke();
+    ox.fillStyle='#1A1C20';ox.beginPath();ox.arc(a.x,a.y,2.6,0,7);ox.fill();
+    ox.font=(sm?'600 11px ':'600 12.5px ')+'Inter,system-ui,sans-serif';const tw=ox.measureText(l.t).width,ph=sm?20:24,pw=tw+16;
+    let x=Math.min(Math.max(b.x-pw/2,4),W-pw-4),y=Math.min(Math.max(b.y-ph/2,4),H-ph-4);
+    ox.fillStyle='rgba(255,255,255,.94)';ox.strokeStyle='rgba(0,0,0,.18)';ox.beginPath();ox.roundRect(x,y,pw,ph,ph/2);ox.fill();ox.stroke();
+    ox.fillStyle='#1A1C20';ox.fillText(l.t,x+8,y+ph/2+.5)})}
+function frame(ts){const dt=Math.min(50,ts-(last||ts));last=ts;clock+=dt/1000;
+  if(playing){setT(t+dt/1000/S.dur);if(t>=1){playing=false;playB.textContent='▶ Play'}}
+  live.upd(t,reduce?0:clock);render();requestAnimationFrame(frame)}
+playB.addEventListener('click',()=>{if(t>=1)setT(0);playing=!playing;playB.textContent=playing?'❚❚ Pause':'▶ Play'});
+document.getElementById('back').addEventListener('click',()=>{playing=false;playB.textContent='▶ Play';setT(0)});
+slider.addEventListener('input',()=>{playing=false;playB.textContent='▶ Play';setT(slider.value/1000)});
+const pts=new Map();let pinch=0;
+fig.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);fig.setPointerCapture(e.pointerId);fig.style.cursor='grabbing'});
+fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){yaw-=(e.clientX-p[0])*.008;pitch=Math.max(-.05,Math.min(1.35,pitch+(e.clientY-p[1])*.006))}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.max(4,Math.min(24,dist*pinch/d));pinch=d}});
+const up=e=>{pts.delete(e.pointerId);pinch=0;fig.style.cursor='grab'};fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+fig.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(4,Math.min(24,dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')yaw+=.12;if(e.key==='ArrowRight')yaw-=.12});
+window.__ev={pick,setT,get t(){return t}};
+pick(0);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
