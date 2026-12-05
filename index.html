@@ -767,7 +767,9 @@ function gameView(k){
 /* ---------- Kannada audio lessons ---------- */
 const KAN=[
  {id:'vyaghra-geethe',title:'ವ್ಯಾಘ್ರಗೀತೆ',en:'Vyaghra Geethe',author:'ಎ. ಎನ್. ಮೂರ್ತಿರಾವ್',kind:'ಲಲಿತ ಪ್ರಬಂಧ',book:'ಸಿರಿ ಕನ್ನಡ · ೧೦ನೇ ತರಗತಿ',dur:1101,
-  src:'content/kannada/vyaghra-geethe.m4a',cover:'content/kannada/img/vyaghra-geethe.jpg',art:'content/kannada/img/vyaghra-geethe-512.jpg'}
+  src:'content/kannada/vyaghra-geethe.m4a',cover:'content/kannada/img/vyaghra-geethe.jpg',art:'content/kannada/img/vyaghra-geethe-512.jpg'},
+ {id:'bhagyashilpigalu',title:'ಭಾಗ್ಯಶಿಲ್ಪಿಗಳು',en:'Bhagyashilpigalu',author:'ಡಿ. ಎಸ್. ಜಯಪ್ಪಗೌಡ',kind:'ಗದ್ಯ',book:'ಸಿರಿ ಕನ್ನಡ · ೧೦ನೇ ತರಗತಿ',dur:986,
+  src:'content/kannada/bhagyashilpigalu.m4a',cover:'content/kannada/img/bhagyashilpigalu.jpg',art:'content/kannada/img/bhagyashilpigalu-512.jpg'}
 ];
 const kPos=id=>{try{return JSON.parse(localStorage.getItem('ev-kpos-'+id))||{t:0,d:0}}catch(e){return {t:0,d:0}}};
 const kSave=(id,v)=>{try{localStorage.setItem('ev-kpos-'+id,JSON.stringify(v))}catch(e){}};
