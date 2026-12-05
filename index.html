@@ -436,7 +436,18 @@ const SUB={
   videos:['Vasco da Gama\'s voyage on a moving map','From trading post to fort: a story in 3D','The Carnatic Wars in two minutes'],
   quiz:[['In which year did Vasco da Gama reach Calicut?',['1492','1498','1510','1600'],1],['Who founded the Indian National Congress in 1885?',['A. O. Hume','Lord Curzon','Dadabhai Naoroji','Bal Gangadhar Tilak'],0],['Which is the largest state of India by area?',['Madhya Pradesh','Maharashtra','Uttar Pradesh','Rajasthan'],3],['Black soil is best suited for growing…',['Tea','Cotton','Rice','Coffee'],1],['In which year was the Reserve Bank of India set up?',['1935','1947','1950','1969'],0]]}
 };
-const PAPERS=[['Science','2025'],['Maths','2025'],['Social Science','2025'],['Science','2024'],['Maths','2024'],['Social Science','2024']];
+// SSLC March/April 2025 Exam 1 question papers (PDFs in downloads/papers/2025). v A = fresh students, B/B-1 = repeaters.
+const PAPERS=[
+ {s:'Science',k:'science',c:'83-E',v:'A',who:'All students',d:'2 Apr 2025',m:80,f:'Science-83E-A'},
+ {s:'Maths',k:'maths',c:'81-E',v:'A',who:'Fresh students',d:'24 Mar 2025',m:80,f:'Maths-81E-A'},
+ {s:'Maths',k:'maths',c:'81-E',v:'B',who:'Repeaters',d:'24 Mar 2025',m:80,f:'Maths-81E-B'},
+ {s:'Social Science',k:'social',c:'85-E',v:'A',who:'Fresh students',d:'29 Mar 2025',m:80,f:'Social-Science-85E-A'},
+ {s:'Social Science',k:'social',c:'85-E',v:'B',who:'Repeaters',d:'29 Mar 2025',m:80,f:'Social-Science-85E-B'},
+ {s:'English (2nd language)',k:'english',c:'31-E',v:'A',who:'All students',d:'26 Mar 2025',m:80,f:'English-31E-A'},
+ {s:'Kannada (1st language)',k:'kannada',c:'01-K',v:'A',who:'Fresh students',d:'21 Mar 2025',m:100,f:'Kannada-01K-A'},
+ {s:'Kannada (1st language)',k:'kannada',c:'01-K',v:'B',who:'Repeaters',d:'21 Mar 2025',m:100,f:'Kannada-01K-B'},
+ {s:'Kannada (1st language)',k:'kannada',c:'01-K',v:'B-1',who:'Repeaters',d:'21 Mar 2025',m:100,f:'Kannada-01K-B1'}
+].map(p=>({...p,y:'2025',url:'downloads/papers/2025/SSLC-2025-Exam1-'+p.f+'.pdf'}));
 const GAMES={
  science:{title:'Label diagrams, balance equations, speed quiz',hint:'Match each part of the eye with what it does.',pairs:[['Cornea','Clear front layer'],['Iris','Controls pupil size'],['Lens','Focuses light'],['Retina','Screen where image forms'],['Pupil','Opening for light'],['Optic nerve','Carries signal to brain']]},
  maths:{title:'Formula match',hint:'Match each idea with its formula or value.',pairs:[['Area of a circle','πr²'],['nth term of an AP','a + (n − 1)d'],['sin 30°','1/2'],['tan 45°','1'],['Roots of ax² + bx + c = 0','(−b ± √D) / 2a'],['HCF × LCM','Product of the two numbers']]},
@@ -607,7 +618,7 @@ function home(){
  </div>
  <div class="grid g2">
   <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
-  <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Previous year papers</h2><a href="#papers" class="small" style="font-weight:600">See all</a></div><div class="list">${PAPERS.slice(0,3).map(p=>`<a href="#papers"><span><strong>${p[0]}</strong> · ${p[1]}</span><span class="tiny muted">Solved</span></a>`).join('')}</div></section>
+  <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Previous year papers</h2><a href="#papers" class="small" style="font-weight:600">See all</a></div><div class="list">${PAPERS.filter(p=>p.v==='A').slice(0,3).map(p=>`<a href="#papers"><span><strong>${p.s}</strong> · ${p.y}</span><span class="tiny muted">Question paper</span></a>`).join('')}</div></section>
  </div>`);
 }
 function subjCard(k){
@@ -817,8 +828,12 @@ function initKan(){
  sk.addEventListener('input',()=>{seeking=true;cur.textContent=kFmt(sk.value)});sk.addEventListener('change',()=>{a.currentTime=+sk.value;seeking=false});
 }
 function papers(){
- return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board</span><h1>Previous year papers</h1></div></div>
- <section class="card"><p class="muted small" style="margin-bottom:14px">Every paper solved step by step, in simple words.</p><div class="list">${PAPERS.map(p=>`<button class="li" data-paper style="background:var(--card);width:100%;text-align:left"><span><strong>${p[0]}</strong> · ${p[1]}</span><span class="pill" style="background:var(--cream);color:var(--creamink)">Solutions coming soon</span></button>`).join('')}</div></section>`);
+ const subs=[...new Set(PAPERS.map(p=>p.s))];
+ const pb='min-height:40px;padding:0 12px;font-size:13px';
+ return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board · SSLC</span><h1>Previous year papers</h1></div></div>
+ <section class="card"><h2 style="font-size:18px;margin-bottom:4px">2025 · Exam 1 (March/April)</h2><p class="muted small" style="margin-bottom:14px">Real board question papers. <strong>Version A</strong> is for fresh students, <strong>B</strong> for repeaters. Open one to practise, or download it to use offline. Step-by-step solutions are coming soon.</p>
+ ${subs.map(sb=>{const ps=PAPERS.filter(p=>p.s===sb);return `<div style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="dotc" style="background:${SCOL(ps[0].k)};flex:none"></span>${esc(sb)} <span class="tiny muted" style="font-weight:500">Code ${ps[0].c}</span></h3><div class="list">${ps.map(p=>`<div class="li" style="background:var(--card)"><span style="min-width:0"><strong>Version ${p.v}</strong> · ${p.who}<span class="tiny muted" style="display:block">${p.d} · ${p.m} marks</span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-ghost" href="${p.url}" target="_blank" rel="noopener" style="${pb}">Open</a><a class="btn b-navy dlb" href="${p.url}" download aria-label="Download ${esc(sb)} paper version ${p.v}" style="${pb}">${ic('download',16)}<span class="dlt"> Download</span></a></span></div>`).join('')}</div></div>`}).join('')}
+ <p class="tiny muted">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC 2025 Exam 1.</p></section>`);
 }
 function stream(){
  const S=[['Science','You enjoy how things work, experiments, numbers and problem solving.','Engineering, medicine, research, technology','var(--sci)'],['Commerce','You like money, business, accounts and how markets work.','CA, CS, BCom, BBA, banking, business','var(--mat)'],['Arts / Humanities','You love history, people, languages, writing and society.','Law, journalism, teaching, civil services, design','var(--soc)']];
@@ -1107,10 +1122,10 @@ const SHELF=[
  {k:'maths',title:'Maths',sub:'Numbers, algebra and geometry',col:'#D18B0B',href:'#maths'},
  {k:'social',title:'Social Science',sub:'History, geography, civics, economics',col:'#E4572E',href:'#social'},
  {k:'kannada',title:'Kannada',sub:'Audio lessons and stories',col:'#7B5EA7',href:'#kannada'},
- {k:'papers',title:'Previous papers',sub:'Solved step by step',col:'#4F5666',href:'#papers'}
+ {k:'papers',title:'Previous papers',sub:'2025 board papers',col:'#4F5666',href:'#papers'}
 ];
 st.sIdx=st.sIdx||0;
-const shelfIndex=it=>it.soon?['Coming soon']:it.k==='kannada'?KAN.map(l=>l.title+' (audio)').concat(['More lessons coming soon']):it.k==='papers'?PAPERS.map(p=>p[0]+' · '+p[1]):SUB[it.k].chapters;
+const shelfIndex=it=>it.soon?['Coming soon']:it.k==='kannada'?KAN.map(l=>l.title+' (audio)').concat(['More lessons coming soon']):it.k==='papers'?[...new Set(PAPERS.map(p=>p.s+' · '+p.y))]:SUB[it.k].chapters;
 function subjects(){
  return shell('subjects',`<div class="top"><div><span class="muted small">Class 10</span><h1>My subjects</h1></div><div class="row" style="gap:8px"><button class="thm" data-ssearch aria-label="Search topics" aria-expanded="false">${ic('search',20)}</button><a class="thm" href="#help" aria-label="Help">${ic('help',20)}</a></div></div>
  <div id="ssearch" hidden class="card" style="padding:16px"><label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;height:52px">${ic('search',18)}<input id="sq" type="search" placeholder="Search a chapter, topic or question" aria-label="Search a chapter, topic or question" autocomplete="off" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;height:100%"></label>
@@ -1203,7 +1218,7 @@ function buildSearch(){
   S.videos.forEach(v=>L.push({k,t:v,kind:'Video · coming soon',href:k+'-videos'}));
  });
  KAN.forEach(l=>L.push({k:'kannada',t:l.title+' '+l.en,kind:'Audio lesson',href:'kannada-'+l.id}));
- PAPERS.forEach(p=>L.push({k:'papers',t:p[0]+' paper '+p[1],kind:'Previous paper',href:'papers'}));
+ PAPERS.forEach(p=>L.push({k:'papers',t:p.s+' question paper '+p.y+' (version '+p.v+')',kind:'Previous paper',href:'papers'}));
  return L;
 }
 const SCOL=k=>({science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E',kannada:'#7B5EA7'})[k]||'#4F5666';
