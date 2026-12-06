@@ -1,203 +1,202 @@
-# ExpoVidya Admin Dashboard — Database & Security Review (revision 2)
+# ExpoVidya Admin Dashboard — Database & Security Review (revision 3)
 
-**Status:** for your review. **Nothing has been run on your real Supabase project** (`expovidya`).
-**Branch:** `admin-dashboard-db` (not merged into `main`; the live website is unchanged).
-**Date:** 6 December 2026.
+**Status:** for your final review. **Nothing has been run on your real Supabase project** (`expovidya`). Nothing merged into `main`, nothing deployed.
+**Branch:** `admin-dashboard-db`
+**Date:** 6 December 2026
+**Test project:** `expovidya-disposable-test` (throwaway, free plan, fake accounts only)
 
-All testing used a separate, throwaway Supabase project, **`expovidya-disposable-test`**, created on your free plan at no cost. Section 8 says how to delete it.
+Companion file: `SECURITY-TEST-CATALOGUE.md`, listing every check by number and category.
 
 ---
 
-## 0. List of changes from revision 1
+## 0. What changed in revision 3
 
-| # | Your request | What changed |
+| Your point | Change |
+|---|---|
+| 1. Viewer | **Viewer is now statistics-only.** No drafts, premium content, files, students, doubts or subscriptions. |
+| 2. Rollback | **Rollback no longer deletes migration history.** It becomes a new forward migration in Git, as Supabase recommends. It removes each object by name (no "cascade"), and it verifies student data at the end, cancelling itself if anything changed. |
+| 3. Audit | Execute permissions read from the database and shown below (section 3). No code change was needed. |
+| 4. Premium | 8 new database checks and 9 new real-API checks for direct requests, guessed paths and tampered requests. Future verification design in section 4. |
+| 5. Owner | **Fixed a real gap:** two Owners demoting themselves *at the same moment* could leave **zero Owners**. Proven with a two-session test, then fixed with a database lock. The bootstrap script now uses the same lock. Deleting the last Owner's login account is also refused. |
+| 6. Review | All files attached. Test catalogue with categories. |
+
+**Also found while testing (important for the apply step):** when migrations are applied through the Supabase connection, Supabase records them under the *time they were applied* (e.g. `20261206054927`), not the file name. Section 2 explains how we keep Git and the database in step.
+
+**Test results, revision 3**
+
+| Run | Result |
+|---|---|
+| Database checks, disposable Supabase (Postgres 17) | **175 / 175**, plus the read-only check ✓ |
+| Same checks, local Postgres 16 | **176 / 176** |
+| Real end-to-end checks (real sign-in, real 6-digit codes, real Storage) | **91 / 91** |
+| Concurrency checks (two sessions at once) | **3 / 3**. Without the lock: 2 failed with 0 Owners |
+| Rollback: buckets still present | refused, nothing changed ✓ |
+| Rollback after buckets deleted | ✓ history unchanged, accounts same, progress byte-identical |
+| Rollback with student data deliberately changed mid-way (local) | whole rollback cancelled, data intact ✓ |
+| Apply twice; re-apply after rollback; all checks again | ✓ 175 / 175 |
+| Interrupted connection during a rollback attempt | nothing was half-done (all-or-nothing confirmed) |
+
+---
+
+## 1. Viewer: statistics only
+
+Viewer can now do exactly two things: see `admin_overview_stats()` (totals only: number of students, chapters, papers, doubts…) and see their own admin row and their own log entries.
+
+Viewer **cannot** see drafts, premium content, any files (free or premium), the student list, any student's data, doubts or subscriptions. Tested: viewer sees 0 draft subjects, 0 draft/premium materials, draft file download refused, premium file refused, upload refused, doubt list refused, student list refused, subscriptions 0 rows.
+
+**One note to be clear about:** content that is *published and free* is public, so a visitor without any account can see it. A Viewer, like any visitor, can therefore see the published free website content. Viewer has no *admin* access to content beyond that.
+
+---
+
+## 2. Rollback: migration history, Supabase practice, Git, student data
+
+### What Supabase recommends
+- Supabase tracks applied migrations in `supabase_migrations.schema_migrations`, and Git tracks the files. Supabase's guide says these are two separate systems that must stay in sync, and that every schema change should go through migration files ("never change the remote database directly").
+- Deleting a history record is what the CLI command `supabase migration repair --status reverted` does. Supabase documents it **only for correcting a wrong record**: it changes the tracking table and does not undo any SQL.
+
+**So revision 2 was wrong to delete history rows as part of an undo.** It also wouldn't have worked: we found the recorded versions are the apply time, not the file names, so the delete would have matched nothing.
+
+### What revision 3 does instead (forward-only)
+1. `rollback_admin_dashboard.sql` stays in `supabase/manual/` as a prepared, tested file. It is **not** run by hand in the SQL editor.
+2. If we ever need to undo, it's copied into `supabase/migrations/` with a later date (e.g. `20261220120000_revert_admin_dashboard.sql`), committed to the branch, reviewed by you, and applied like any migration.
+3. Result: history shows the 4 admin migrations **then** the revert; Git has the same 5 files. **History and Git always agree. Nothing is deleted from history.**
+
+### Why it can't damage student data
+- It never names `auth.users`, `profiles`, `user_data`, their 6 rules or the sign-up trigger.
+- **No "cascade":** each object is removed by name. If something unexpected depends on one, the undo **stops** instead of removing it.
+- **Built-in proof:** at the start it records the count of accounts, profiles and progress rows plus a fingerprint of all progress data. At the end it compares them, and if anything differs, the entire undo is cancelled. Tested by deliberately changing one progress row mid-undo: it cancelled and the data was intact.
+- **All-or-nothing:** Supabase applies a migration as one transaction. (Confirmed accidentally: a connection failure mid-attempt left everything untouched.)
+- **Refuses to start** while the storage buckets exist. Files are deleted by hand in Storage first, because Supabase blocks deleting files with SQL (confirmed).
+
+### Keeping Git and the database in step when we apply (for later approval)
+Your real project already has one migration in its history, `init_profiles_and_user_data` (2 Dec), which isn't in the repository yet. Before applying, with your approval, I'd:
+1. copy that existing migration's SQL into `supabase/migrations/` (a read-only look at your real project), so Git matches today's history;
+2. apply the 4 migrations, then rename the files in the same pull request to the exact versions Supabase records, so `supabase migration list` shows local = remote for every row.
+
+(Alternative: you install the Supabase CLI and run `supabase db push`, which records the file names as versions. I can guide you, but the first route is simpler for you.)
+
+---
+
+## 3. Audit: public `admin_log_event` vs private helpers, with actual permissions
+
+There are two kinds of functions:
+- **Doors** (schema `public`): reachable through the API by any *signed-in* user. Every door's first line is `private.require_admin(...)`, which raises an error unless the caller is an active admin with a 2-step session and an allowed role. A student, or an admin without the code, gets an error and nothing else.
+- **Internal helpers** (schema `private`): `private` is not exposed through Supabase's API at all, and the two log helpers have **no execute permission for anyone**: not visitors, not signed-in users, not even the server key. They only run *inside* a door, which runs as the database owner.
+
+`admin_log_event` is a door. All it can do is write one of exactly two fixed entries, `dashboard_login` or `dashboard_logout`, with the **real caller** filled in by the database. It can't write anything else, write for someone else, or change or delete entries. Tested: made-up actions refused, students refused, password-only admins refused, and the log row names the real caller.
+
+### Actual execute permissions (read from the disposable Supabase project)
+
+| Function | Visitor | Signed-in | Server key | In API? | First check inside |
+|---|---|---|---|---|---|
+| `private.write_audit` | ✗ | ✗ | ✗ | no | n/a (internal) |
+| `private.require_admin` | ✗ | ✗ | ✗ | no | n/a (internal) |
+| trigger helpers (`log_admin_change`, `protect_last_owner`, `doubt_before_insert`, `subscription_before_write`, …) | ✗ | ✗ | ✗ | no | run only as triggers |
+| rule helpers (`has_admin_role`, `can_view_content`, `is_published_free_file`, `has_premium`, `parents_published`) | ✓ | ✓ | ✗ | **no** | used inside security rules only; return true/false about the caller |
+| `current_admin_role`, `is_admin`, `session_is_mfa_verified` | ✗ | ✓ | ✗ | **no** | return info about the caller only |
+| `public.admin_list_students`, `admin_get_student` | ✗ | ✓ | ✓ | yes | Owner + 2-step; writes log first |
+| `public.admin_list_doubts`, `admin_get_doubt`, `admin_answer_doubt`, `admin_set_doubt_status`, `admin_set_answer_visible` | ✗ | ✓ | ✓ | yes | Support/Owner + 2-step |
+| `public.admin_overview_stats` | ✗ | ✓ | ✓ | yes | any admin + 2-step |
+| `public.admin_log_event` | ✗ | ✓ | ✓ | yes | any admin + 2-step; 2 fixed actions |
+| `public.my_admin_status` | ✗ | ✓ | ✓ | yes | returns the caller's own row only |
+| `public.premium_catalog` | ✓ | ✓ | ✓ | yes | titles of published premium items only |
+
+"Server key" = Supabase's secret service key. It's used only inside future server functions and never in a browser. Supabase's Security Advisor lists the doors as "SECURITY DEFINER functions callable by signed-in users". That's expected and intended, because each one checks role and code first.
+
+---
+
+## 4. Premium content security
+
+### Today (tested)
+| Attempt | Result |
+|---|---|
+| Visitor or student downloads a premium file through the Storage API | refused |
+| **Premium** student downloads a premium file directly | refused (by design; see below) |
+| Anyone asks Storage for a temporary link to a premium file | refused |
+| "Public URL" with a guessed path | refused (bucket is private) |
+| Guessed exact path, with or without a student login | refused |
+| Listing the premium bucket | empty |
+| Student flips a premium row to free | 0 rows changed |
+| Student or Editor creates a *free* row pointing at the premium bucket | refused by a database rule |
+| Free published row whose file has the **same name** in the free bucket | premium file still refused: the rule checks the bucket, not just the name |
+| Free student reads premium text | 0 rows; `premium_catalog` gives titles only, no text or path |
+| Viewer or Support previews premium files | refused (Owner/Editor only) |
+
+Why it holds: Storage asks the database for permission on every request. For `content-premium` the only rule says "Owner or Editor with 2-step". There is no rule for students at all, so no path, guess or request shape can match.
+
+### Future: how Premium students will get files (separate approval later)
+1. The student app calls a server function `premium-file-link` with the **content id** (never a file path).
+2. The server checks the student's login, then in the database: the row is published, its subject and chapter are published, and the student's subscription is active (`status = active`, not expired).
+3. Only then does it create a **5-minute** link with the server key and return it, and it records the access.
+
+### Future: payments (prepared, not active)
+- **Razorpay (website):** a server function creates the order with the Razorpay secret (stored in Supabase secrets, never in the browser). After payment, Razorpay's signed webhook is checked with the secret. Only then does the server insert `user_subscriptions` with `source = razorpay` and the payment id. The same payment id can't be used twice (unique rule).
+- **Google Play (Android):** the app sends the purchase token to a server function, which asks Google's Play Developer API whether it's real and active, acknowledges it, and writes `source = google_play`. Google's real-time notifications update renewals, cancellations and refunds.
+- The dashboard can never create a paid record (tested: a fake Razorpay record is refused). Expiry is automatic: Premium access ends at `expires_at` without anyone doing anything.
+
+---
+
+## 5. Owner security
+
+| Risk | Protection | Tested |
 |---|---|---|
-| 1 | Storage | The public bucket is gone. **Both buckets are now private** (`content-free`, `content-premium`). A free file can be downloaded only while a *published* row points to it, and its subject and chapter are published too. Uploading alone never makes a file public. |
-| 2 | Privacy | **No admin role can read student tables directly any more.** Rev 1 gave Support and Viewer read access to `profiles` and `user_data`; that is removed, and the migrations add *no* rule to your existing tables. Emails and progress: **Owner only**, through 2 logged functions. Support: only the student's display name and class, and only next to a doubt. Viewer: aggregate numbers only. Subscriptions: Owner only. Audit log: Owner sees all; other admins see only their own actions. Admin list: Owner sees all; others see only their own row. |
-| 3 | Audit log | Rev 1's separate "log this view" call could be skipped, and you were right. Now **the function that returns student data writes the log row itself, first, in the same transaction.** Doubts are handled the same way. Proven on Supabase (section 3). |
-| 4 | MFA | The 2-step check is now three checks (section 4): the signed login token says `aal2`, **and** Supabase's own session record says `aal2` and still exists, **and** the account still has a verified authenticator. Signing out or removing the authenticator ends admin access immediately. |
-| 5 | Testing | Tested on a real disposable Supabase project: applied twice, all 4 roles, password-only vs 2-step logins, real file uploads and downloads, student isolation, rollback, re-apply after rollback. Results in section 5. |
-| 6 | Rollback | Precise list in section 6. Updated for the new objects, removes the migration-history rows, and refuses to run while the buckets still exist. |
-| 7 | Date | Files renamed to `20261206…` (section 7). |
+| Editor, Support or Viewer promotes self to Owner | Only an Owner (with 2-step) can add or change admin rows. Others' attempts change 0 rows or are refused. | ✓ editor, support, viewer each |
+| Admin adds a second Owner row for themselves | refused | ✓ |
+| Non-owner deactivates or removes the Owner | 0 rows changed | ✓ |
+| Password-only Owner | no Owner powers | ✓ |
+| **Two people run the bootstrap at the same moment** | The script takes a database lock, so the second run **waits**, then sees the first Owner and stops. | ✓ two real sessions: exactly 1 Owner |
+| Last Owner demotes, deactivates or removes themselves | refused | ✓ |
+| **Two Owners demote themselves at the same moment** | The last-Owner guard takes the same lock, so the second change waits, sees the first, and is refused. | ✓. Without the lock: **0 Owners** (gap fixed) |
+| Two Owners demote each other at the same moment | at least 1 remains | ✓. Without the lock: 0 Owners |
+| The last Owner's login account is deleted | refused while they are the last Owner | ✓ |
+| Normal handover | Owner A adds Owner B; B can then demote A; B, now alone, can't demote self | ✓ |
 
-Other changes:
-- **Unpublishing a subject or chapter now hides everything inside it**, both rows and files.
-- **Doubts:** admins no longer touch the doubt tables directly. Support/Owner use functions to list, open, answer, change status and hide answers, and each one is logged.
-- New Owner-only function `admin_get_student()` for the student profile page (profile, progress, subscription history), also logged.
+If an Owner loses their phone: recovery is from the Supabase dashboard (your supabase.com account, which should have its own 2-step verification). Adding a second trusted Owner later is the best backup.
 
-### Files on the branch
+---
+
+## 6. Files for review (all attached)
+
 | File | Purpose |
 |---|---|
-| `supabase/migrations/20261206120000_admin_foundation.sql` | Admin list, audit log, 2-step (MFA) checks |
-| `supabase/migrations/20261206120100_content_tables.sql` | Subjects, chapters, materials, papers, videos |
-| `supabase/migrations/20261206120200_doubts_and_subscriptions.sql` | Doubts (+ logged Support functions), subscriptions |
-| `supabase/migrations/20261206120300_storage_and_admin_functions.sql` | Private buckets, logged student functions, statistics |
-| `supabase/manual/bootstrap_owner.sql` | Makes you the first Owner (run once, by hand) |
-| `supabase/manual/rollback_admin_dashboard.sql` | Undo |
-| `supabase/tests/rls_security_test.py` → `generated_security_checks.sql` | 148 database security checks |
-| `supabase/tests/e2e/index.ts` | 80 checks using real Supabase login, MFA and Storage |
-| `supabase/tests/stand_in_existing_schema.sql` | Copy of your current 2 tables + 6 rules, for the disposable project |
+| `supabase/migrations/20261206120000_admin_foundation.sql` | admin roles, audit log, 2-step checks, last-Owner guard |
+| `supabase/migrations/20261206120100_content_tables.sql` | content tables and visibility (Viewer excluded) |
+| `supabase/migrations/20261206120200_doubts_and_subscriptions.sql` | doubts (logged Support functions), subscriptions |
+| `supabase/migrations/20261206120300_storage_and_admin_functions.sql` | private buckets, logged student functions, statistics |
+| `supabase/manual/bootstrap_owner.sql` | first Owner (locked against concurrent runs) |
+| `supabase/manual/rollback_admin_dashboard.sql` | undo, applied as a forward migration if ever needed |
+| `supabase/tests/rls_security_test.py` | database security checks (generator, runner, catalogue) |
+| `supabase/tests/generated_security_checks.sql` | the generated SQL that was run on Supabase |
+| `supabase/tests/e2e/index.ts` | 91 real end-to-end checks |
+| `supabase/tests/concurrency_test.sh` | Owner concurrency checks |
+| `supabase/tests/stand_in_existing_schema.sql` | copy of your current 2 tables + 6 rules, for testing |
 
----
-
-## 1. Storage: how publishing and unpublishing affect file access
-
-Both buckets are **private**. There are no public links: even for a published file, the "public URL" returns an error. (Tested.)
-
-| File state | Visitor / student | Premium student | Editor / Owner |
+### Where each topic is tested (numbers in `SECURITY-TEST-CATALOGUE.md`)
+| Topic | Database checks | Real end-to-end | Concurrency |
 |---|---|---|---|
-| Uploaded, row still a **draft** | ✗ refused | ✗ | ✓ preview |
-| Uploaded, **not attached** to any row | ✗ refused | ✗ | ✓ |
-| Free row **published** (and its subject + chapter published) | ✓ download | ✓ | ✓ |
-| Row **unpublished**, or its chapter/subject unpublished | ✗ refused again, immediately | ✗ | ✓ |
-| Any file in **content-premium** | ✗ | ✗ directly. Later, a server function will give a 5-minute link after checking the subscription | ✓ (Viewer ✗) |
+| Student isolation & privacy | 29 | 23 | n/a |
+| MFA (2-step) | 22 | 21 | n/a |
+| Storage | 20 | 31 (storage & premium files) | n/a |
+| Premium & subscriptions | 21 | (included above) | n/a |
+| Audit logging | 12 | 4 | n/a |
+| Privilege escalation & Owner safety | 22 + #0 | 5 | 3 |
+| Content (incl. Viewer statistics-only) | 22 | 3 | n/a |
+| Doubts | 26 | 4 | n/a |
+| **Total** | **174 + #0 + read-only = 176** | **91** | **3** |
 
-How it works: every download request goes to Supabase Storage, which asks the database "may this person read this file?". The rule answers yes for `content-free` only if a published, free row points to that exact file. So publishing and unpublishing is just changing the row's status in the dashboard. Nothing is moved or copied.
-
-**One honest limit (tested):** while a file is published, a visitor can make a *temporary download link* (signed URL). If you unpublish, **new** links and downloads are refused at once. But a link someone made *before* you unpublished keeps working until it expires. Supabase can't cancel an issued link. What this means:
-- It affects only content that *was already published as free*, so it was public anyway.
-- When the student site is built, it will make links that last only a few minutes.
-- If you ever need a file gone **immediately** (e.g. uploaded by mistake), use **Replace file** or **Delete file**. That removes the file itself, so old links stop working.
-
-Premium files never get links from the database rules; that will be the server function's job.
+(Your message mentioned 148: that was revision 2's local count. Revision 3 has 176.)
 
 ---
 
-## 2. Least-privilege permissions
+## 7. Unchanged from revision 2 (short)
+- Both buckets private; free files readable only while published (and subject + chapter published); new access stops immediately on unpublish. Temporary links issued *before* unpublishing last until they expire (tested). Use Replace or Delete file for instant removal.
+- Owner-only student emails and progress; Support sees student name and class with doubts only; every student-data view logged before data is returned; read-only requests refused.
+- 2-step check = signed token aal2 + Supabase session aal2 + verified authenticator. Sign-out or authenticator removal ends access immediately.
+- File names use the date written (`20261206…`). Supabase records the apply time; see section 2 for keeping them aligned.
+- Cloudflare Access + Supabase login + database rules; protect the `*.pages.dev` address too.
+- Before applying: download `profiles` and `user_data` as CSV (free plan), keep them private.
 
-| | Owner | Editor | Support | Viewer | Student | Visitor |
-|---|---|---|---|---|---|---|
-| Student emails, list of students | ✓ (logged) | ✗ | ✗ | ✗ | ✗ | ✗ |
-| One student's progress & subscription history | ✓ (logged) | ✗ | ✗ | ✗ | own only | ✗ |
-| Read `profiles` / `user_data` tables directly | ✗ (own only) | ✗ | ✗ | ✗ | own only | ✗ |
-| Doubts: question + student **name and class** | ✓ (logged) | ✗ | ✓ (logged) | ✗ | own only | ✗ |
-| Answer / resolve / hide answers | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ |
-| Subscriptions (read, manual grant, cancel) | ✓ | ✗ | ✗ | ✗ | own only (read) | ✗ |
-| Aggregate statistics (totals only) | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Content incl. drafts (not personal data) | read + write | read + write | published only | read only | published | published, free |
-| Upload / replace / delete files | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Preview premium files | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Admin list | all | own row | own row | own row | ✗ | ✗ |
-| Audit log | all | own actions | own actions | own actions | ✗ | ✗ |
-| Add / change / remove admins | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-
-Every admin column requires an active admin role **and** a 2-step session.
-*Viewer and content:* Viewer can read educational content, including drafts, because it contains no personal data. If you'd rather Viewer sees statistics only, that's a one-line change.
-
----
-
-## 3. Audit log: how opening student data is logged, and why it can't be bypassed
-
-You're right that reading data (SELECT) does not fire normal triggers. So reads of personal data are logged **by the only door that leads to it**:
-
-1. **There is no other door.** No admin role has a rule on `profiles`, `user_data`, `student_doubts` or `doubt_answers`. The browser can't reach `auth.users` (where emails live) at all. The only way for an admin to see another student's email, progress or doubt is one of these functions: `admin_list_students`, `admin_get_student`, `admin_list_doubts`, `admin_get_doubt`.
-2. **Log first, then data, in one transaction.** Each function checks role and 2-step status, then writes the audit row (who, role, what, which student or search), and only then returns data. If the log write fails, the whole call fails and no data comes back.
-3. **Read-only requests can't use them.** A plain HTTP GET runs in read-only mode, so writing the log is refused and the call fails (HTTP 405).
-4. **Nobody can write, edit or delete log rows through the API**, the Owner included. The log helper functions can't be called from a browser.
-5. **Changes** (insert, update, delete) to admin, content, subscription and doubt tables are logged by triggers, with before/after values.
-
-Proven on the disposable Supabase project:
-- Calling the student list added **exactly one** log row (counted before and after).
-- A GET request was refused: `405 … cannot execute INSERT in a read-only transaction`.
-- An Owner inserting a log row was refused: `permission denied for table admin_activity_logs`. Editing and deleting were refused too.
-- Editor, Support and Viewer reading `profiles` or `user_data` directly got 0 rows, and reading `auth.users` was refused.
-
----
-
-## 4. MFA (AAL2): exactly how it is enforced
-
-Supabase gives every logged-in user a signed token. After **password only** it contains `"aal": "aal1"`. After the **6-digit authenticator code** is verified, Supabase issues a new token with `"aal": "aal2"`.
-
-Every admin rule and function goes through one database check, `private.session_is_mfa_verified()`, which requires **all three**:
-1. the token says `aal2` (the token is signed by Supabase, so a browser can't edit it);
-2. Supabase's own session record (`auth.sessions`) for this token still exists, belongs to this user, says `aal2` and hasn't expired;
-3. the user still has a **verified** authenticator (`auth.mfa_factors`).
-
-Then: active row in `admin_roles` → role allowed for this action → proceed.
-
-| Situation | Result | Tested on Supabase |
-|---|---|---|
-| Password only (aal1) | **No admin data or actions at all.** Students list, stats, adding admins, editing content, uploading and granting Premium are all refused; logs and drafts return 0 rows. The dashboard can see "you still need your code" via `my_admin_status()`. | ✓ |
-| Token edited by hand to say aal2 | Rejected by Supabase (bad signature) | ✓ |
-| Token says aal2 but the session is aal1 or gone | Refused | ✓ (database tests) |
-| Authenticator removed | Refused **immediately**, even with the same token | ✓ |
-| Signed out (all devices) | Old token refused **immediately** | ✓ |
-| Token expired | Rejected by Supabase. The app refreshes it and keeps aal2 only while the session is still valid; otherwise sign in again with password + code | ✓ (invalid token refused) |
-| Admin deactivated by Owner | Refused immediately | ✓ |
-| Signing in again with password only | Refused until the code is entered | ✓ |
-
-Settings you'll check later (not changed now): Authentication → Multi-Factor → TOTP enabled (it was enabled by default on the test project); access-token lifetime stays at Supabase's default (1 hour).
-
----
-
-## 5. Test results
-
-| Test run | Where | Result |
-|---|---|---|
-| Apply all 4 migrations | Disposable Supabase (Postgres 17) | ✓ |
-| Apply all 4 **again** on top | Disposable Supabase | ✓ no errors, no duplicates, student rules unchanged |
-| 148 database security checks (4 roles × password-only vs 2-step, students, visitor, storage rules, doubts, subscriptions, audit, read-only) | Disposable Supabase | **148 / 148** |
-| 80 real end-to-end checks: real accounts, real password sign-in, real authenticator enrolment and 6-digit codes, real REST calls, real file uploads/downloads via Storage | Disposable Supabase | **80 / 80** |
-| Rollback while buckets exist | Disposable Supabase | ✓ refused, nothing changed |
-| Rollback after buckets deleted | Disposable Supabase | ✓ (section 6 numbers) |
-| Re-apply after rollback + all 147 database checks again | Disposable Supabase | **147 / 147** (the separate read-only check had already passed) |
-| Real end-to-end checks again after re-apply | Disposable Supabase | **80 / 80** |
-| Same 148 checks | Local Postgres 16 | 148 / 148 |
-
-Applied files were checked by fingerprint (MD5): the disposable project downloaded the files from the branch, and they matched my copies exactly.
-
-**Supabase Security Advisor on the test project.** No issue needs changing in the migrations:
-- *Critical "RLS disabled"*: only on my temporary test-result tables (`_ev_…`). They exist only in the disposable project.
-- *"Extension in public" (pg_net)*: the test project's download helper. Not used in your project.
-- *"Signed-in users can execute SECURITY DEFINER function"* (the 11 admin functions) and *"anon can execute premium_catalog"*: expected. These are the doors described in section 3; each checks role + 2-step first. `premium_catalog` returns titles only.
-- *`handle_new_user()` executable*: this comes from my **copy of your existing sign-up trigger**, not from these migrations. I didn't check your real project for it (no access by agreement). We can look at it separately.
-- *Leaked password protection disabled*: same as your real project. Turn it on at launch (Authentication → Policies).
-
----
-
-## 6. Rollback: exactly what it removes and keeps
-
-**Removes**
-- Tables, with all their rows: `admin_roles`, `admin_activity_logs`, `subjects`, `chapters`, `study_materials`, `question_papers`, `video_lessons`, `student_doubts`, `doubt_answers`, `user_subscriptions`
-- The whole `private` schema (only the admin helper functions are in it)
-- Public functions: `admin_list_students`, `admin_get_student`, `admin_overview_stats`, `admin_log_event`, `admin_list_doubts`, `admin_get_doubt`, `admin_answer_doubt`, `admin_set_doubt_status`, `admin_set_answer_visible`, `premium_catalog`, `my_admin_status`
-- Types: `admin_role`, `content_status`, `content_language`, `material_type`, `paper_type`, `doubt_status`, `subscription_status`, `subscription_source`
-- The 5 storage rules named `ev …`
-- The 4 migration-history rows (so they can be applied again)
-
-**Keeps, untouched**
-- All accounts (`auth.users`), logins, passwords, sessions
-- `profiles`, `user_data` and every row in them, plus their 6 rules
-- The sign-up trigger, the `yt-feed` function, all other Supabase settings
-- Your website and GitHub repository
-
-**Done by hand first:** export anything you want to keep from the new tables, then in Storage empty and delete `content-free` and `content-premium`. Supabase refuses to delete files with SQL (confirmed on the test project), and the script refuses to run while the buckets exist. Emptying a bucket finishes in the background, so if "Delete bucket" says it's not empty, wait a few seconds and try again.
-
-**Tested result** (disposable project): afterwards only `profiles` and `user_data` remained. Accounts went 13 → 13 and progress rows 5 → 5, with progress byte-for-byte identical (same fingerprint). The student rules were identical, and the sign-up trigger was present. Then the migrations were re-applied and re-tested successfully.
-
-I won't run the rollback on your real database.
-
----
-
-## 7. Date convention
-
-Supabase orders migrations by the number at the start of the file name: `YYYYMMDDHHMMSS` in UTC. Rev 1 used 7 December by mistake. The files are now `20261206120000` … `20261206120300` (6 December 2026, 12:00–12:03 UTC, one minute apart to keep the order). When applied, Supabase records them under these numbers. If we apply on another day, the names stay the same; they mean "written on", not "applied on".
-
----
-
-## 8. Owner account, Cloudflare Access, backups (unchanged from rev 1, summarised)
-
-- **Owner:** create a separate admin email under Authentication → Users, then run `bootstrap_owner.sql` in the SQL Editor (it refuses if an Owner already exists). On first dashboard login, scan the QR code with an authenticator app. Turn on 2-step verification for supabase.com, GitHub and Cloudflare first.
-- **Cloudflare Access** (door 1, emails on your list only) + **Supabase login with password + code** (door 2) + **database rules** (the guard that really decides). Also protect the `*.pages.dev` address.
-- **Backups before applying:** check Database → Backups (your organisation is on the **Free plan**, which may not include downloadable backups). Download `profiles` and `user_data` as CSV yourself and keep them private. Rollback as in section 6.
-- **Disposable test project:** `expovidya-disposable-test`. It holds only fake test accounts (`…@test.expovidya.invalid`) plus two test functions (`ev-e2e`, `ev-bucket-cleanup`). Delete it when you're done reviewing: Supabase → that project → Settings → General → Delete project. The free plan allows 2 active projects.
-
----
-
-## 9. Still not in this step
-Server functions (block/unblock student, 5-minute premium links, Razorpay/Google Play verification), the dashboard screens, the student-site changes, importing existing content. Each will come to you for approval.
-
-## 10. What I need from you
-1. Review the revised files and say **"approved"** or what to change. Nothing will run on your real project before that.
-2. Decide: should Viewer see content (as now), or statistics only?
-3. Tell me if I may pause the disposable test project for you (I can't delete projects; only you can, in the dashboard).
+## 8. Decisions for you
+1. **Approve** the database changes as they are, or tell me what to change.
+2. When approved, may I look at your real project **read-only**, only to copy the existing `init_profiles_and_user_data` migration into Git (section 2)?
+3. The disposable project `expovidya-disposable-test` can be deleted when you're done (Settings → General → Delete project). I can pause it now if you prefer.
