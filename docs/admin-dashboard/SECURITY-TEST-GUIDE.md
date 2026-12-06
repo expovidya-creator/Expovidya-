@@ -1,12 +1,12 @@
-# ExpoVidya — what the security tests prove, and what they don't
+# ExpoVidya — what the security tests prove, and what they don't (final)
 
 Plain-language guide to the three kinds of tests. Every single check is listed by number in `SECURITY-TEST-CATALOGUE.md`.
 
 | Kind | File | How many | Where it ran | Result |
 |---|---|---|---|---|
-| **A. Database checks** | `supabase/tests/rls_security_test.py` (→ `generated_security_checks.sql`) | 197 | Disposable Supabase project (Postgres 17) and local Postgres 16 | 197 / 197 on both |
+| **A. Database checks** | `supabase/tests/rls_security_test.py` (→ `generated_security_checks.sql`) | 201 | Disposable Supabase project (Postgres 17) and local Postgres 16 | 201 / 201 on both |
 | **B. Real end-to-end checks** | `supabase/tests/e2e/index.ts` | 103 | Disposable Supabase project, through its real login, 6-digit-code, API and file services | 103 / 103 |
-| **C. Concurrency checks** | `supabase/tests/concurrency_test.sh` | 3 | Local Postgres 16, two sessions at the same time | 3 / 3 |
+| **C. Concurrency checks** | `supabase/tests/e2e_concurrency/index.ts` (Supabase) and `supabase/tests/concurrency_test.sh` (local) | 8 + 3 | Disposable Supabase project (two real connections) and local Postgres 16 | 8 / 8 and 3 / 3 |
 | D. Lifecycle | (steps run by hand) | — | Disposable Supabase project | apply ✓, apply again ✓, undo ✓, re-apply ✓ |
 
 **Nothing ran on your real project.** The disposable project has a copy of your two existing tables and their 6 rules, made from the Stage 1 inspection, and fake accounts only.
@@ -26,6 +26,7 @@ Each check runs in its own safety bubble (a savepoint), so a refused attempt doe
 | MFA (22) | Without the 6-digit code, an admin has no admin powers at all. A token claiming the code was entered while Supabase's session says otherwise is refused. Removing the authenticator or signing out ends access immediately. |
 | Privilege escalation & Owner safety (22 + #0) | Nobody but an Owner with the code can add or change admins. Editor, Support and Viewer can't promote themselves, deactivate or remove the Owner. The last Owner can't demote, deactivate or delete themselves, and their login account can't be deleted. A normal handover to a second Owner works. Bootstrap refuses a second Owner. |
 | Audit logging (12) | Opening the student list writes exactly one log row. Opening a student is logged with their ID. Nobody can insert, edit or delete log rows. The internal log helpers can't be called. A read-only request can't get student data. `admin_log_event` only accepts its two fixed actions and records the real caller. |
+| Table permissions & RLS coverage (4) | No API role holds TRUNCATE, REFERENCES or TRIGGER on the 10 new tables, and RLS is on for all of them. A signed-in user, even the Owner through the API, can't empty a table. |
 | Content (22) | Drafts are visible only to Owner and Editor. Viewer and Support see nothing beyond what the public sees. Only Owner and Editor can change content. Kannada text is stored correctly. A material's chapter must belong to its subject. |
 | Storage (20) | Free files are readable only while published (and while their subject and chapter are published). Unpublishing hides them again. Premium files are readable only by Owner and Editor. Only Owner and Editor can upload. |
 | Premium & subscriptions (24) | Students can't grant, extend, copy or move Premium. Fake payment records are refused. Premium rows are readable only with an active subscription. Premium files are refused by guessed path, same-name tricks and flipping rows to free. |
@@ -70,8 +71,11 @@ Two separate database sessions run at the same time. The first holds its change 
 - Two Owners demoting themselves, or each other, at the same moment always leave at least one Owner.
 - **Control:** with the lock removed, the same tests ended with **zero Owners**. So the lock is what protects you, and the gap was real.
 
+### Also run on Supabase
+The same scenarios ran on the disposable Supabase project, through a test Edge Function that opens two real database connections at once: **8 / 8**. That includes the control run, where removing the lock produced 0 Owners on Supabase too, and a re-check after the lock was restored.
+
 ### What they do NOT prove
-- They ran on local Postgres 16, not on Supabase, because Supabase's connection here only allows one session at a time. The lock used (`pg_advisory_xact_lock`) is standard Postgres and works the same on Supabase's Postgres 17. That last point is my reasoning, not a test.
+- More than two people acting at exactly the same time. The lock makes all of them wait in line, so the result is the same, but only two were tested.
 
 ---
 

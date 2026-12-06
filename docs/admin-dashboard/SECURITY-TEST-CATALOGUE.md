@@ -1,4 +1,4 @@
-# ExpoVidya security checks — catalogue (revision 4)
+# ExpoVidya security checks — catalogue (final)
 
 # Part 1 — database security checks (`supabase/tests/rls_security_test.py`)
 
@@ -385,3 +385,14 @@ Real accounts, real password sign-in, real authenticator (TOTP) codes, real REST
 - C2. Two Owners demote themselves at the same moment → the second waits, then is refused; 1 Owner remains.
 - C3. Two Owners demote each other at the same moment → at least 1 Owner remains.
 - Control run: with the lock removed, C2 and C3 ended with 0 Owners.
+
+## Same scenarios on the disposable Supabase project (`supabase/tests/e2e_concurrency/index.ts`): 8 / 8
+
+1. C1 simultaneous bootstrap → 1 Owner
+2. WITH LOCK C2 → 1 Owner
+3. WITH LOCK C3 → 1 Owner
+4. CONTROL (lock removed) C2 → 0 Owners
+5. CONTROL (lock removed) C3 → 0 Owners
+6. Real migration restored (lock present)
+7. AFTER RESTORE C2 → 1 Owner
+8. AFTER RESTORE C3 → 1 Owner

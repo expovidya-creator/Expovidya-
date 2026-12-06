@@ -80,4 +80,4 @@ The test file is `supabase/tests/e2e_concurrency/index.ts`. It deletes all admin
 
 ## 4. Production readiness
 
-See `PRODUCTION-CHECKLIST.md`: decisions, account protection, read-only checks, backups, applying one step at a time, creating the Owner, settings, verification afterwards, and what's out of scope.
+Superseded by `PRODUCTION-RUNBOOK.md` (exact step-by-step sequence, your tasks vs mine).

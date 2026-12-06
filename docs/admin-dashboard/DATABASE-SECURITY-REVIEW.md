@@ -1,13 +1,17 @@
-# ExpoVidya Admin Dashboard — Database & Security Review (revision 4, final for approval)
+# ExpoVidya Admin Dashboard — Database & Security Review (revision 5, FINAL)
 
-**Status:** for your final review. **Nothing has been run on your real Supabase project** (`expovidya`). Nothing merged into `main`, nothing deployed.
+**Status:** final, ready for the production runbook (`PRODUCTION-RUNBOOK.md`). **Nothing has been run on your real Supabase project** (`expovidya`). Nothing merged into `main`, nothing deployed.
 **Branch:** `admin-dashboard-db`
 **Date:** 6 December 2026
 **Test project:** `expovidya-disposable-test` (throwaway, free plan, fake accounts only)
 
-Companion files: `SECURITY-TEST-GUIDE.md` (what each test proves and doesn't prove, in plain words) and `SECURITY-TEST-CATALOGUE.md` (every check by number).
+Companion files: `PRODUCTION-RUNBOOK.md` (exact production steps), `SECURITY-TEST-GUIDE.md` (what each test proves and doesn't prove), `SECURITY-TEST-CATALOGUE.md` (every check by number), `CLARIFICATIONS-REV4.md` (Viewer, rollback history, concurrency on Supabase).
 
-**Revision 4 in one line:** the SQL is unchanged from revision 3. I added **33 new checks where one student deliberately uses another student's IDs** (21 database, 12 through the real API), a plain test guide, the remaining-risks list (section 9), and one ZIP with all files.
+**Final review (revision 5) in brief**
+- **Decisions recorded:** Viewer = Option A (statistics + published free content, the same as the public; no drafts, premium or student information). Forward-only rollback approach accepted. Disposable-project concurrency results accepted.
+- **One genuine issue found and fixed:** Supabase's default permissions gave signed-in users `TRUNCATE` (empty a whole table, which ignores RLS) on `admin_roles` and the 5 content tables. It isn't reachable through Supabase's web API, but the new migrations now remove `TRUNCATE`, `REFERENCES` and `TRIGGER` from API roles on all 10 new tables. This is three lines at the end of migration 4, with 4 new checks. Nothing else was redesigned.
+- **Final results on the final files:** 201 / 201 database checks (Supabase and local), 103 / 103 real end-to-end checks, 8 / 8 concurrency checks on Supabase (incl. control), 3 / 3 locally; apply twice, undo, re-apply all ✓.
+- **Recommendation: GO** for the database migration, following the runbook (section 10).
 
 ---
 
@@ -22,33 +26,39 @@ Companion files: `SECURITY-TEST-GUIDE.md` (what each test proves and doesn't pro
 | 5. Owner | **Fixed a real gap:** two Owners demoting themselves *at the same moment* could leave **zero Owners**. Proven with a two-session test, then fixed with a database lock. The bootstrap script now uses the same lock. Deleting the last Owner's login account is also refused. |
 | 6. Student privacy (rev 4) | New ID-manipulation checks: student A uses student B's IDs for profile, progress, doubts, answers and subscription, through the database and the real API. All refused or 0 rows; B's data verified unchanged afterwards (section 5a). |
 | 7. Test coverage (rev 4) | `SECURITY-TEST-GUIDE.md` explains what every group of tests proves **and what it does not**. |
-| 8. Files (rev 4) | Everything in one ZIP. SQL files unchanged since revision 3 (same fingerprints). |
+| 8. Files (rev 4) | Everything in one ZIP. |
+| Final (rev 5) | TRUNCATE/REFERENCES/TRIGGER removed from API roles on new tables (migration 4 only changed). Viewer Option A confirmed. Runbook added. |
 
 **Also found while testing (important for the apply step):** when migrations are applied through the Supabase connection, Supabase records them under the *time they were applied* (e.g. `20261206054927`), not the file name. Section 2 explains how we keep Git and the database in step.
 
-**Test results, revision 4** (all on the disposable project or locally, never on your real project)
+**Test results, final files (revision 5)** (all on the disposable project or locally, never on your real project)
 
 | Run | Result |
 |---|---|
-| Database checks, disposable Supabase (Postgres 17) | **196 / 196**, plus the read-only check ✓ = **197 / 197** |
-| Same checks, local Postgres 16 | **197 / 197** |
+| Database checks, disposable Supabase (Postgres 17) | **200 / 200**, plus the read-only check ✓ = **201 / 201** |
+| Same checks, local Postgres 16 | **201 / 201** |
 | Real end-to-end checks (real sign-in, real 6-digit codes, real Storage) | **103 / 103** |
-| Concurrency checks (two sessions at once) | **3 / 3**. Without the lock: 2 failed with 0 Owners |
+| Concurrency checks on Supabase (two real connections, Edge Function) | **8 / 8**, incl. control: 0 Owners without the lock |
+| Concurrency checks, local | **3 / 3** |
 | Rollback: buckets still present | refused, nothing changed ✓ |
 | Rollback after buckets deleted | ✓ history unchanged, accounts same, progress byte-identical |
 | Rollback with student data deliberately changed mid-way (local) | whole rollback cancelled, data intact ✓ |
-| Apply twice; re-apply after rollback; all checks again | ✓ 197 / 197 |
+| Apply twice; re-apply after rollback; all checks again | ✓ 201 / 201 |
 | Interrupted connection during a rollback attempt | nothing was half-done (all-or-nothing confirmed) |
 
 ---
 
-## 1. Viewer: statistics only
+## 1. Viewer: statistics + published free content (your decision: Option A)
 
-Viewer can now do exactly two things: see `admin_overview_stats()` (totals only: number of students, chapters, papers, doubts…) and see their own admin row and their own log entries.
+| Viewer can | Viewer cannot |
+|---|---|
+| see `admin_overview_stats()`: totals only (students, chapters, papers, doubts…) | see drafts in any table |
+| see published **free** content, the same as any visitor without an account | see premium content (rows or files) |
+| see their own admin row and their own log entries | download draft or unpublished files |
+| | see the student list, any student's data, doubts, subscriptions, or other admins' logs |
+| | upload, edit or delete anything |
 
-Viewer **cannot** see drafts, premium content, any files (free or premium), the student list, any student's data, doubts or subscriptions. Tested: viewer sees 0 draft subjects, 0 draft/premium materials, draft file download refused, premium file refused, upload refused, doubt list refused, student list refused, subscriptions 0 rows.
-
-**One note to be clear about:** content that is *published and free* is public, so a visitor without any account can see it. A Viewer, like any visitor, can therefore see the published free website content. Viewer has no *admin* access to content beyond that.
+Tested: viewer sees 0 draft subjects and 0 draft/premium materials. Draft file download, premium file, upload, doubt list and student list are all refused, and subscriptions return 0 rows.
 
 ---
 
@@ -195,6 +205,9 @@ Afterwards, B's progress and profile were read back and were **unchanged**. The 
 | `supabase/tests/concurrency_test.sh` | Owner concurrency checks |
 | `supabase/tests/stand_in_existing_schema.sql` | copy of your current 2 tables + 6 rules, for testing |
 | `supabase/tests/make_catalogue.py` | rebuilds the test catalogue |
+| `supabase/tests/e2e_concurrency/index.ts` | Owner concurrency test on a disposable Supabase project (never deploy to the real one) |
+| `docs/admin-dashboard/PRODUCTION-RUNBOOK.md` | exact production steps, your tasks vs mine |
+| `docs/admin-dashboard/CLARIFICATIONS-REV4.md` | Viewer, rollback history, concurrency answers |
 | `docs/admin-dashboard/SECURITY-TEST-GUIDE.md` | what the tests prove and don't prove |
 | `docs/admin-dashboard/SECURITY-TEST-CATALOGUE.md` | every check by number |
 
@@ -209,7 +222,8 @@ Afterwards, B's progress and profile were read back and were **unchanged**. The 
 | Privilege escalation & Owner safety | 22 + #0 | 6 | 3 |
 | Content (incl. Viewer statistics-only) | 22 | 3 | n/a |
 | Doubts | 33 | 4 | n/a |
-| **Total** | **195 + #0 + read-only = 197** | **103** | **3** |
+| Table permissions & RLS coverage (rev 5) | 4 | n/a | n/a |
+| **Total** | **199 + #0 + read-only = 201** | **103** | **3 local + 8 on Supabase** |
 
 (The end-to-end groups are sorted automatically by keywords, so a few checks could sit in a neighbouring group. The catalogue lists every one.)
 
@@ -223,10 +237,8 @@ Afterwards, B's progress and profile were read back and were **unchanged**. The 
 - Cloudflare Access + Supabase login + database rules; protect the `*.pages.dev` address too.
 - Before applying: download `profiles` and `user_data` as CSV (free plan), keep them private.
 
-## 8. Decisions for you
-1. **Approve** the database changes as they are, or tell me what to change.
-2. When approved, may I look at your real project **read-only**, only to copy the existing `init_profiles_and_user_data` migration into Git (section 2)?
-3. Delete the disposable project `expovidya-disposable-test` when you're done (Settings → General → Delete project). I can pause it now if you prefer.
+## 8. Next steps
+Follow `PRODUCTION-RUNBOOK.md`. Nothing happens on your real project until you type the approval phrase for each phase.
 
 ---
 
@@ -252,5 +264,19 @@ Afterwards, B's progress and profile were read back and were **unchanged**. The 
 13. The admin screens, the server functions (block/unblock student, premium links, payments), Cloudflare Access and the student-site changes are later stages. Each will need its own review and tests.
 14. **Legal:** India's DPDP Act requires verifiable parental consent before processing data of under-18 users, which a database can't solve. Plan it before launch.
 15. Leaked-password protection is off (Supabase setting) and Supabase's default email sender is limited. Fix both at launch.
+16. **Your existing tables `profiles` and `user_data`** have the same default `TRUNCATE` permission for API roles (pre-existing, not reachable through the web API). As agreed, I didn't change existing tables. I recommend a separate one-line fix later, with your approval.
 
-I'll wait for your approval before doing anything on your real project.
+
+---
+
+## 10. GO / NO-GO recommendation
+
+| Item | Recommendation |
+|---|---|
+| **Applying these database migrations to the real project** | **GO**, *on condition* that Phase 1 of the runbook (read-only check) confirms your real project matches what was tested, you've turned on 2-step verification on supabase.com and GitHub, and you've downloaded the CSV backups. |
+| Creating the Owner account | **GO** after the migrations (runbook Phase 4). |
+| Using the admin dashboard with real student data | **NO-GO yet.** The dashboard screens, Cloudflare Access and the Owner's authenticator setup come next. |
+| Selling Premium / premium files for students | **NO-GO yet.** Needs the `premium-file-link` server function and payment verification (Razorpay / Google Play). |
+| Public launch to under-18 students | **NO-GO** until parental consent (DPDP Act), Terms and Privacy pages are in place. A small, consented beta with known testers is reasonable. |
+
+I'll wait for your approval phrase before doing anything on your real project.
