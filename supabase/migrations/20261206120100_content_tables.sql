@@ -11,9 +11,10 @@
 --   Free rows: everyone. Premium rows: only students with active Premium.
 --   Unpublishing a subject or chapter hides everything inside it.
 --
--- Roles:  Owner, Editor = create/edit/delete.   Viewer = read only
---         (content is not personal data).        Support = no content access
---         needed beyond what students see.
+-- Roles:  Owner, Editor = create/edit/delete, see drafts.
+--         Support, Viewer = no admin access to content (they see only what
+--         any visitor sees: published free content). Viewer is
+--         statistics-only.
 --
 -- Existing website content inside index.html is not touched.
 -- =====================================================================
@@ -219,7 +220,7 @@ as $$
 $$;
 
 -- Can the caller (visitor, student, or admin) see this content row?
--- Admins allowed to read content: owner, editor, viewer (with MFA).
+-- Admins allowed to see drafts and premium content: owner, editor (with MFA).
 create or replace function private.can_view_content(
   p_status public.content_status, p_premium boolean, p_subject uuid, p_chapter uuid)
 returns boolean
@@ -228,7 +229,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select (select private.has_admin_role(array['editor','viewer']::public.admin_role[]))
+  select (select private.has_admin_role(array['editor']::public.admin_role[]))
       or (p_status = 'published'
           and (not p_premium or (select private.has_premium()))
           and (p_subject is null or private.parents_published(p_subject, p_chapter)))

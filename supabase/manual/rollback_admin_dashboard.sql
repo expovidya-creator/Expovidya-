@@ -1,29 +1,52 @@
 -- =====================================================================
 -- ExpoVidya — ROLLBACK (undo) of the 4 admin-dashboard migrations
 -- ---------------------------------------------------------------------
--- Run in Supabase Dashboard → SQL Editor, ONLY if you decide to undo.
--- Exact list of what it removes / keeps: docs/admin-dashboard/
--- DATABASE-SECURITY-REVIEW.md, section 6.
+-- How it is used (Supabase's forward-only migration practice):
+--   This file is NOT run by hand in the SQL editor, and it does NOT
+--   delete migration-history records. If we ever need to undo, it is
+--   copied into supabase/migrations/ as a NEW migration with a later
+--   date (e.g. 20261220120000_revert_admin_dashboard.sql), committed to
+--   Git, reviewed, and applied like any other migration. Result:
+--     * the database history lists: the 4 admin migrations, then the revert;
+--     * the Git repository contains exactly the same files;
+--     * nothing is "forgotten", and history and Git can never disagree.
 --
--- BEFORE RUNNING:
+-- BEFORE APPLYING:
 --   1. Export anything you want to keep from the new tables
 --      (Table Editor → table → Export → CSV).
---   2. Delete the two storage buckets in the dashboard:
---      Storage → content-free → ⋯ → Empty bucket, then Delete bucket;
---      same for content-premium. (Supabase does not allow storage files
---      to be deleted with SQL, so this step is done by hand.)
---   The script stops without changing anything if either bucket still
---   exists.
+--   2. In Storage, empty and delete the buckets content-free and
+--      content-premium (Supabase does not allow storage files to be
+--      deleted with SQL). Emptying runs in the background: if "Delete
+--      bucket" says it is not empty, wait a few seconds and try again.
+--
+-- SAFETY:
+--   * Supabase applies each migration as ONE transaction: it all happens
+--     or none of it (so this file has no begin/commit of its own).
+--   * It stops, changing nothing, if either bucket still exists.
+--   * It names every object it removes. No "cascade", so if anything
+--     unexpected depends on these objects, it stops instead of removing it.
+--   * It counts student accounts, profiles and progress (with a
+--     fingerprint of all progress data) at the start and again at the
+--     end. If anything differs, it raises an error and the whole undo is
+--     cancelled.
+--   * It never touches auth.users, profiles, user_data, their 6 rules,
+--     the sign-up trigger, or the migration history.
 -- =====================================================================
-
-begin;
 
 do $$
 begin
   if exists (select 1 from storage.buckets where id in ('content-free', 'content-premium')) then
-    raise exception 'Please empty and delete the storage buckets content-free and content-premium first (Storage page), then run again. Nothing was changed.';
+    raise exception 'Please empty and delete the storage buckets content-free and content-premium first (Storage page). Nothing was changed.';
   end if;
 end $$;
+
+-- Snapshot of student data (kept only for this transaction)
+create temporary table _ev_student_snapshot on commit drop as
+select (select count(*) from auth.users)       as users,
+       (select count(*) from public.profiles)  as profiles,
+       (select count(*) from public.user_data) as progress_rows,
+       (select md5(coalesce(string_agg(user_id::text || key || coalesce(value::text, ''), ',' order by user_id, key), ''))
+          from public.user_data)                as progress_fingerprint;
 
 -- Storage rules
 drop policy if exists "ev read published free files" on storage.objects;
@@ -57,8 +80,25 @@ drop table if exists public.subjects;
 drop table if exists public.admin_activity_logs;
 drop table if exists public.admin_roles;
 
--- Private helper schema (contains only the admin helper functions)
-drop schema if exists private cascade;
+-- Private helper functions, one by one, then the (now empty) schema
+drop function if exists private.is_published_free_file(text, text);
+drop function if exists private.subscription_before_write();
+drop function if exists private.doubt_status_stamp();
+drop function if exists private.doubt_before_insert();
+drop function if exists private.set_published_at();
+drop function if exists private.can_view_content(public.content_status, boolean, uuid, uuid);
+drop function if exists private.parents_published(uuid, uuid);
+drop function if exists private.has_premium(uuid);
+drop function if exists private.protect_last_owner();
+drop function if exists private.log_admin_change();
+drop function if exists private.touch_updated_at();
+drop function if exists private.write_audit(public.admin_role, text, text, text, text);
+drop function if exists private.require_admin(public.admin_role[]);
+drop function if exists private.is_admin();
+drop function if exists private.has_admin_role(public.admin_role[]);
+drop function if exists private.current_admin_role();
+drop function if exists private.session_is_mfa_verified();
+drop schema if exists private;   -- no cascade: stops if anything else is inside
 
 -- Types
 drop type if exists public.subscription_source;
@@ -70,13 +110,17 @@ drop type if exists public.content_language;
 drop type if exists public.content_status;
 drop type if exists public.admin_role;
 
--- Migration history entries, so the migrations can be applied again later
+-- Verify student data is exactly as before; otherwise cancel everything.
 do $$
+declare s record;
 begin
-  if to_regclass('supabase_migrations.schema_migrations') is not null then
-    delete from supabase_migrations.schema_migrations
-     where version in ('20261206120000','20261206120100','20261206120200','20261206120300');
+  select * into s from _ev_student_snapshot;
+  if s.users         <> (select count(*) from auth.users)
+  or s.profiles      <> (select count(*) from public.profiles)
+  or s.progress_rows <> (select count(*) from public.user_data)
+  or s.progress_fingerprint <> (select md5(coalesce(string_agg(user_id::text || key || coalesce(value::text, ''), ',' order by user_id, key), ''))
+                                  from public.user_data) then
+    raise exception 'ExpoVidya: student data changed during rollback; everything has been cancelled';
   end if;
+  raise notice 'ExpoVidya rollback: student data verified unchanged (% accounts, % progress rows)', s.users, s.progress_rows;
 end $$;
-
-commit;

@@ -167,6 +167,7 @@ async function main() {
   rec("public URL of a DRAFT file does not work", (await fetch(anon.storage.from("content-free").getPublicUrl(freePath).data.publicUrl)).status >= 400, "");
   rec("DRAFT free file: visitor download refused", (await rawDownload("content-free", freePath)) >= 400, "");
   rec("DRAFT free file: student download refused", (await rawDownload("content-free", freePath, await tokenOf(a))) >= 400, "");
+  rec("DRAFT free file: viewer download refused", (await rawDownload("content-free", freePath, await tokenOf(vi))) >= 400, "");
   await ed.from("study_materials").update({ status: "published" }).eq("id", mat.id);
   rec("PUBLISHED free file: visitor download works", (await rawDownload("content-free", freePath)) === 200, "");
   rec("PUBLISHED free file: student download works", (await rawDownload("content-free", freePath, await tokenOf(a))) === 200, "");
@@ -188,6 +189,16 @@ async function main() {
     expires_at: new Date(Date.now() + 86400e3).toISOString(), note: "e2e" });
   rec("premium file: Premium student still refused directly (needs future 5-min link)", (await rawDownload("content-premium", premPath, await tokenOf(a))) >= 400, "");
   rec("premium file: viewer refused", (await rawDownload("content-premium", premPath, await tokenOf(vi))) >= 400, "");
+  await expectFail("premium file: Premium student cannot create a signed link", () => a.storage.from("content-premium").createSignedUrl(premPath, 60));
+  await expectFail("premium file: visitor cannot create a signed link", () => anon.storage.from("content-premium").createSignedUrl(premPath, 60));
+  await expectOk("premium bucket listing: Premium student sees nothing", () => a.storage.from("content-premium").list(`e2e/${run}`), (d) => (d ?? []).length === 0);
+  rec("premium file: public URL with guessed path refused", (await fetch(anon.storage.from("content-premium").getPublicUrl(premPath).data.publicUrl)).status >= 400, "");
+  rec("premium file: guessed path with student token refused", (await rawDownload("content-premium", premPath, await tokenOf(b))) >= 400, "");
+  await expectOk("student cannot flip a premium row to free (0 rows)", () => a.from("study_materials").update({ is_premium: false }).eq("is_premium", true).select(), (d) => (d ?? []).length === 0);
+  await expectFail("student cannot point a row at the premium file", () => a.from("study_materials").insert({ subject_id: subj.id, material_type: "pdf_notes", title_en: "x", status: "published", file_bucket: "content-free", file_path: premPath }));
+  await expectOk("viewer sees no draft or premium content", () => vi.from("study_materials").select("id").or("status.eq.draft,is_premium.eq.true"), (d) => d.length === 0);
+  await expectOk("viewer sees no draft subjects", () => vi.from("subjects").select("id").eq("status", "draft"), (d) => d.length === 0);
+  await expectFail("viewer cannot upload", () => vi.storage.from("content-free").upload(`e2e/${run}/v.pdf`, pdf()));
   rec("premium file: editor can preview", (await rawDownload("content-premium", premPath, await tokenOf(ed))) === 200, "");
   await expectFail("owner cannot fake a Razorpay payment", () => owner1.from("user_subscriptions").insert({ user_id: stB.id, source: "razorpay",
     status: "active", expires_at: new Date(Date.now() + 86400e3).toISOString(), provider_ref: "pay_fake" }));

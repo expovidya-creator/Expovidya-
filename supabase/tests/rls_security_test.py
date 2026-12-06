@@ -27,11 +27,16 @@ ADMINS = ["owner", "editor", "support", "viewer", "owner2"]
 EMAIL = "{}@test.expovidya.invalid"
 
 CHECKS = []  # dicts
+SECTION = ["General"]
+
+
+def section(name):
+    SECTION[0] = name
 
 
 def check(name, expect_ok, sql, who=None, aal="aal2", value=None, claims=None, kind="normal"):
     CHECKS.append(dict(name=name, expect_ok=expect_ok, sql=sql, who=who, aal=aal, value=value,
-                       claims=claims, kind=kind))
+                       claims=claims, kind=kind, category=SECTION[0]))
 
 
 def claims_for(who, aal, override=None):
@@ -66,6 +71,7 @@ SETUP += (f"insert into public.user_data(user_id,key,value) values ('{U['student
 
 def build_checks():
     # ---------- MFA (AAL2) ----------
+    section("MFA (2-step verification)")
     check("owner with 2-step adds editor", True, f"insert into admin_roles(user_id,role) values ('{U['editor']}','editor')", "owner")
     check("owner adds support", True, f"insert into admin_roles(user_id,role) values ('{U['support']}','support')", "owner")
     check("owner adds viewer", True, f"insert into admin_roles(user_id,role) values ('{U['viewer']}','viewer')", "owner")
@@ -86,9 +92,16 @@ def build_checks():
     check("my_admin_status (password only): mfa_ok=false", True, "select role||','||mfa_ok from my_admin_status()", "owner", "aal1", "owner,false")
     check("my_admin_status (2-step): mfa_ok=true", True, "select role||','||mfa_ok from my_admin_status()", "owner", "aal2", "owner,true")
     # ---------- role management ----------
+    section("Privilege escalation & Owner safety")
     check("student cannot make themselves admin", False, f"insert into admin_roles(user_id,role) values ('{U['studentA']}','owner')", "studentA", "aal1")
     check("editor cannot add admins", False, f"insert into admin_roles(user_id,role) values ('{U['studentA']}','viewer')", "editor")
     check("editor cannot promote self (0 rows changed)", True, f"update admin_roles set role='owner' where user_id='{U['editor']}' returning 1", "editor", "aal2", "")
+    check("support cannot promote self (0 rows changed)", True, f"update admin_roles set role='owner' where user_id='{U['support']}' returning 1", "support", "aal2", "")
+    check("viewer cannot promote self (0 rows changed)", True, f"update admin_roles set role='owner' where user_id='{U['viewer']}' returning 1", "viewer", "aal2", "")
+    check("editor cannot add a second owner row for self", False, f"insert into admin_roles(user_id,role) values ('{U['owner2']}','owner')", "editor")
+    check("editor cannot deactivate the owner (0 rows)", True, f"update admin_roles set is_active=false where user_id='{U['owner']}' returning 1", "editor", "aal2", "")
+    check("support cannot delete the owner row (0 rows)", True, f"delete from admin_roles where user_id='{U['owner']}' returning 1", "support", "aal2", "")
+    check("deleting the last owner's login account is refused", False, f"delete from auth.users where id='{U['owner']}'", None)
     check("last owner cannot demote themselves", False, f"update admin_roles set role='viewer' where user_id='{U['owner']}'", "owner")
     check("editor sees only own admin row", True, "select count(*) from admin_roles", "editor", "aal2", 1)
     check("owner sees whole admin list", True, "select count(*) from admin_roles", "owner", "aal2", 4)
@@ -97,6 +110,7 @@ def build_checks():
     check("admin cannot call require_admin directly", False, "select private.require_admin(array['owner']::admin_role[])::text", "owner")
     check("admin cannot call write_audit directly", False, "select private.write_audit('owner','fake',null,null,null)::text", "owner")
     # ---------- student privacy ----------
+    section("Student isolation & privacy")
     check("student A sees only own progress", True, "select count(*) from user_data", "studentA", "aal1", 1)
     check("student A cannot read student B profile", True, f"select count(*) from profiles where id='{U['studentB']}'", "studentA", "aal1", 0)
     check("student A can still save progress", True, f"insert into user_data(user_id,key,value) values ('{U['studentA']}','plan','{{}}')", "studentA", "aal1")
@@ -114,17 +128,25 @@ def build_checks():
     check("student list has no password column", False, "select encrypted_password from admin_list_students()", "owner")
     check("student cannot see stats", False, "select count(*) from admin_overview_stats()", "studentA", "aal1")
     # ---------- audit of student-data views ----------
+    section("Audit logging")
     check("each student-list call writes exactly 1 log row", True, "select count(*) from admin_list_students()", "owner", kind="log_plus_one")
     check("opening a student writes a log row with their id", True,
           f"select count(*) from admin_get_student('{U['studentB']}')", "owner", kind="log_detail")
     check("owner cannot insert fake log rows", False, "insert into admin_activity_logs(action) values ('fake')", "owner")
     check("owner cannot edit log rows", False, "update admin_activity_logs set action='x'", "owner")
     check("owner cannot delete log rows", False, "delete from admin_activity_logs", "owner")
+    check("admin_log_event refuses made-up actions", False, "select admin_log_event('view_student_list')::text", "owner")
+    check("student cannot call admin_log_event", False, "select admin_log_event('dashboard_login')::text", "studentA", "aal1")
+    check("PASSWORD-ONLY owner cannot call admin_log_event", False, "select admin_log_event('dashboard_login')::text", "owner", "aal1")
+    check("editor records a dashboard sign-in", True, "select admin_log_event('dashboard_login')::text", "editor")
+    check("that log row names the real caller (editor)", True, "select actor_id::text from admin_activity_logs where action='dashboard_login' order by id desc limit 1", "owner", "aal2", U["editor"])
     check("support reads only own log rows", True, f"select count(*) from admin_activity_logs where actor_id <> '{U['support']}'", "support", "aal2", 0)
     check("student cannot read logs", True, "select count(*) from admin_activity_logs", "studentA", "aal1", 0)
     # ---------- content ----------
+    section("Content permissions (incl. Viewer = statistics only)")
     check("anon sees no draft subjects", True, "select count(*) from subjects", "anon", value=0)
-    check("viewer sees draft subjects (read only)", True, "select count(*) from subjects", "viewer", "aal2", 5)
+    check("viewer sees no draft subjects (statistics only)", True, "select count(*) from subjects", "viewer", "aal2", 0)
+    check("editor sees draft subjects", True, "select count(*) from subjects", "editor", "aal2", 5)
     check("support does not see drafts", True, "select count(*) from subjects", "support", "aal2", 0)
     check("viewer cannot edit content (0 rows)", True, "update subjects set name_en='X' returning 1", "viewer", "aal2", "")
     check("support cannot add chapter", False, "insert into chapters(subject_id,title_en) values ((select id from subjects where slug='science'),'Ch')", "support")
@@ -140,6 +162,8 @@ def build_checks():
           "insert into study_materials(subject_id,material_type,title_en,body_en,is_premium,status,file_bucket,file_path) values ((select id from subjects where slug='science'),'pdf_notes','Premium notes','SECRET',true,'published','content-premium','sci/p.pdf')", "editor")
     check("editor adds DRAFT free material", True,
           "insert into study_materials(subject_id,chapter_id,material_type,title_en,status,file_bucket,file_path) values ((select id from subjects where slug='science'),(select id from chapters limit 1),'pdf_notes','Free notes','draft','content-free','sci/f.pdf')", "editor")
+    check("viewer sees no premium or draft materials", True, "select count(*) from study_materials", "viewer", "aal2", 0)
+    check("support sees no premium or draft materials", True, "select count(*) from study_materials", "support", "aal2", 0)
     check("free student cannot read premium row", True, "select count(*) from study_materials where is_premium", "studentA", "aal1", 0)
     check("draft row hidden from students", True, "select count(*) from study_materials", "studentA", "aal1", 0)
     check("locked title shown via premium_catalog", True, "select title_en from premium_catalog() where kind='material'", "studentA", "aal1", "Premium notes")
@@ -149,6 +173,7 @@ def build_checks():
           "insert into video_lessons(subject_id,title_en,video_url,youtube_id) values ((select id from subjects where slug='science'),'v','https://youtu.be/x','bad')", "editor")
     check("subject with chapters cannot be deleted", False, "delete from subjects where slug='science'", "editor")
     # ---------- storage (row-level rules on storage.objects) ----------
+    section("Storage")
     check("editor uploads free file (draft)", True, "insert into storage.objects(bucket_id,name) values ('content-free','sci/f.pdf')", "editor")
     check("editor uploads premium file", True, "insert into storage.objects(bucket_id,name) values ('content-premium','sci/p.pdf')", "editor")
     check("editor uploads an unattached free file", True, "insert into storage.objects(bucket_id,name) values ('content-free','sci/unused.pdf')", "editor")
@@ -171,6 +196,7 @@ def build_checks():
     check("PASSWORD-ONLY editor cannot upload", False, "insert into storage.objects(bucket_id,name) values ('content-free','y.pdf')", "editor", "aal1")
     check("editor previews premium file", True, "select count(*) from storage.objects where bucket_id='content-premium'", "editor", "aal2", 1)
     # ---------- subscriptions ----------
+    section("Premium content & subscriptions")
     check("student cannot grant self premium", False,
           f"insert into user_subscriptions(user_id,source,status,expires_at) values ('{U['studentA']}','manual_admin','active',now()+interval '30 days')", "studentA", "aal1")
     check("owner cannot fake a Razorpay payment", False,
@@ -187,8 +213,19 @@ def build_checks():
     check("other student still blocked from premium", True, "select count(*) from study_materials where is_premium", "studentB", "aal1", 0)
     check("student B cannot read A's subscription", True, "select count(*) from user_subscriptions", "studentB", "aal1", 0)
     check("student cannot see raw payment data", False, "select provider_payload::text from user_subscriptions", "studentA", "aal1")
+    check("premium student cannot flip a premium row to free (0 rows)", True, "update study_materials set is_premium=false where is_premium returning 1", "studentA", "aal1", "")
+    check("free student cannot flip a premium row to free (0 rows)", True, "update study_materials set is_premium=false returning 1", "studentB", "aal1", "")
+    check("a free row cannot point to the premium bucket", False,
+          "insert into study_materials(subject_id,material_type,title_en,status,file_bucket,file_path) values ((select id from subjects where slug='science'),'pdf_notes','trick','published','content-premium','sci/p.pdf')", "editor")
+    check("(setup) free published row with the SAME file name in the free bucket", True,
+          "insert into study_materials(subject_id,material_type,title_en,status,file_bucket,file_path) values ((select id from subjects where slug='science'),'pdf_notes','same name','published','content-free','sci/p.pdf')", "editor")
+    check("same-name free row does not open the premium file", True, "select count(*) from storage.objects where bucket_id='content-premium'", "anon", value=0)
+    check("guessed exact premium path: visitor gets nothing", True, "select count(*) from storage.objects where bucket_id='content-premium' and name='sci/p.pdf'", "anon", value=0)
+    check("guessed exact premium path: free student gets nothing", True, "select count(*) from storage.objects where bucket_id='content-premium' and name='sci/p.pdf'", "studentB", "aal1", 0)
+    check("premium_catalog exposes no text or file path", False, "select body_en from premium_catalog()", "studentB", "aal1")
     check("student cannot extend premium (0 rows)", True, "update user_subscriptions set expires_at=now()+interval '9 years' returning 1", "studentA", "aal1", "")
     # ---------- doubts ----------
+    section("Doubts")
     check("student asks a doubt", True, "insert into student_doubts(question,status) values ('What is a redox reaction?','resolved')", "studentA", "aal1")
     check("doubt forced to pending", True, "select status::text from student_doubts", "studentA", "aal1", "pending")
     check("doubt sent 'as B' is saved as A's own", True,
@@ -219,12 +256,20 @@ def build_checks():
     check("support's doubt work was logged", True,
           f"select (count(*)>=4)::text from admin_activity_logs where actor_id='{U['support']}'", "support", "aal2", "true")
     # ---------- deactivation, authenticator removal, sign-out ----------
+    section("MFA (2-step verification)")
     check("owner deactivates editor", True, f"update admin_roles set is_active=false where user_id='{U['editor']}'", "owner")
     check("deactivated editor cannot edit", False, "insert into chapters(subject_id,title_en) values ((select id from subjects where slug='science'),'Ch2')", "editor")
     check("(setup) remove support's authenticator", True, f"delete from auth.mfa_factors where user_id='{U['support']}'", None)
     check("support without authenticator loses access at once", False, "select count(*) from admin_list_doubts()", "support")
     check("(setup) revoke viewer's sessions (sign-out everywhere)", True, f"delete from auth.sessions where user_id='{U['viewer']}'", None)
     check("viewer with revoked session loses access at once", False, "select count(*) from admin_overview_stats()", "viewer")
+    section("Privilege escalation & Owner safety")
+    check("owner makes owner2 a second owner", True, f"insert into admin_roles(user_id,role) values ('{U['owner2']}','owner')", "owner")
+    check("owner2 demotes the first owner (another owner remains)", True, f"update admin_roles set role='viewer' where user_id='{U['owner']}'", "owner2")
+    check("owner2, now the only owner, cannot demote self", False, f"update admin_roles set role='viewer' where user_id='{U['owner2']}'", "owner2")
+    check("owner2 cannot deactivate self", False, f"update admin_roles set is_active=false where user_id='{U['owner2']}'", "owner2")
+    check("owner2 cannot delete own row", False, f"delete from admin_roles where user_id='{U['owner2']}'", "owner2")
+    check("demoted first owner has no owner powers", False, f"insert into admin_roles(user_id,role) values ('{U['studentB']}','viewer')", "owner")
 
 
 def bootstrap_sql():
@@ -287,11 +332,33 @@ end $t$;""")
 
 READONLY_CHECK = (
     "start transaction read only; set local role authenticated; "
-    f"set local request.jwt.claims = '{claims_for('owner', 'aal2')}'; "
+    f"set local request.jwt.claims = '{claims_for('owner2', 'aal2')}'; "
     "select count(*) from admin_list_students(); commit;")
 
+def catalogue():
+    build_checks()
+    from collections import OrderedDict
+    groups = OrderedDict()
+    for n, c in enumerate(CHECKS, 1):
+        groups.setdefault(c["category"], []).append((n, c))
+    lines = ["# ExpoVidya security checks — catalogue", "",
+             f"{len(CHECKS) + 2} checks: #0 bootstrap refuses a second owner, #1–#{len(CHECKS)} below, and the separate read-only check.", ""]
+    for g, items in groups.items():
+        lines += [f"## {g} ({len(items)})", "", "| # | Who | Session | Check | Expected |", "|---|---|---|---|---|"]
+        for n, c in items:
+            who = c["who"] or "database (setup)"
+            sess = "-" if c["who"] in (None, "anon") or c["claims"] else ("2-step" if c["aal"] == "aal2" else "password only")
+            if c["claims"]: sess = "forged/ended"
+            exp = ("allowed" if c["expect_ok"] else "refused") + ("" if c["value"] is None else f" → `{c['value'] if c['value'] != '' else '0 rows'}`")
+            lines.append(f"| {n} | {who} | {sess} | {c['name']} | {exp} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
-    if MODE == "emit":
+    if MODE == "catalogue":
+        print(catalogue())
+    elif MODE == "emit":
         print(emit())
     elif MODE == "readonly":
         print(READONLY_CHECK)

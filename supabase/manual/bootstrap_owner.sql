@@ -26,7 +26,11 @@ begin
     raise exception 'Please put your admin email in v_email first.';
   end if;
 
-  if exists (select 1 from public.admin_roles where role = 'owner' and is_active) then
+  -- Run one at a time: if this script is started twice at the same moment,
+  -- the second run waits here, then sees the first Owner and stops.
+  perform pg_advisory_xact_lock(hashtext('expovidya:owner-guard'));
+
+  if exists (select 1 from public.admin_roles where role = 'owner') then
     raise exception 'An Owner already exists. Add more admins from the dashboard instead.';
   end if;
 

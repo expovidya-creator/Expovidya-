@@ -230,6 +230,12 @@ begin
   return coalesce(new, old);
 end $$;
 
+-- Keeps at least one active Owner at all times. The advisory lock makes
+-- concurrent owner changes run one at a time, so two owners demoting each
+-- other at the same moment cannot both succeed: the second one waits,
+-- then sees the first change and is refused. The same lock is used by
+-- bootstrap_owner.sql. Also fires when an Owner's login account is
+-- deleted (the cascade delete of their admin_roles row is refused).
 create or replace function private.protect_last_owner()
 returns trigger
 language plpgsql
@@ -237,6 +243,7 @@ security definer
 set search_path = ''
 as $$
 begin
+  perform pg_advisory_xact_lock(hashtext('expovidya:owner-guard'));
   if (tg_op = 'DELETE' and old.role = 'owner' and old.is_active)
      or (tg_op = 'UPDATE' and old.role = 'owner' and old.is_active
          and (new.role <> 'owner' or not new.is_active)) then
