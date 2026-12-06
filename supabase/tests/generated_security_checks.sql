@@ -50,7 +50,11 @@ begin
     raise exception 'Please put your admin email in v_email first.';
   end if;
 
-  if exists (select 1 from public.admin_roles where role = 'owner' and is_active) then
+  -- Run one at a time: if this script is started twice at the same moment,
+  -- the second run waits here, then sees the first Owner and stops.
+  perform pg_advisory_xact_lock(hashtext('expovidya:owner-guard'));
+
+  if exists (select 1 from public.admin_roles where role = 'owner') then
     raise exception 'An Owner already exists. Add more admins from the dashboard instead.';
   end if;
 
@@ -96,7 +100,11 @@ begin
     raise exception 'Please put your admin email in v_email first.';
   end if;
 
-  if exists (select 1 from public.admin_roles where role = 'owner' and is_active) then
+  -- Run one at a time: if this script is started twice at the same moment,
+  -- the second run waits here, then sees the first Owner and stops.
+  perform pg_advisory_xact_lock(hashtext('expovidya:owner-guard'));
+
+  if exists (select 1 from public.admin_roles where role = 'owner') then
     raise exception 'An Owner already exists. Add more admins from the dashboard instead.';
   end if;
 
@@ -441,6 +449,108 @@ declare got text; ok boolean := true; err text; passed boolean; detail text; bef
 begin
   select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
   begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000005", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000005"}$c$, true); execute 'set local role authenticated';
+    execute $q$update admin_roles set role='owner' where user_id='00000000-0000-4000-8000-000000000005' returning 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (20, $n$support cannot promote self (0 rows changed)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000006", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000006"}$c$, true); execute 'set local role authenticated';
+    execute $q$update admin_roles set role='owner' where user_id='00000000-0000-4000-8000-000000000006' returning 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (21, $n$viewer cannot promote self (0 rows changed)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000004", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000004"}$c$, true); execute 'set local role authenticated';
+    execute $q$insert into admin_roles(user_id,role) values ('00000000-0000-4000-8000-000000000007','owner')$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (22, $n$editor cannot add a second owner row for self$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000004", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000004"}$c$, true); execute 'set local role authenticated';
+    execute $q$update admin_roles set is_active=false where user_id='00000000-0000-4000-8000-000000000003' returning 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (23, $n$editor cannot deactivate the owner (0 rows)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000005", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000005"}$c$, true); execute 'set local role authenticated';
+    execute $q$delete from admin_roles where user_id='00000000-0000-4000-8000-000000000003' returning 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (24, $n$support cannot delete the owner row (0 rows)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', '', true);
+    execute $q$delete from auth.users where id='00000000-0000-4000-8000-000000000003'$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (25, $n$deleting the last owner's login account is refused$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
     perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000003"}$c$, true); execute 'set local role authenticated';
     execute $q$update admin_roles set role='viewer' where user_id='00000000-0000-4000-8000-000000000003'$q$;
     execute 'reset role';
@@ -451,7 +561,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (20, $n$last owner cannot demote themselves$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (26, $n$last owner cannot demote themselves$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -468,7 +578,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$1$v$ is null or coalesce(got,'') = $v$1$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (21, $n$editor sees only own admin row$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (27, $n$editor sees only own admin row$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -485,7 +595,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$4$v$ is null or coalesce(got,'') = $v$4$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (22, $n$owner sees whole admin list$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (28, $n$owner sees whole admin list$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -502,7 +612,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (23, $n$anon cannot read admin list$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (29, $n$anon cannot read admin list$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -519,7 +629,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (24, $n$anon cannot call private helpers$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (30, $n$anon cannot call private helpers$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -536,7 +646,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (25, $n$admin cannot call require_admin directly$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (31, $n$admin cannot call require_admin directly$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -553,7 +663,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (26, $n$admin cannot call write_audit directly$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (32, $n$admin cannot call write_audit directly$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -570,7 +680,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$1$v$ is null or coalesce(got,'') = $v$1$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (27, $n$student A sees only own progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (33, $n$student A sees only own progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -587,7 +697,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (28, $n$student A cannot read student B profile$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (34, $n$student A cannot read student B profile$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -604,7 +714,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (29, $n$student A can still save progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (35, $n$student A can still save progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -621,7 +731,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (30, $n$student B cannot read A's progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (36, $n$student B cannot read A's progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -638,7 +748,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (31, $n$owner: no direct read of student progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (37, $n$owner: no direct read of student progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -655,7 +765,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (32, $n$owner: no direct read of student profiles$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (38, $n$owner: no direct read of student profiles$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -672,7 +782,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (33, $n$owner: no access to auth.users (emails)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (39, $n$owner: no access to auth.users (emails)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -689,7 +799,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (34, $n$editor: no direct read of student progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (40, $n$editor: no direct read of student progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -706,7 +816,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (35, $n$editor: no direct read of student profiles$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (41, $n$editor: no direct read of student profiles$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -723,7 +833,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (36, $n$editor: no access to auth.users (emails)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (42, $n$editor: no access to auth.users (emails)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -740,7 +850,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (37, $n$support: no direct read of student progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (43, $n$support: no direct read of student progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -757,7 +867,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (38, $n$support: no direct read of student profiles$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (44, $n$support: no direct read of student profiles$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -774,7 +884,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (39, $n$support: no access to auth.users (emails)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (45, $n$support: no access to auth.users (emails)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -791,7 +901,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (40, $n$viewer: no direct read of student progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (46, $n$viewer: no direct read of student progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -808,7 +918,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (41, $n$viewer: no direct read of student profiles$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (47, $n$viewer: no direct read of student profiles$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -825,7 +935,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (42, $n$viewer: no access to auth.users (emails)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (48, $n$viewer: no access to auth.users (emails)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -842,7 +952,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (43, $n$editor cannot list students/emails$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (49, $n$editor cannot list students/emails$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -859,7 +969,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (44, $n$editor cannot open a student$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (50, $n$editor cannot open a student$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -876,7 +986,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$3$v$ is null or coalesce(got,'') = $v$3$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (45, $n$editor sees aggregate stats only$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (51, $n$editor sees aggregate stats only$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -893,7 +1003,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (46, $n$support cannot list students/emails$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (52, $n$support cannot list students/emails$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -910,7 +1020,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (47, $n$support cannot open a student$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (53, $n$support cannot open a student$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -927,7 +1037,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$3$v$ is null or coalesce(got,'') = $v$3$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (48, $n$support sees aggregate stats only$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (54, $n$support sees aggregate stats only$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -944,7 +1054,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (49, $n$viewer cannot list students/emails$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (55, $n$viewer cannot list students/emails$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -961,7 +1071,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (50, $n$viewer cannot open a student$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (56, $n$viewer cannot open a student$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -978,7 +1088,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$3$v$ is null or coalesce(got,'') = $v$3$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (51, $n$viewer sees aggregate stats only$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (57, $n$viewer sees aggregate stats only$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -995,7 +1105,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$3$v$ is null or coalesce(got,'') = $v$3$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (52, $n$owner lists students (admins excluded; owner2 is not an admin)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (58, $n$owner lists students (admins excluded; owner2 is not an admin)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1012,7 +1122,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$[1, 2]$v$ is null or coalesce(got,'') = $v$[1, 2]$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (53, $n$owner opens student incl. progress$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (59, $n$owner opens student incl. progress$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1029,7 +1139,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (54, $n$student list has no password column$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (60, $n$student list has no password column$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1046,7 +1156,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (55, $n$student cannot see stats$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (61, $n$student cannot see stats$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1063,7 +1173,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := ok = true and after = before + 1; detail := format('before=%s after=%s', before, after);
-  insert into public._ev_test_results values (56, $n$each student-list call writes exactly 1 log row$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (62, $n$each student-list call writes exactly 1 log row$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1080,7 +1190,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := ok and exists (select 1 from public.admin_activity_logs where action='view_student_detail' and record_id='00000000-0000-4000-8000-000000000002'); detail := 'detail log present=' || passed;
-  insert into public._ev_test_results values (57, $n$opening a student writes a log row with their id$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (63, $n$opening a student writes a log row with their id$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1097,7 +1207,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (58, $n$owner cannot insert fake log rows$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (64, $n$owner cannot insert fake log rows$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1114,7 +1224,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (59, $n$owner cannot edit log rows$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (65, $n$owner cannot edit log rows$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1131,7 +1241,92 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (60, $n$owner cannot delete log rows$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (66, $n$owner cannot delete log rows$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000003"}$c$, true); execute 'set local role authenticated';
+    execute $q$select admin_log_event('view_student_list')::text$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (67, $n$admin_log_event refuses made-up actions$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated", "aal": "aal1", "session_id": "20000000-0000-4000-8000-000000000001"}$c$, true); execute 'set local role authenticated';
+    execute $q$select admin_log_event('dashboard_login')::text$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (68, $n$student cannot call admin_log_event$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal1", "session_id": "20000000-0000-4000-8000-000000000003"}$c$, true); execute 'set local role authenticated';
+    execute $q$select admin_log_event('dashboard_login')::text$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (69, $n$PASSWORD-ONLY owner cannot call admin_log_event$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000004", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000004"}$c$, true); execute 'set local role authenticated';
+    execute $q$select admin_log_event('dashboard_login')::text$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (70, $n$editor records a dashboard sign-in$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000003"}$c$, true); execute 'set local role authenticated';
+    execute $q$select actor_id::text from admin_activity_logs where action='dashboard_login' order by id desc limit 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$00000000-0000-4000-8000-000000000004$v$ is null or coalesce(got,'') = $v$00000000-0000-4000-8000-000000000004$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (71, $n$that log row names the real caller (editor)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1148,7 +1343,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (61, $n$support reads only own log rows$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (72, $n$support reads only own log rows$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1165,7 +1360,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (62, $n$student cannot read logs$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (73, $n$student cannot read logs$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1182,7 +1377,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (63, $n$anon sees no draft subjects$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (74, $n$anon sees no draft subjects$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1198,8 +1393,25 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (75, $n$viewer sees no draft subjects (statistics only)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000004", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000004"}$c$, true); execute 'set local role authenticated';
+    execute $q$select count(*) from subjects$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$5$v$ is null or coalesce(got,'') = $v$5$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (64, $n$viewer sees draft subjects (read only)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (76, $n$editor sees draft subjects$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1216,7 +1428,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (65, $n$support does not see drafts$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (77, $n$support does not see drafts$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1233,7 +1445,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (66, $n$viewer cannot edit content (0 rows)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (78, $n$viewer cannot edit content (0 rows)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1250,7 +1462,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (67, $n$support cannot add chapter$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (79, $n$support cannot add chapter$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1267,7 +1479,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (68, $n$student cannot add chapter$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (80, $n$student cannot add chapter$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1284,7 +1496,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (69, $n$editor publishes science$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (81, $n$editor publishes science$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1301,7 +1513,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$1$v$ is null or coalesce(got,'') = $v$1$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (70, $n$anon sees published subject$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (82, $n$anon sees published subject$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1318,7 +1530,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (71, $n$editor adds published Kannada/English chapter$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (83, $n$editor adds published Kannada/English chapter$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1335,7 +1547,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$ರಾಸಾಯನಿಕ ಕ್ರಿಯೆಗಳು$v$ is null or coalesce(got,'') = $v$ರಾಸಾಯನಿಕ ಕ್ರಿಯೆಗಳು$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (72, $n$Kannada stored correctly$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (84, $n$Kannada stored correctly$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1352,7 +1564,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (73, $n$premium file in free bucket refused$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (85, $n$premium file in free bucket refused$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1369,7 +1581,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (74, $n$editor adds premium material$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (86, $n$editor adds premium material$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1386,7 +1598,41 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (75, $n$editor adds DRAFT free material$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (87, $n$editor adds DRAFT free material$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000006", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000006"}$c$, true); execute 'set local role authenticated';
+    execute $q$select count(*) from study_materials$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (88, $n$viewer sees no premium or draft materials$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000005", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000005"}$c$, true); execute 'set local role authenticated';
+    execute $q$select count(*) from study_materials$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (89, $n$support sees no premium or draft materials$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1403,7 +1649,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (76, $n$free student cannot read premium row$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (90, $n$free student cannot read premium row$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1420,7 +1666,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (77, $n$draft row hidden from students$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (91, $n$draft row hidden from students$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1437,7 +1683,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$Premium notes$v$ is null or coalesce(got,'') = $v$Premium notes$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (78, $n$locked title shown via premium_catalog$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (92, $n$locked title shown via premium_catalog$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1454,7 +1700,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (79, $n$chapter must belong to chosen subject$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (93, $n$chapter must belong to chosen subject$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1471,7 +1717,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (80, $n$bad YouTube id refused$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (94, $n$bad YouTube id refused$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1488,7 +1734,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (81, $n$subject with chapters cannot be deleted$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (95, $n$subject with chapters cannot be deleted$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1505,7 +1751,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (82, $n$editor uploads free file (draft)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (96, $n$editor uploads free file (draft)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1522,7 +1768,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (83, $n$editor uploads premium file$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (97, $n$editor uploads premium file$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1539,7 +1785,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (84, $n$editor uploads an unattached free file$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (98, $n$editor uploads an unattached free file$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1556,7 +1802,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (85, $n$DRAFT free file: anon cannot read$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (99, $n$DRAFT free file: anon cannot read$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1573,7 +1819,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (86, $n$DRAFT free file: student cannot read$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (100, $n$DRAFT free file: student cannot read$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1590,7 +1836,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (87, $n$editor publishes free material$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (101, $n$editor publishes free material$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1607,7 +1853,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$sci/f.pdf$v$ is null or coalesce(got,'') = $v$sci/f.pdf$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (88, $n$PUBLISHED free file readable by anon (and only that file)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (102, $n$PUBLISHED free file readable by anon (and only that file)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1624,7 +1870,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (89, $n$editor unpublishes the CHAPTER$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (103, $n$editor unpublishes the CHAPTER$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1641,7 +1887,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (90, $n$chapter unpublished: file hidden again$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (104, $n$chapter unpublished: file hidden again$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1658,7 +1904,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (91, $n$chapter unpublished: its material hidden$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (105, $n$chapter unpublished: its material hidden$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1675,7 +1921,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (92, $n$editor republishes chapter$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (106, $n$editor republishes chapter$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1692,7 +1938,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (93, $n$editor unpublishes the material$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (107, $n$editor unpublishes the material$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1709,7 +1955,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (94, $n$material unpublished: file hidden$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (108, $n$material unpublished: file hidden$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1726,7 +1972,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (95, $n$premium bucket: student blocked$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (109, $n$premium bucket: student blocked$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1743,7 +1989,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (96, $n$premium bucket: anon blocked$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (110, $n$premium bucket: anon blocked$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1760,7 +2006,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (97, $n$student cannot upload$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (111, $n$student cannot upload$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1777,7 +2023,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (98, $n$support cannot upload$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (112, $n$support cannot upload$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1794,7 +2040,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (99, $n$viewer cannot read premium files$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (113, $n$viewer cannot read premium files$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1811,7 +2057,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (100, $n$PASSWORD-ONLY editor cannot upload$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (114, $n$PASSWORD-ONLY editor cannot upload$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1828,7 +2074,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$1$v$ is null or coalesce(got,'') = $v$1$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (101, $n$editor previews premium file$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (115, $n$editor previews premium file$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1845,7 +2091,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (102, $n$student cannot grant self premium$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (116, $n$student cannot grant self premium$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1862,7 +2108,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (103, $n$owner cannot fake a Razorpay payment$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (117, $n$owner cannot fake a Razorpay payment$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1879,7 +2125,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (104, $n$manual grant needs expiry$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (118, $n$manual grant needs expiry$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1896,7 +2142,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (105, $n$support cannot grant premium$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (119, $n$support cannot grant premium$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1913,7 +2159,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (106, $n$owner grants manual premium$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (120, $n$owner grants manual premium$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1930,7 +2176,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (107, $n$support cannot read subscriptions$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (121, $n$support cannot read subscriptions$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1947,7 +2193,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (108, $n$viewer cannot read subscriptions$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (122, $n$viewer cannot read subscriptions$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1964,7 +2210,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$SECRET$v$ is null or coalesce(got,'') = $v$SECRET$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (109, $n$premium student reads premium row$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (123, $n$premium student reads premium row$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1981,7 +2227,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (110, $n$premium student: still no direct premium file access$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (124, $n$premium student: still no direct premium file access$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -1998,7 +2244,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (111, $n$other student still blocked from premium$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (125, $n$other student still blocked from premium$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2015,7 +2261,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (112, $n$student B cannot read A's subscription$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (126, $n$student B cannot read A's subscription$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2032,7 +2278,143 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (113, $n$student cannot see raw payment data$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (127, $n$student cannot see raw payment data$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated", "aal": "aal1", "session_id": "20000000-0000-4000-8000-000000000001"}$c$, true); execute 'set local role authenticated';
+    execute $q$update study_materials set is_premium=false where is_premium returning 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (128, $n$premium student cannot flip a premium row to free (0 rows)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000002", "role": "authenticated", "aal": "aal1", "session_id": "20000000-0000-4000-8000-000000000002"}$c$, true); execute 'set local role authenticated';
+    execute $q$update study_materials set is_premium=false returning 1$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (129, $n$free student cannot flip a premium row to free (0 rows)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000004", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000004"}$c$, true); execute 'set local role authenticated';
+    execute $q$insert into study_materials(subject_id,material_type,title_en,status,file_bucket,file_path) values ((select id from subjects where slug='science'),'pdf_notes','trick','published','content-premium','sci/p.pdf')$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (130, $n$a free row cannot point to the premium bucket$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000004", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000004"}$c$, true); execute 'set local role authenticated';
+    execute $q$insert into study_materials(subject_id,material_type,title_en,status,file_bucket,file_path) values ((select id from subjects where slug='science'),'pdf_notes','same name','published','content-free','sci/p.pdf')$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (131, $n$(setup) free published row with the SAME file name in the free bucket$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"role": "anon"}$c$, true); execute 'set local role anon';
+    execute $q$select count(*) from storage.objects where bucket_id='content-premium'$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (132, $n$same-name free row does not open the premium file$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"role": "anon"}$c$, true); execute 'set local role anon';
+    execute $q$select count(*) from storage.objects where bucket_id='content-premium' and name='sci/p.pdf'$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (133, $n$guessed exact premium path: visitor gets nothing$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000002", "role": "authenticated", "aal": "aal1", "session_id": "20000000-0000-4000-8000-000000000002"}$c$, true); execute 'set local role authenticated';
+    execute $q$select count(*) from storage.objects where bucket_id='content-premium' and name='sci/p.pdf'$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (134, $n$guessed exact premium path: free student gets nothing$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000002", "role": "authenticated", "aal": "aal1", "session_id": "20000000-0000-4000-8000-000000000002"}$c$, true); execute 'set local role authenticated';
+    execute $q$select body_en from premium_catalog()$q$ into got;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (135, $n$premium_catalog exposes no text or file path$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2049,7 +2431,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$$v$ is null or coalesce(got,'') = $v$$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (114, $n$student cannot extend premium (0 rows)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (136, $n$student cannot extend premium (0 rows)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2066,7 +2448,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (115, $n$student asks a doubt$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (137, $n$student asks a doubt$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2083,7 +2465,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$pending$v$ is null or coalesce(got,'') = $v$pending$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (116, $n$doubt forced to pending$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (138, $n$doubt forced to pending$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2100,7 +2482,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$true$v$ is null or coalesce(got,'') = $v$true$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (117, $n$doubt sent 'as B' is saved as A's own$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (139, $n$doubt sent 'as B' is saved as A's own$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2117,7 +2499,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (118, $n$student B cannot see A's doubts$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (140, $n$student B cannot see A's doubts$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2134,7 +2516,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (119, $n$anon cannot ask$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (141, $n$anon cannot ask$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2151,7 +2533,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (120, $n$student cannot change own doubt$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (142, $n$student cannot change own doubt$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2168,7 +2550,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (121, $n$owner: no direct read of doubts table$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (143, $n$owner: no direct read of doubts table$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2185,7 +2567,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (122, $n$support: no direct read of doubts table$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (144, $n$support: no direct read of doubts table$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2202,7 +2584,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (123, $n$editor: no direct read of doubts table$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (145, $n$editor: no direct read of doubts table$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2219,7 +2601,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (124, $n$viewer: no direct read of doubts table$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (146, $n$viewer: no direct read of doubts table$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2236,7 +2618,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (125, $n$editor cannot list doubts$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (147, $n$editor cannot list doubts$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2253,7 +2635,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (126, $n$viewer cannot list doubts$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (148, $n$viewer cannot list doubts$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2270,7 +2652,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (127, $n$PASSWORD-ONLY support cannot list doubts$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (149, $n$PASSWORD-ONLY support cannot list doubts$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2287,7 +2669,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$studentA,Class 10$v$ is null or coalesce(got,'') = $v$studentA,Class 10$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (128, $n$support sees student name + class only$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (150, $n$support sees student name + class only$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2304,7 +2686,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (129, $n$doubt list has no email column$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (151, $n$doubt list has no email column$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2321,7 +2703,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$true$v$ is null or coalesce(got,'') = $v$true$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (130, $n$support answers via function$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (152, $n$support answers via function$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2338,7 +2720,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$answered$v$ is null or coalesce(got,'') = $v$answered$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (131, $n$doubt auto-marked answered$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (153, $n$doubt auto-marked answered$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2355,7 +2737,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$Oxidation and reduction together.$v$ is null or coalesce(got,'') = $v$Oxidation and reduction together.$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (132, $n$student sees the answer$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (154, $n$student sees the answer$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2372,7 +2754,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (133, $n$student B cannot see the answer$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (155, $n$student B cannot see the answer$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2389,7 +2771,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (134, $n$support cannot write answers directly$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (156, $n$support cannot write answers directly$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2406,7 +2788,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (135, $n$editor cannot answer$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (157, $n$editor cannot answer$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2423,7 +2805,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (136, $n$support resolves$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (158, $n$support resolves$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2440,7 +2822,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$true$v$ is null or coalesce(got,'') = $v$true$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (137, $n$resolved time stamped$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (159, $n$resolved time stamped$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2457,7 +2839,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (138, $n$support hides answer$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (160, $n$support hides answer$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2474,7 +2856,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$0$v$ is null or coalesce(got,'') = $v$0$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (139, $n$hidden answer not shown to student$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (161, $n$hidden answer not shown to student$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2491,7 +2873,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and ($v$true$v$ is null or coalesce(got,'') = $v$true$v$); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (140, $n$support's doubt work was logged$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (162, $n$support's doubt work was logged$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2508,7 +2890,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (141, $n$owner deactivates editor$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (163, $n$owner deactivates editor$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2525,7 +2907,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (142, $n$deactivated editor cannot edit$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (164, $n$deactivated editor cannot edit$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2542,7 +2924,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (143, $n$(setup) remove support's authenticator$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (165, $n$(setup) remove support's authenticator$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2559,7 +2941,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (144, $n$support without authenticator loses access at once$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (166, $n$support without authenticator loses access at once$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2576,7 +2958,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (145, $n$(setup) revoke viewer's sessions (sign-out everywhere)$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (167, $n$(setup) revoke viewer's sessions (sign-out everywhere)$n$, passed, left(detail, 300));
 end $t$;
 do $t$
 declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
@@ -2593,5 +2975,107 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
   passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
-  insert into public._ev_test_results values (146, $n$viewer with revoked session loses access at once$n$, passed, left(detail, 300));
+  insert into public._ev_test_results values (168, $n$viewer with revoked session loses access at once$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000003"}$c$, true); execute 'set local role authenticated';
+    execute $q$insert into admin_roles(user_id,role) values ('00000000-0000-4000-8000-000000000007','owner')$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (169, $n$owner makes owner2 a second owner$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000007", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000007"}$c$, true); execute 'set local role authenticated';
+    execute $q$update admin_roles set role='viewer' where user_id='00000000-0000-4000-8000-000000000003'$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = true) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (170, $n$owner2 demotes the first owner (another owner remains)$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000007", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000007"}$c$, true); execute 'set local role authenticated';
+    execute $q$update admin_roles set role='viewer' where user_id='00000000-0000-4000-8000-000000000007'$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (171, $n$owner2, now the only owner, cannot demote self$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000007", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000007"}$c$, true); execute 'set local role authenticated';
+    execute $q$update admin_roles set is_active=false where user_id='00000000-0000-4000-8000-000000000007'$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (172, $n$owner2 cannot deactivate self$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000007", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000007"}$c$, true); execute 'set local role authenticated';
+    execute $q$delete from admin_roles where user_id='00000000-0000-4000-8000-000000000007'$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (173, $n$owner2 cannot delete own row$n$, passed, left(detail, 300));
+end $t$;
+do $t$
+declare got text; ok boolean := true; err text; passed boolean; detail text; before bigint; after bigint;
+begin
+  select count(*) into before from public.admin_activity_logs where action = 'view_student_list';
+  begin
+    perform set_config('request.jwt.claims', $c${"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2", "session_id": "10000000-0000-4000-8000-000000000003"}$c$, true); execute 'set local role authenticated';
+    execute $q$insert into admin_roles(user_id,role) values ('00000000-0000-4000-8000-000000000002','viewer')$q$;
+    execute 'reset role';
+  exception when others then
+    ok := false; err := sqlerrm;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  select count(*) into after from public.admin_activity_logs where action = 'view_student_list';
+  passed := (ok = false) and (null is null or coalesce(got,'') = null); detail := format('ok=%s got=%s err=%s', ok, got, err);
+  insert into public._ev_test_results values (174, $n$demoted first owner has no owner powers$n$, passed, left(detail, 300));
 end $t$;
