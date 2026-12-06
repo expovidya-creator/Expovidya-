@@ -1,3 +1,4 @@
+0cfe05011989abfc7b7ab33645866891  supabase/migrations/20261202054846_init_profiles_and_user_data.sql
 2b711adcbe7502937e1fa162d0f07683  supabase/migrations/20261206120000_admin_foundation.sql
 7e9663f55767c6bf51a7246dc61bb5c5  supabase/migrations/20261206120100_content_tables.sql
 ed37cfcab01d5b3af5ec1f91dca823f6  supabase/migrations/20261206120200_doubts_and_subscriptions.sql
