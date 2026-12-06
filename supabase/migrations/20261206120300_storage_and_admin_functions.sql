@@ -237,3 +237,17 @@ revoke all on function private.require_admin(public.admin_role[]) from public, a
 revoke all on function private.write_audit(public.admin_role, text, text, text, text) from public, anon, authenticated;
 revoke all on function private.log_admin_change(), private.protect_last_owner(),
                        private.touch_updated_at(), private.set_published_at() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- Final hardening (revision 5): table-level permissions that row rules
+-- (RLS) do not cover. Supabase grants API roles every table privilege by
+-- default, including TRUNCATE (empties a whole table and ignores RLS),
+-- REFERENCES and TRIGGER. The web API cannot send these commands, but we
+-- remove them anyway so no API role holds them on the new tables.
+-- (Existing tables profiles / user_data are deliberately not changed here.)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on
+  public.admin_roles, public.admin_activity_logs,
+  public.subjects, public.chapters, public.study_materials, public.question_papers, public.video_lessons,
+  public.student_doubts, public.doubt_answers, public.user_subscriptions
+from anon, authenticated;

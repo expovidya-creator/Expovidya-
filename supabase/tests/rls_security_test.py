@@ -107,6 +107,12 @@ def build_checks():
     check("owner sees whole admin list", True, "select count(*) from admin_roles", "owner", "aal2", 4)
     check("anon cannot read admin list", False, "select count(*) from admin_roles", "anon")
     check("anon cannot call private helpers", False, "select private.current_admin_role()::text", "anon")
+    check("no API role holds TRUNCATE/REFERENCES/TRIGGER on the 10 new tables", True,
+          "select bool_or(has_table_privilege(r, t, p))::text from unnest(array['anon','authenticated']) r, unnest(array['public.admin_roles','public.admin_activity_logs','public.subjects','public.chapters','public.study_materials','public.question_papers','public.video_lessons','public.student_doubts','public.doubt_answers','public.user_subscriptions']) t, unnest(array['TRUNCATE','REFERENCES','TRIGGER']) p", None, "aal2", "false")
+    check("signed-in user cannot TRUNCATE admin_roles", False, "truncate public.admin_roles", "studentA", "aal1")
+    check("even the Owner (API role) cannot TRUNCATE content", False, "truncate public.subjects cascade", "owner")
+    check("RLS is on for all 10 new tables", True,
+          "select bool_and(relrowsecurity)::text from pg_class where oid in (select unnest(array['public.admin_roles','public.admin_activity_logs','public.subjects','public.chapters','public.study_materials','public.question_papers','public.video_lessons','public.student_doubts','public.doubt_answers','public.user_subscriptions'])::regclass)", None, "aal2", "true")
     check("admin cannot call require_admin directly", False, "select private.require_admin(array['owner']::admin_role[])::text", "owner")
     check("admin cannot call write_audit directly", False, "select private.write_audit('owner','fake',null,null,null)::text", "owner")
     # ---------- student privacy ----------
