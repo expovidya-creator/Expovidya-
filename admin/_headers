@@ -1,0 +1,12 @@
+# Cloudflare Pages security headers for admin.expovidya.com
+# (In addition: Cloudflare Access must protect the whole site, including *.pages.dev preview links.)
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://bplcotcjkgxgyzbozukb.supabase.co; connect-src https://bplcotcjkgxgyzbozukb.supabase.co; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
