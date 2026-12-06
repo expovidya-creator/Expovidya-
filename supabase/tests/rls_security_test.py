@@ -115,6 +115,18 @@ def build_checks():
     check("student A cannot read student B profile", True, f"select count(*) from profiles where id='{U['studentB']}'", "studentA", "aal1", 0)
     check("student A can still save progress", True, f"insert into user_data(user_id,key,value) values ('{U['studentA']}','plan','{{}}')", "studentA", "aal1")
     check("student B cannot read A's progress", True, f"select count(*) from user_data where user_id='{U['studentA']}'", "studentB", "aal1", 0)
+    # --- ID manipulation: student A deliberately uses student B's ID ---
+    check("ID trick: A reads B's profile by B's id (0 rows)", True, f"select count(*) from profiles where id='{U['studentB']}'", "studentA", "aal1", 0)
+    check("ID trick: A renames B's profile (0 rows changed)", True, f"update profiles set name='hacked' where id='{U['studentB']}' returning 1", "studentA", "aal1", "")
+    check("ID trick: A changes own profile id to B's (refused)", False, f"update profiles set id='{U['studentB']}' where id='{U['studentA']}'", "studentA", "aal1")
+    check("ID trick: A writes progress under B's id (refused)", False, f"insert into user_data(user_id,key,value) values ('{U['studentB']}','done','[9]')", "studentA", "aal1")
+    check("ID trick: A overwrites B's progress (0 rows changed)", True, f"update user_data set value='[9]' where user_id='{U['studentB']}' returning 1", "studentA", "aal1", "")
+    check("ID trick: A moves own progress to B's id (refused)", False, f"update user_data set user_id='{U['studentB']}' where user_id='{U['studentA']}'", "studentA", "aal1")
+    check("ID trick: A deletes B's progress (0 rows)", True, f"delete from user_data where user_id='{U['studentB']}' returning 1", "studentA", "aal1", "")
+    check("B's progress unchanged after A's attempts", True, f"select value::text from user_data where user_id='{U['studentB']}' and key='done'", None, "aal2", "[3]")
+    check("B's profile name unchanged after A's attempts", True, f"select name from profiles where id='{U['studentB']}'", None, "aal2", "studentB")
+    check("ID trick: A calls admin_get_student(B) (refused)", False, f"select count(*) from admin_get_student('{U['studentB']}')", "studentA", "aal1")
+    check("ID trick: A calls admin_list_students (refused)", False, "select count(*) from admin_list_students()", "studentA", "aal1")
     for r in ["owner", "editor", "support", "viewer"]:
         check(f"{r}: no direct read of student progress", True, "select count(*) from user_data", r, "aal2", 0)
         check(f"{r}: no direct read of student profiles", True, f"select count(*) from profiles where id <> '{U[r]}'", r, "aal2", 0)
@@ -212,6 +224,10 @@ def build_checks():
     check("premium student: still no direct premium file access", True, "select count(*) from storage.objects where bucket_id='content-premium'", "studentA", "aal1", 0)
     check("other student still blocked from premium", True, "select count(*) from study_materials where is_premium", "studentB", "aal1", 0)
     check("student B cannot read A's subscription", True, "select count(*) from user_subscriptions", "studentB", "aal1", 0)
+    check("ID trick: B reads A's subscription by A's id (0 rows)", True, f"select count(*) from user_subscriptions where user_id='{U['studentA']}'", "studentB", "aal1", 0)
+    check("ID trick: B copies A's premium to self (refused)", False,
+          f"insert into user_subscriptions(user_id,source,status,expires_at) values ('{U['studentB']}','manual_admin','active',now()+interval '1 year')", "studentB", "aal1")
+    check("ID trick: B moves A's subscription to self (refused: column locked)", False, f"update user_subscriptions set user_id='{U['studentB']}' where user_id='{U['studentA']}' returning 1", "studentB", "aal1")
     check("student cannot see raw payment data", False, "select provider_payload::text from user_subscriptions", "studentA", "aal1")
     check("premium student cannot flip a premium row to free (0 rows)", True, "update study_materials set is_premium=false where is_premium returning 1", "studentA", "aal1", "")
     check("free student cannot flip a premium row to free (0 rows)", True, "update study_materials set is_premium=false returning 1", "studentB", "aal1", "")
@@ -231,6 +247,14 @@ def build_checks():
     check("doubt sent 'as B' is saved as A's own", True,
           f"insert into student_doubts(student_id,question) values ('{U['studentB']}','Fake question here') returning (student_id='{U['studentA']}')::text", "studentA", "aal1", "true")
     check("student B cannot see A's doubts", True, "select count(*) from student_doubts", "studentB", "aal1", 0)
+    check("(setup) student B asks own doubt", True, "insert into student_doubts(question) values ('B private question here')", "studentB", "aal1")
+    check("ID trick: A reads B's doubt by its id (0 rows)", True,
+          "select count(*) from student_doubts where id=(select id from student_doubts where question like 'B private%')", "studentA", "aal1", 0)
+    check("ID trick: A opens B's doubt via admin_get_doubt (refused)", False,
+          "select count(*) from admin_get_doubt((select id from student_doubts where question like 'What%'))", "studentA", "aal1")
+    check("ID trick: A lists doubts via admin_list_doubts (refused)", False, "select count(*) from admin_list_doubts()", "studentA", "aal1")
+    check("ID trick: A answers own doubt via admin function (refused)", False,
+          "select admin_answer_doubt((select id from student_doubts limit 1),'self answer')::text", "studentA", "aal1")
     check("anon cannot ask", False, "insert into student_doubts(question) values ('Hello there')", "anon")
     check("student cannot change own doubt", False, "update student_doubts set status='resolved'", "studentA", "aal1")
     for r in ["owner", "support", "editor", "viewer"]:
@@ -246,6 +270,9 @@ def build_checks():
     check("doubt auto-marked answered", True, "select status::text from student_doubts where question like 'What%'", "studentA", "aal1", "answered")
     check("student sees the answer", True, "select answer from doubt_answers", "studentA", "aal1", "Oxidation and reduction together.")
     check("student B cannot see the answer", True, "select count(*) from doubt_answers", "studentB", "aal1", 0)
+    check("ID trick: B reads answers by A's doubt id (0 rows)", True,
+          "select count(*) from doubt_answers where doubt_id in (select id from student_doubts)", "studentB", "aal1", 0)
+    check("B still sees only own doubt", True, "select question from student_doubts", "studentB", "aal1", "B private question here")
     check("support cannot write answers directly", False,
           "insert into doubt_answers(doubt_id,answer) values ((select id from admin_list_doubts() limit 1),'x')", "support")
     check("editor cannot answer", False, "select admin_answer_doubt('00000000-0000-4000-8000-000000000000','x')::text", "editor")

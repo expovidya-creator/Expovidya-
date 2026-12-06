@@ -215,6 +215,25 @@ async function main() {
   await expectOk("student A sees answer", () => a.from("doubt_answers").select("answer"), (d) => d[0]?.answer === "Oxidation and reduction together.");
   await expectOk("student B sees no answer", () => b.from("doubt_answers").select("answer"), (d) => d.length === 0);
 
+  // ---------- ID manipulation through the real API: student A uses student B's IDs ----------
+  await expectOk("student B asks own doubt", () => b.from("student_doubts").insert({ question: "E2E: B private question" }));
+  const bDoubt = (await admin.from("student_doubts").select("id").eq("student_id", stB.id).limit(1).single()).data!;
+  await expectOk("ID trick (API): A reads B's doubt by id", () => a.from("student_doubts").select("id").eq("id", bDoubt.id), (d) => d.length === 0);
+  await expectOk("ID trick (API): A reads answers by B's doubt id", () => a.from("doubt_answers").select("id").eq("doubt_id", bDoubt.id), (d) => d.length === 0);
+  await expectFail("ID trick (API): A opens B's doubt via admin_get_doubt", () => a.rpc("admin_get_doubt", { p_doubt_id: bDoubt.id }));
+  await expectOk("ID trick (API): A renames B's profile (0 rows)", () => a.from("profiles").update({ name: "hacked" }).eq("id", stB.id).select(), (d) => (d ?? []).length === 0);
+  await expectOk("ID trick (API): A overwrites B's progress (0 rows)", () => a.from("user_data").update({ value: [9] }).eq("user_id", stB.id).select(), (d) => (d ?? []).length === 0);
+  await expectOk("ID trick (API): A deletes B's progress (0 rows)", () => a.from("user_data").delete().eq("user_id", stB.id).select(), (d) => (d ?? []).length === 0);
+  await expectFail("ID trick (API): A upserts progress with B's id", () => a.from("user_data").upsert({ user_id: stB.id, key: "done", value: [9] }));
+  await expectOk("ID trick (API): B reads A's subscription by A's id", () => b.from("user_subscriptions").select("id").eq("user_id", stA.id), (d) => d.length === 0);
+  await expectFail("ID trick (API): A asks Storage for B's file paths it guesses", async () => {
+    const st = await rawDownload("content-premium", premPath, await tokenOf(a)); return st >= 400 ? { error: { message: String(st) } } : { error: null, data: st };
+  });
+  { const chk = await admin.from("user_data").select("value").eq("user_id", stB.id).eq("key", "done").single();
+    rec("B's progress unchanged after A's attempts", JSON.stringify(chk.data?.value) === "[3]", JSON.stringify(chk.data)); }
+  { const chk = await admin.from("profiles").select("name").eq("id", stB.id).single();
+    rec("B's profile unchanged after A's attempts", chk.data?.name === "E2E studentB", JSON.stringify(chk.data)); }
+
   // ---------- MFA removed / signed out / expired ----------
   await expectOk("support removes own authenticator", () => su.auth.mfa.unenroll({ factorId: suFactor.id }));
   await expectFail("support with authenticator removed: refused at once (same token)", () => su.rpc("admin_list_doubts"));
