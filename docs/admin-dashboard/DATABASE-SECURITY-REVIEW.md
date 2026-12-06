@@ -1,15 +1,17 @@
-# ExpoVidya Admin Dashboard — Database & Security Review (revision 3)
+# ExpoVidya Admin Dashboard — Database & Security Review (revision 4, final for approval)
 
 **Status:** for your final review. **Nothing has been run on your real Supabase project** (`expovidya`). Nothing merged into `main`, nothing deployed.
 **Branch:** `admin-dashboard-db`
 **Date:** 6 December 2026
 **Test project:** `expovidya-disposable-test` (throwaway, free plan, fake accounts only)
 
-Companion file: `SECURITY-TEST-CATALOGUE.md`, listing every check by number and category.
+Companion files: `SECURITY-TEST-GUIDE.md` (what each test proves and doesn't prove, in plain words) and `SECURITY-TEST-CATALOGUE.md` (every check by number).
+
+**Revision 4 in one line:** the SQL is unchanged from revision 3. I added **33 new checks where one student deliberately uses another student's IDs** (21 database, 12 through the real API), a plain test guide, the remaining-risks list (section 9), and one ZIP with all files.
 
 ---
 
-## 0. What changed in revision 3
+## 0. What changed (revisions 3 and 4)
 
 | Your point | Change |
 |---|---|
@@ -18,22 +20,24 @@ Companion file: `SECURITY-TEST-CATALOGUE.md`, listing every check by number and 
 | 3. Audit | Execute permissions read from the database and shown below (section 3). No code change was needed. |
 | 4. Premium | 8 new database checks and 9 new real-API checks for direct requests, guessed paths and tampered requests. Future verification design in section 4. |
 | 5. Owner | **Fixed a real gap:** two Owners demoting themselves *at the same moment* could leave **zero Owners**. Proven with a two-session test, then fixed with a database lock. The bootstrap script now uses the same lock. Deleting the last Owner's login account is also refused. |
-| 6. Review | All files attached. Test catalogue with categories. |
+| 6. Student privacy (rev 4) | New ID-manipulation checks: student A uses student B's IDs for profile, progress, doubts, answers and subscription, through the database and the real API. All refused or 0 rows; B's data verified unchanged afterwards (section 5a). |
+| 7. Test coverage (rev 4) | `SECURITY-TEST-GUIDE.md` explains what every group of tests proves **and what it does not**. |
+| 8. Files (rev 4) | Everything in one ZIP. SQL files unchanged since revision 3 (same fingerprints). |
 
 **Also found while testing (important for the apply step):** when migrations are applied through the Supabase connection, Supabase records them under the *time they were applied* (e.g. `20261206054927`), not the file name. Section 2 explains how we keep Git and the database in step.
 
-**Test results, revision 3**
+**Test results, revision 4** (all on the disposable project or locally, never on your real project)
 
 | Run | Result |
 |---|---|
-| Database checks, disposable Supabase (Postgres 17) | **175 / 175**, plus the read-only check ✓ |
-| Same checks, local Postgres 16 | **176 / 176** |
-| Real end-to-end checks (real sign-in, real 6-digit codes, real Storage) | **91 / 91** |
+| Database checks, disposable Supabase (Postgres 17) | **196 / 196**, plus the read-only check ✓ = **197 / 197** |
+| Same checks, local Postgres 16 | **197 / 197** |
+| Real end-to-end checks (real sign-in, real 6-digit codes, real Storage) | **103 / 103** |
 | Concurrency checks (two sessions at once) | **3 / 3**. Without the lock: 2 failed with 0 Owners |
 | Rollback: buckets still present | refused, nothing changed ✓ |
 | Rollback after buckets deleted | ✓ history unchanged, accounts same, progress byte-identical |
 | Rollback with student data deliberately changed mid-way (local) | whole rollback cancelled, data intact ✓ |
-| Apply twice; re-apply after rollback; all checks again | ✓ 175 / 175 |
+| Apply twice; re-apply after rollback; all checks again | ✓ 197 / 197 |
 | Interrupted connection during a rollback attempt | nothing was half-done (all-or-nothing confirmed) |
 
 ---
@@ -155,6 +159,26 @@ If an Owner loses their phone: recovery is from the Supabase dashboard (your sup
 
 ---
 
+## 5a. Student privacy: can one student reach another's data by changing IDs?
+
+**No.** The database decides *who you are* from Supabase's signed login token (`auth.uid()`). It never uses an ID that the app or browser sends. Every student rule says "only rows where the owner is me". So changing an ID in a request just returns nothing or is refused.
+
+| Student A tries to… (using student B's ID) | Result | Tested |
+|---|---|---|
+| read B's profile, progress, doubt or subscription | 0 rows | database + real API |
+| read the answers to B's doubt | 0 rows | database + real API |
+| rename B's profile, overwrite or delete B's progress | 0 rows changed | database + real API |
+| save progress under B's ID (insert or upsert) | refused | database + real API |
+| move own rows to B's ID (profile, progress) | refused | database |
+| move A's Premium to B / copy Premium to self | refused (column locked / not allowed) | database |
+| call `admin_get_student(B)`, `admin_get_doubt(B's doubt)`, `admin_list_*` | refused (admins only, with code) | database + real API |
+| answer a doubt through the admin function | refused | database |
+| guess a premium file path | refused | database + real API |
+
+Afterwards, B's progress and profile were read back and were **unchanged**. The doubt trigger also rewrites any "student_id" a student sends to their own ID, so a doubt can never be filed as someone else.
+
+---
+
 ## 6. Files for review (all attached)
 
 | File | Purpose |
@@ -170,21 +194,24 @@ If an Owner loses their phone: recovery is from the Supabase dashboard (your sup
 | `supabase/tests/e2e/index.ts` | 91 real end-to-end checks |
 | `supabase/tests/concurrency_test.sh` | Owner concurrency checks |
 | `supabase/tests/stand_in_existing_schema.sql` | copy of your current 2 tables + 6 rules, for testing |
+| `supabase/tests/make_catalogue.py` | rebuilds the test catalogue |
+| `docs/admin-dashboard/SECURITY-TEST-GUIDE.md` | what the tests prove and don't prove |
+| `docs/admin-dashboard/SECURITY-TEST-CATALOGUE.md` | every check by number |
 
 ### Where each topic is tested (numbers in `SECURITY-TEST-CATALOGUE.md`)
 | Topic | Database checks | Real end-to-end | Concurrency |
 |---|---|---|---|
-| Student isolation & privacy | 29 | 23 | n/a |
-| MFA (2-step) | 22 | 21 | n/a |
-| Storage | 20 | 31 (storage & premium files) | n/a |
-| Premium & subscriptions | 21 | (included above) | n/a |
+| Student isolation & privacy (incl. ID tricks) | 40 | 40 | n/a |
+| MFA (2-step) | 22 | 18 | n/a |
+| Storage | 20 | 28 (storage & premium) | n/a |
+| Premium & subscriptions | 24 | (included above) | n/a |
 | Audit logging | 12 | 4 | n/a |
-| Privilege escalation & Owner safety | 22 + #0 | 5 | 3 |
+| Privilege escalation & Owner safety | 22 + #0 | 6 | 3 |
 | Content (incl. Viewer statistics-only) | 22 | 3 | n/a |
-| Doubts | 26 | 4 | n/a |
-| **Total** | **174 + #0 + read-only = 176** | **91** | **3** |
+| Doubts | 33 | 4 | n/a |
+| **Total** | **195 + #0 + read-only = 197** | **103** | **3** |
 
-(Your message mentioned 148: that was revision 2's local count. Revision 3 has 176.)
+(The end-to-end groups are sorted automatically by keywords, so a few checks could sit in a neighbouring group. The catalogue lists every one.)
 
 ---
 
@@ -199,4 +226,31 @@ If an Owner loses their phone: recovery is from the Supabase dashboard (your sup
 ## 8. Decisions for you
 1. **Approve** the database changes as they are, or tell me what to change.
 2. When approved, may I look at your real project **read-only**, only to copy the existing `init_profiles_and_user_data` migration into Git (section 2)?
-3. The disposable project `expovidya-disposable-test` can be deleted when you're done (Settings → General → Delete project). I can pause it now if you prefer.
+3. Delete the disposable project `expovidya-disposable-test` when you're done (Settings → General → Delete project). I can pause it now if you prefer.
+
+---
+
+## 9. Remaining risks (honest list)
+
+**Before / while applying**
+1. **Not yet run on your real project.** All testing used a copy of your two tables built from my Stage 1 notes. The first real step will be a read-only check that your real schema matches (with your approval).
+2. **History / Git alignment.** Supabase records migrations under the time they're applied. We'll rename the files to match in the same pull request (section 2), or else `supabase migration list` would show a mismatch. It's harmless to data but confusing later.
+3. **Pre-existing item, not from these migrations:** on the test copy, the Security Advisor said your sign-up function `handle_new_user()` can be called through the API. On your real project it didn't show up in Stage 1. We should check it read-only and, if needed, fix it in a separate small change.
+4. **Free plan: no automatic backups.** Download `profiles` and `user_data` as CSV yourself before applying, and keep them private.
+
+**Design limits you should know**
+5. **Temporary links for free files** made *before* you unpublish keep working until they expire (tested). The student site will use short links. For instant removal, use Replace or Delete file.
+6. **Premium students can't open premium files yet.** That needs the future `premium-file-link` server function (section 4). Until then, premium files are reachable only by Owner and Editor.
+7. **Premium YouTube videos can't be truly protected.** Anyone with the link can watch. Use YouTube for free videos only.
+8. **Your supabase.com, GitHub and Cloudflare accounts are master keys.** The Supabase dashboard's SQL editor bypasses every rule here. Turn on 2-step verification for all three.
+9. **One Owner = single point of failure.** If you lose your phone, recovery is through the Supabase dashboard. Adding a second trusted Owner later is safer.
+10. **Trusted people can still misuse access.** The Owner can see children's emails and progress. Every view is logged, but logging can't prevent misuse. Keep the admin list small.
+11. **The undo deletes everything entered in the new tables** (content, doubts, subscriptions, logs). Export first. Student accounts and progress are protected.
+
+**Outside these tests**
+12. No load testing, no independent penetration test, and Supabase's own password-guessing limits and emails weren't tested.
+13. The admin screens, the server functions (block/unblock student, premium links, payments), Cloudflare Access and the student-site changes are later stages. Each will need its own review and tests.
+14. **Legal:** India's DPDP Act requires verifiable parental consent before processing data of under-18 users, which a database can't solve. Plan it before launch.
+15. Leaked-password protection is off (Supabase setting) and Supabase's default email sender is limited. Fix both at launch.
+
+I'll wait for your approval before doing anything on your real project.

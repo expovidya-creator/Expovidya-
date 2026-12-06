@@ -226,7 +226,7 @@ async function main() {
   await expectOk("ID trick (API): A deletes B's progress (0 rows)", () => a.from("user_data").delete().eq("user_id", stB.id).select(), (d) => (d ?? []).length === 0);
   await expectFail("ID trick (API): A upserts progress with B's id", () => a.from("user_data").upsert({ user_id: stB.id, key: "done", value: [9] }));
   await expectOk("ID trick (API): B reads A's subscription by A's id", () => b.from("user_subscriptions").select("id").eq("user_id", stA.id), (d) => d.length === 0);
-  await expectFail("ID trick (API): A asks Storage for B's file paths it guesses", async () => {
+  await expectFail("ID trick (API): A guesses a premium file path", async () => {
     const st = await rawDownload("content-premium", premPath, await tokenOf(a)); return st >= 400 ? { error: { message: String(st) } } : { error: null, data: st };
   });
   { const chk = await admin.from("user_data").select("value").eq("user_id", stB.id).eq("key", "done").single();
