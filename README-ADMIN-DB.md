@@ -10,10 +10,10 @@ Read in this order:
 5. docs/admin-dashboard/CLARIFICATIONS-REV4.md      — Viewer, rollback history, concurrency on Supabase
 
 Production SQL (apply in this order):
-- supabase/migrations/20261206120000_admin_foundation.sql
-- supabase/migrations/20261206120100_content_tables.sql
-- supabase/migrations/20261206120200_doubts_and_subscriptions.sql
-- supabase/migrations/20261206120300_storage_and_admin_functions.sql
+- supabase/migrations/20261206131741_admin_foundation.sql
+- supabase/migrations/20261206132742_content_tables.sql
+- supabase/migrations/20261206132945_doubts_and_subscriptions.sql
+- supabase/migrations/20261206133047_storage_and_admin_functions.sql
 Manual:
 - supabase/manual/bootstrap_owner.sql          (YOU run once in the SQL Editor, runbook Phase 4)
 - supabase/manual/rollback_admin_dashboard.sql (only if needed, applied as a new forward migration)

@@ -193,10 +193,10 @@ Afterwards, B's progress and profile were read back and were **unchanged**. The 
 
 | File | Purpose |
 |---|---|
-| `supabase/migrations/20261206120000_admin_foundation.sql` | admin roles, audit log, 2-step checks, last-Owner guard |
-| `supabase/migrations/20261206120100_content_tables.sql` | content tables and visibility (Viewer excluded) |
-| `supabase/migrations/20261206120200_doubts_and_subscriptions.sql` | doubts (logged Support functions), subscriptions |
-| `supabase/migrations/20261206120300_storage_and_admin_functions.sql` | private buckets, logged student functions, statistics |
+| `supabase/migrations/20261206131741_admin_foundation.sql` | admin roles, audit log, 2-step checks, last-Owner guard |
+| `supabase/migrations/20261206132742_content_tables.sql` | content tables and visibility (Viewer excluded) |
+| `supabase/migrations/20261206132945_doubts_and_subscriptions.sql` | doubts (logged Support functions), subscriptions |
+| `supabase/migrations/20261206133047_storage_and_admin_functions.sql` | private buckets, logged student functions, statistics |
 | `supabase/manual/bootstrap_owner.sql` | first Owner (locked against concurrent runs) |
 | `supabase/manual/rollback_admin_dashboard.sql` | undo, applied as a forward migration if ever needed |
 | `supabase/tests/rls_security_test.py` | database security checks (generator, runner, catalogue) |
