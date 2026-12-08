@@ -3,6 +3,8 @@
 Branch: `admin-dashboard-ui` (built on `admin-dashboard-db`). Not merged, not deployed.
 Uses the 4 production migrations as they are. **No database change is part of this branch.**
 
+**Current status:** see [`STATUS.md`](STATUS.md) (updated 8 Dec 2026).
+
 ## Your requirements → what the existing database provides → dashboard v1
 
 | Requirement | Database (already live) | Dashboard v1 (this branch) |
@@ -28,7 +30,7 @@ Uses the 4 production migrations as they are. **No database change is part of th
 | Stage | What | Status | Needs your approval for |
 |---|---|---|---|
 | A | Dashboard v1 code + browser tests against a fake backend (35/35) | **Done** on branch `admin-dashboard-ui` | — |
-| 5 | Supabase settings (PHASE5-SECURITY-CHECKLIST.md) | Waiting for you | your clicks |
+| 5 | Supabase settings (PHASE5-SECURITY-CHECKLIST.md) | Waiting for you (re-checked 8 Dec: leaked-password protection still OFF) | your clicks |
 | B | **Real-backend test on the disposable project**: create 4 test accounts there (owner, editor, support, viewer) and run the same browser test against real Supabase Auth, MFA, Storage and database rules | Not started | Writing to the **disposable** project (test users, admin rows, files) |
 | C | Deploy: Cloudflare Pages project with root folder `admin/`, domain `admin.expovidya.com`, Cloudflare Access (only your email, one-time code), Access also on `*.pages.dev` | Not started | Deploy; needs the domain on Cloudflare |
 | D | Your first sign-in on production: set up the authenticator; I confirm read-only that exactly 1 verified TOTP factor exists and the login was logged | After C | — |
