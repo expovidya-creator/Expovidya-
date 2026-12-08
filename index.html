@@ -356,7 +356,7 @@ async function cloudStart(){
   if(session){const rec=sessionStorage.getItem('ev-recover');
    if(rec){sessionStorage.removeItem('ev-recover');await afterLogin(session.user,'newpw');return}
    if(sessionStorage.getItem('ev-synced')!==session.user.id||store.get('owner',null)!==session.user.id){await afterLogin(session.user,(location.hash||'#home').slice(1)||'home');return}
-   sbUid=session.user.id;st.user={...sbToUser(session.user),...(st.user?.id===session.user.id?{name:st.user.name}:{})};store.set('user',st.user)}
+   sbUid=session.user.id;st.user={...sbToUser(session.user),...(st.user?.id===session.user.id?{name:st.user.name}:{})};store.set('user',st.user);if(st.frClean){st.frClean=false;saveFr()}}
   else if(st.user){st.user=null;store.set('user',null)}
  }catch(e){console.warn('ExpoVidya:',e)}
  render();
@@ -458,11 +458,17 @@ const GAMES={
 
 /* ---------- State ---------- */
 const st={user:store.get('user',null),plan:store.get('plan',[false,false,false,false]),done:store.get('done',{}),exam:store.get('exam',''),log:store.get('log',[]),tests:store.get('tests',{}),quiz:null,mem:null};
-const FR0=[{id:'ananya',name:'Ananya',hue:'#2C7361',on:true,note:'Class 10 · Science lover'},{id:'rohit',name:'Rohit',hue:'#4F5666',on:false,note:'Class 10 · Maths whiz'},{id:'kavya',name:'Kavya',hue:'#975C38',on:true,note:'Class 10 · Loves history'}];
-const REQ0=[{id:'imran',name:'Imran',hue:'#5B4E8C',note:'Class 10 · Wants to study Maths together'}];
-const CH0={ananya:[{f:'them',t:'Hi! Did you finish the Chemical reactions chapter?',at:Date.now()-36e5*3}],rohit:[{f:'them',t:'Can we practise quadratic equations tomorrow?',at:Date.now()-864e5}]};
-Object.assign(st,{friends:store.get('friends',FR0),reqs:store.get('reqs',REQ0),chats:store.get('chats',CH0),blocked:store.get('blocked',[]),room:null});
+/* Friends: no sample people. Real friends and chat need a server and come later.
+   Old prototype accounts had made-up friends (Ananya, Rohit, Kavya, Imran) saved; remove them on load. */
+const FR0=[],SAMPLE_FR=['ananya','rohit','kavya','imran'];
+{const real=x=>!SAMPLE_FR.includes(typeof x==='string'?x:x&&x.id);
+ const f0=store.get('friends',[]),r0=store.get('reqs',[]),c0=store.get('chats',{}),b0=store.get('blocked',[]);
+ const f=(Array.isArray(f0)?f0:[]).filter(real),r=(Array.isArray(r0)?r0:[]).filter(real),b=(Array.isArray(b0)?b0:[]).filter(real),c={};
+ Object.keys(c0||{}).forEach(k=>{if(!SAMPLE_FR.includes(k))c[k]=c0[k]});
+ Object.assign(st,{friends:f,reqs:r,chats:c,blocked:b,room:null});
+ st.frClean=f.length!==(f0||[]).length||r.length!==(r0||[]).length||b.length!==(b0||[]).length||Object.keys(c).length!==Object.keys(c0||{}).length;}
 const saveFr=()=>{store.set('friends',st.friends);store.set('reqs',st.reqs);store.set('chats',st.chats);store.set('blocked',st.blocked)};
+if(st.frClean&&!sb){st.frClean=false;saveFr()}
 const fr=id=>st.friends.find(f=>f.id===id);
 const av=(f,on)=>`<span class="av" style="background:${f.hue}" aria-hidden="true">${esc(f.name[0])}${on&&f.on?'<span class="dot"></span>':''}</span>`;
 const clock=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
@@ -1010,20 +1016,18 @@ function photoResize(file,cb){const r=new FileReader();r.onload=()=>{const img=n
 /* ---------- Friends ---------- */
 const NOTE_SHARE=Object.keys(SUB).flatMap(k=>[[k,'notes','Notes'],[k,'summary','Lesson summary']]);
 function friends(){
- const last=id=>{const c=st.chats[id];return c&&c.length?c[c.length-1]:null};
- return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div>
- <div class="row" style="gap:8px"><button class="thm" data-search aria-label="Search friends" aria-expanded="false">${ic('search',20)}</button><button class="btn b-navy" data-invite>${ic('share',18)} Invite friends</button></div></div>
- <div id="fsearch" hidden><label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;height:50px">${ic('search',18)}<input id="fq" type="search" placeholder="Search your friends" aria-label="Search your friends" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;height:100%"></label></div>
- ${st.reqs.length?`<a href="#notifications" class="card row between" style="text-decoration:none;padding:14px 18px"><span class="row">${ic('bell',20)} <span>${st.reqs.length} friend request${st.reqs.length>1?'s':''} waiting</span></span><span class="small" style="font-weight:600">View ›</span></a>`:''}
- <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">My friends</h2><span class="small muted">${st.friends.filter(f=>f.on).length} online</span></div>
-  ${st.friends.length?`<div class="list" id="flist">${st.friends.map(f=>{const l=last(f.id);return `<div class="li frow" data-name="${esc(f.name.toLowerCase())}"><a href="#chat-${f.id}" class="row" style="flex:1;flex-wrap:nowrap;text-decoration:none;border:0;padding:0;min-height:0;justify-content:flex-start">${av(f,1)}<span style="min-width:0"><strong>${esc(f.name)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l?esc(l.note?'Shared notes: '+l.note.title:l.t):esc(f.note)}</span></span></a>
-  <span class="row" style="flex:none;gap:6px"><a class="btn b-ghost" href="#chat-${f.id}" style="min-height:40px;padding:0 14px">Chat</a><a class="btn b-navy desk" href="#study-${f.id}" style="min-height:40px;padding:0 14px">Study together</a></span></div>`}).join('')}</div><p class="small muted" id="fnone" hidden style="padding:8px 2px">No friends match that name.</p>`:`<p class="small muted">No friends yet. Tap “Invite friends” to add classmates.</p>`}</section>
- <section class="card" style="background:var(--off)"><h2 style="font-size:18px;margin-bottom:6px">Stay safe</h2><p class="small muted">Only accept people you know from school or class. Never share your phone number, address or passwords in chat. You can block or report anyone from their chat.</p></section>
- <p class="tiny muted">Sample friends for the prototype. Messages stay on this device.</p>`);
+ return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div></div>
+ <section class="card" style="text-align:center;padding:36px 22px">
+  <div style="display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:14px">${ic('users',30)}</div>
+  <span class="pill" style="background:var(--cream);color:var(--creamink)">Coming soon</span>
+  <h2 style="font-size:22px;margin:12px 0 8px">Study with your classmates</h2>
+  <p class="muted" style="max-width:46ch;margin:0 auto 18px">Soon you'll be able to add friends from your class, share notes and study together with a timer. We're building it safely first.</p>
+  <div class="row" style="justify-content:center"><a class="btn b-navy" href="#subjects">Go to My subjects</a><a class="btn b-ghost" href="#home">Home</a></div>
+ </section>`);
 }
 function chat(id){
  const f=fr(id);
- if(!f) return shell('friends',`${backLink('friends','Friends')}<section class="card"><h2 style="font-size:20px">Friend not found</h2><p class="muted small">They may have been removed or blocked.</p></section>`);
+ if(!f) return friends();
  const msgs=st.chats[id]||[];
  return shell('friends',`${backLink('friends','Friends')}
  <section class="card chatcard" style="display:flex;flex-direction:column;gap:14px">
@@ -1035,7 +1039,6 @@ function chat(id){
   <form id="msgf" class="row" style="flex-wrap:nowrap" novalidate data-id="${id}"><button type="button" class="btn b-ghost" data-shareopen aria-label="Share notes" style="padding:0 12px">${ic('share',20)}</button><input class="in" id="msgi" placeholder="Type a message…" autocomplete="off" style="flex:1" aria-label="Message"><button class="btn b-navy" aria-label="Send" style="padding:0 14px">${ic('send',20)}</button></form>
  </section>`);
 }
-const REPLIES=['Nice, thanks!','Okay, let\'s do it 👍','I\'ll read it tonight.','Can you explain the second part?','Got it!','Let\'s study together at 7?'];
 function study(id){
  const f=fr(id);
  if(!f) return chat(id);
@@ -1056,17 +1059,17 @@ function study(id){
 }
 let tick=null;
 function runTimer(){clearInterval(tick);if(!st.room?.run)return;tick=setInterval(()=>{const r=st.room;if(!r||!r.run){clearInterval(tick);return}r.left--;const el=document.getElementById('tmr');if(r.left<=0){r.run=false;r.left=0;clearInterval(tick);logAct('study','Finished a 25-minute study session with '+fr(r.id).name);toast('Session done! Take a 5-minute break.');if(location.hash==='#study-'+r.id)rerender();return}if(el)el.textContent=String(Math.floor(r.left/60)).padStart(2,'0')+':'+String(r.left%60).padStart(2,'0')},1000)}
-function sendMsg(id,m){(st.chats[id]=st.chats[id]||[]).push({...m,f:'me',at:Date.now()});saveFr();rerender();const f=fr(id);if(f&&f.on)setTimeout(()=>{st.chats[id].push({f:'them',t:REPLIES[Math.floor(Math.random()*REPLIES.length)],at:Date.now()});saveFr();if(location.hash==='#chat-'+id)rerender()},1600)}
+function sendMsg(id,m){(st.chats[id]=st.chats[id]||[]).push({...m,f:'me',at:Date.now()});saveFr();rerender()}
 
 const notifCount=()=>st.reqs.length;
 function notifications(){
  const ago2=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':(Math.round(m/1440)===1?'1 day ago':Math.round(m/1440)+' days ago')};
  const msgs=st.friends.map(f=>({f,m:(st.chats[f.id]||[]).filter(x=>x.f==='them').slice(-1)[0]})).filter(x=>x.m).sort((a,b)=>b.m.at-a.m.at);
  return shell('notifications',`<div class="top"><div><span class="muted small">Stay updated</span><h1>Notifications</h1></div></div>
- <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests ${st.reqs.length?`<span class="badge" style="margin-left:6px;vertical-align:middle">${st.reqs.length}</span>`:''}</h2>
-  ${st.reqs.length?`<div class="list">${st.reqs.map(r=>`<div class="li"><span class="row" style="flex-wrap:nowrap;flex:1">${av(r)}<span><strong>${esc(r.name)}</strong><span class="small muted" style="display:block">${esc(r.note)}</span></span></span><span class="row" style="flex:none;gap:6px"><button class="btn b-navy" data-accept="${r.id}" style="min-height:40px;padding:0 14px">Accept</button><button class="btn b-ghost" data-decline="${r.id}" style="min-height:40px;padding:0 12px">Decline</button></span></div>`).join('')}</div>`:`<p class="small muted">No new friend requests.</p>`}</section>
- <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2>
-  ${msgs.length?`<div class="list">${msgs.map(({f,m})=>`<a href="#chat-${f.id}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av(f,1)}<span style="min-width:0"><strong>${esc(f.name)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.t||'Shared notes')}</span></span></span><span class="tiny muted" style="flex:none">${ago2(m.at)}</span></a>`).join('')}</div>`:`<p class="small muted">No messages yet.</p>`}</section>
+ ${st.reqs.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests ${st.reqs.length?`<span class="badge" style="margin-left:6px;vertical-align:middle">${st.reqs.length}</span>`:''}</h2>
+  ${st.reqs.length?`<div class="list">${st.reqs.map(r=>`<div class="li"><span class="row" style="flex-wrap:nowrap;flex:1">${av(r)}<span><strong>${esc(r.name)}</strong><span class="small muted" style="display:block">${esc(r.note)}</span></span></span><span class="row" style="flex:none;gap:6px"><button class="btn b-navy" data-accept="${r.id}" style="min-height:40px;padding:0 14px">Accept</button><button class="btn b-ghost" data-decline="${r.id}" style="min-height:40px;padding:0 12px">Decline</button></span></div>`).join('')}</div>`:''}</section>`:''}
+ ${msgs.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2>
+  ${msgs.length?`<div class="list">${msgs.map(({f,m})=>`<a href="#chat-${f.id}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av(f,1)}<span style="min-width:0"><strong>${esc(f.name)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.t||'Shared notes')}</span></span></span><span class="tiny muted" style="flex:none">${ago2(m.at)}</span></a>`).join('')}</div>`:''}</section>`:''}
  <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Updates</h2><div class="list">
   <a href="#maths-games"><span class="row" style="flex-wrap:nowrap">${ic('game',22)}<span><strong>New game in Maths</strong><span class="small muted" style="display:block">Try “Formula match” in the Maths Games tab.</span></span></span><span class="tiny muted" style="flex:none">Today</span></a>
   <a href="#home"><span class="row" style="flex-wrap:nowrap">${ic('notes',22)}<span><strong>Today's plan is ready</strong><span class="small muted" style="display:block">Four short tasks, about 35 minutes.</span></span></span><span class="tiny muted" style="flex:none">Today</span></a>
