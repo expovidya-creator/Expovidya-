@@ -256,7 +256,8 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .reel.play .a-draw{animation:rdraw 1.4s ease forwards}.reel.play .a-drop path{animation:rdrop 2.4s ease-in infinite}.reel.play .a-bub>g{animation:rbub 4s ease-in-out infinite}
 .reel.play .a-ship{animation:rship 8.5s ease-in-out forwards}.reel.play .a-plant{animation:rplant 1.8s cubic-bezier(.3,1.3,.5,1) forwards}
 .reel.paused *{animation-play-state:paused!important}
-.vreel{background:#000}.vreel .rposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;transition:opacity .35s;background:#000}.vreel.ready .rposter{opacity:0}.vreel .rspin{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:rspin .8s linear infinite;z-index:2;pointer-events:none}.vreel.ready .rspin,.vreel.paused .rspin{display:none}@keyframes rspin{to{transform:rotate(360deg)}}.vreel::after{height:38%}.vreel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:0}.vreel .rpill{background:#E4572E!important;color:#fff!important}
+.vreel{background:#000}.vreel .rposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;transition:opacity .35s;background:#000}.vreel.ready .rposter{opacity:0}.vreel .rspin{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:rspin .8s linear infinite;z-index:2;pointer-events:none}.vreel.ready .rspin,.vreel.paused .rspin{display:none}@keyframes rspin{to{transform:rotate(360deg)}}.vreel::after{height:38%}.vreel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:0}.vreel.needtap iframe{pointer-events:auto;z-index:3}.vreel.needtap .rposter,.vreel.needtap .rspin{display:none}.vreel.needtap::before{content:'Tap the video to play';position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;z-index:4;pointer-events:none;white-space:nowrap}
+.vreel .rpill{background:#E4572E!important;color:#fff!important}
 @keyframes rgrow{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}@keyframes rfade{to{opacity:1}}@keyframes rpop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @keyframes rdraw{to{stroke-dashoffset:0}}@keyframes rdrop{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(300px)}}
 @keyframes rbub{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
@@ -314,6 +315,10 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .kcov.on~* .keq i,.kpl.on .keq i{animation:keq .9s ease-in-out infinite alternate}.keq i:nth-child(2){animation-delay:.3s!important}.keq i:nth-child(3){animation-delay:.6s!important}
 @keyframes keq{from{height:3px}to{height:14px}}
 @media(max-width:760px){.kpl{grid-template-columns:1fr;gap:16px}.kcov{max-width:min(300px,21vh)}.kctl>.tiny{display:none}.kpl{padding:16px}.kbtns{gap:12px}.kbtn{width:48px;height:48px}.kplay{width:68px;height:68px}}
+.list .li a.calb,.list .li a.tlink{min-height:0;padding:0;border:0;border-radius:10px}.list .li a.calb{border:1px solid var(--line);width:38px;height:38px;justify-content:center}.list .li a.tlink{padding:6px 4px}.rmb{min-height:40px;padding:0 10px;font-size:13px}@media(max-width:600px){.rmb .dlt{display:none}}
+.hchips{margin-bottom:14px}.hthread{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;padding:4px 2px 12px}.hmsg{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.5}.hmsg.me{align-self:flex-end;background:#111215;color:#fff;border-bottom-right-radius:6px}.hmsg.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:6px}.hans{white-space:pre-line}.hsrc{font-size:12px;color:var(--muted,#6B7280);margin:8px 0 6px;line-height:1.4}.hask{display:flex;gap:8px;align-items:flex-end;margin-top:6px}.hask textarea{flex:1;min-height:52px;height:52px;resize:none;padding-top:14px}.hthread{position:relative}.hask .btn{flex:none;padding:0 16px;min-height:52px}.hmore summary{cursor:pointer;font-size:13px;font-weight:600;margin-top:10px}
+.soon{margin-left:auto;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:999px;background:var(--cream);color:var(--creamink);flex:none}
+.calb{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;color:var(--ink);border:1px solid var(--line);background:var(--card)}.calb:hover{background:var(--soft)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -356,7 +361,7 @@ async function cloudStart(){
   if(session){const rec=sessionStorage.getItem('ev-recover');
    if(rec){sessionStorage.removeItem('ev-recover');await afterLogin(session.user,'newpw');return}
    if(sessionStorage.getItem('ev-synced')!==session.user.id||store.get('owner',null)!==session.user.id){await afterLogin(session.user,(location.hash||'#home').slice(1)||'home');return}
-   sbUid=session.user.id;st.user={...sbToUser(session.user),...(st.user?.id===session.user.id?{name:st.user.name}:{})};store.set('user',st.user);if(st.frClean){st.frClean=false;saveFr()}}
+   sbUid=session.user.id;st.user={...sbToUser(session.user),...(st.user?.id===session.user.id?{name:st.user.name}:{})};store.set('user',st.user);if(st.frClean){st.frClean=false;saveFr()}ensureUsername().then(()=>frLoad(true)).catch(()=>{})}
   else if(st.user){st.user=null;store.set('user',null)}
  }catch(e){console.warn('ExpoVidya:',e)}
  render();
@@ -373,7 +378,7 @@ function logo(onDark=false,size=30,word=true){
 }
 
 /* ---------- Icons ---------- */
-const I={download:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+const I={plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v4M10 15h4"/>',chat:'<path d="M5 18l-1.5 3L8 19.5c1.2.3 2.6.5 4 .5 4.97 0 9-3.36 9-7.5S16.97 5 12 5 3 8.36 3 12.5c0 2.1 1 4 2.7 5.4z"/>',download:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
  book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>',
  game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M17.5 13.5h.01"/>',
@@ -591,7 +596,7 @@ const NAV=[['home','Home','home'],['subjects','My subjects','book'],['mini','Min
 const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['profile','Profile','user']];
 function shell(active,body){
  return `<div class="app"><aside class="side"><a href="#home" style="text-decoration:none;padding:0 8px">${logo(true,32)}</a>
-  <nav class="nav" aria-label="Main">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${ic(n[2],20)}${n[1]}${n[0]==='notifications'&&notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a>`).join('')}</nav>
+  <nav class="nav" aria-label="Main">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${ic(n[2],20)}${n[1]}${n[0]==='notifications'&&notifCount()?`<span class="badge">${notifCount()}</span>`:''}${n[0]==='stream'?'<span class="soon">Soon</span>':''}</a>`).join('')}</nav>
   ${examCard()}
   <button class="btn b-ghost" data-tt>${ic(isDark()?'sun':'moon',18)} Dark mode: ${isDark()?'On':'Off'}</button>
   <a href="#logout" class="btn b-ghost">${ic('out',18)} Log out</a></aside>
@@ -613,22 +618,55 @@ const backLink=(h,t)=>`<a href="#${h}" class="row small muted" style="text-decor
 function home(){
  const name=st.user?.name||'there';
  const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
- const plan=[['Science: read notes — Chemical reactions','15 min','science-notes'],['Maths: Real numbers test','10 min','maths-tests'],['Play: Label the human eye','3 min','science-games'],['Social: lesson summary — Advent of Europeans','8 min','social-summary']];
- const pd=st.plan.filter(Boolean).length;
  return shell('home',`<div class="top"><div><span class="muted small">${gr}</span><h1>Hi ${esc(name)}, let's learn something today</h1></div>
  <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div></div>
  <section class="card"><div class="row between" style="margin-bottom:14px"><h2 style="font-size:20px">Continue learning</h2><a href="#subjects" class="small" style="font-weight:600">All subjects</a></div>
  <div class="grid g3">${['science','maths','social'].map(k=>subjCard(k)).join('')}</div></section>
  <div class="grid g2">
-  <section class="card"><div class="row between"><h2 style="font-size:20px">Today's plan</h2><span class="pill" style="background:var(--cream);color:var(--creamink)">${pd} of 4 done</span></div>
-  <div class="list" style="margin-top:14px">${plan.map((p,i)=>`<div class="li" style="background:var(--soft);border:0"><label class="row" style="flex:1;flex-wrap:nowrap;cursor:pointer"><input type="checkbox" data-plan="${i}" ${st.plan[i]?'checked':''} style="width:22px;height:22px;accent-color:#111215;flex:none"><span style="${st.plan[i]?'text-decoration:line-through;opacity:.6':''}">${p[0]}</span></label><a href="#${p[2]}" class="tiny" style="font-weight:600;flex:none">${p[1]} ›</a></div>`).join('')}</div></section>
+  ${planCard()}
   <section class="card" style="background:#111215;color:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px"><span class="pill" style="background:#C9CED6;color:#111215;align-self:flex-start">Memory game</span><h2 style="font-size:22px">5 new Science games</h2><p style="color:#E5E7EB" class="small">Label the eye and the heart, balance equations, a 60-second speed quiz, Sort it and Lab detective.</p><a class="btn" href="#science-games" style="margin-top:auto;background:#fff;color:#111215">Play now</a></section>
  </div>
+ ${remCard()}
  <div class="grid g2">
   <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
   <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Previous year papers</h2><a href="#papers" class="small" style="font-weight:600">See all</a></div><div class="list">${PAPERS.filter(p=>p.v==='A').slice(0,3).map(p=>`<a href="#papers"><span><strong>${p.s}</strong> · ${p.y}</span><span class="tiny muted">Question paper</span></a>`).join('')}</div></section>
  </div>`);
 }
+/* ---------- Today's plan (editable) + reminders with Google Calendar ---------- */
+const PLAN0=[['Science: read notes — Chemical reactions',15,'science-notes'],['Maths: Real numbers test',10,'maths-tests'],['Play: Label the human eye',3,'science-games'],['Social: lesson — Advent of Europeans',8,'social-summary']];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function loadTasks(){let t=store.get('tasks',null);
+ if(!Array.isArray(t)){const old=store.get('plan',[]);t=PLAN0.map((p,i)=>({id:'d'+i,t:p[0],min:p[1],href:p[2],at:'',done:!!old[i]}));store.set('tasksDay',new Date().toDateString())}
+ const today=new Date().toDateString();if(store.get('tasksDay','')!==today){t.forEach(x=>x.done=false);store.set('tasksDay',today);store.set('tasks',t)}
+ return t}
+st.tasks=loadTasks();st.rems=store.get('rems',[]);
+const saveTasks=()=>store.set('tasks',st.tasks),saveRems=()=>store.set('rems',st.rems);
+const tasksDone=()=>st.tasks.filter(x=>x.done).length;
+const p2=n=>String(n).padStart(2,'0');
+const gStamp=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';
+const gDay=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
+/* Opens Google Calendar with the event filled in; the student taps Save there (no sign-in to ExpoVidya needed). */
+function gcal(title,date,time,mins,details){const d=date?new Date(date+'T'+(time||'00:00')):new Date();let dates;
+ if(time){if(!date){const [h,m]=time.split(':');d.setHours(+h,+m,0,0)}const e=new Date(d.getTime()+(mins||30)*6e4);dates=gStamp(d)+'/'+gStamp(e)}
+ else{d.setHours(0,0,0,0);const e=new Date(d.getTime()+864e5);dates=gDay(d)+'/'+gDay(e)}
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+dates+'&ctz=Asia%2FKolkata&details='+encodeURIComponent(details||'Study reminder from ExpoVidya')}
+const calBtn=(url,label)=>`<a class="calb" href="${url}" target="_blank" rel="noopener" aria-label="${esc(label)}" title="Add to Google Calendar">${ic('cal',18)}</a>`;
+const t12=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return (h%12||12)+':'+p2(m)+(h<12?' am':' pm')};
+function planCard(){const T=st.tasks,n=T.length,d=tasksDone();
+ if(st.planEdit)return `<section class="card"><form id="plf" novalidate><div class="row between"><h2 style="font-size:20px">Edit today's plan</h2><span class="tiny muted">${n} task${n===1?'':'s'}</span></div>
+  <div class="list" id="plist" style="margin-top:14px">${T.map(x=>planRow(x)).join('')}</div>
+  <button type="button" class="btn b-ghost" data-addtask style="margin-top:10px;width:100%">${ic('plus',18)} Add a task</button>
+  <p class="err" id="ple" role="alert"></p>
+  <div class="row" style="margin-top:8px"><button class="btn b-navy">Save plan</button><button type="button" class="btn b-ghost" data-planedit>Cancel</button></div></form></section>`;
+ return `<section class="card"><div class="row between"><h2 style="font-size:20px">Today's plan</h2><span class="row" style="gap:8px"><span class="pill" style="background:var(--cream);color:var(--creamink)">${d} of ${n} done</span><button class="btn b-ghost" data-planedit style="min-height:36px;padding:0 12px">${ic('edit',16)} Edit</button></span></div>
+  ${n?`<div class="list" style="margin-top:14px">${T.map(x=>`<div class="li" style="background:var(--soft);border:0;gap:8px"><label class="row" style="flex:1;flex-wrap:nowrap;cursor:pointer;min-width:0"><input type="checkbox" data-task="${x.id}" ${x.done?'checked':''} style="width:22px;height:22px;accent-color:#111215;flex:none"><span style="min-width:0;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}${x.at?`<span class="tiny muted" style="display:block">${t12(x.at)}</span>`:''}</span></label>
+   <span class="row" style="flex:none;gap:4px">${x.href?`<a href="#${x.href}" class="tiny tlink" style="font-weight:600">${x.min?x.min+' min ':'Open '}›</a>`:x.min?`<span class="tiny muted">${x.min} min</span>`:''}${calBtn(gcal('ExpoVidya: '+x.t,'',x.at,x.min||30),'Add “'+x.t+'” to Google Calendar')}</span></div>`).join('')}</div>`:`<p class="small muted" style="margin-top:12px">No tasks yet. Tap Edit to plan your day.</p>`}</section>`}
+function planRow(x){return `<div class="li prow" data-id="${x.id}" style="background:var(--soft);border:0;gap:8px;flex-wrap:wrap"><input class="in" data-ptext value="${esc(x.t)}" placeholder="What will you study?" aria-label="Task" maxlength="80" style="flex:1 1 180px;min-height:44px"><input class="in" type="time" data-ptime value="${esc(x.at||'')}" aria-label="Time (optional)" style="flex:0 0 118px;min-height:44px"><input class="in" type="number" data-pmin value="${x.min||''}" min="1" max="240" placeholder="min" aria-label="Minutes" style="flex:0 0 76px;min-height:44px"><input type="hidden" data-phref value="${esc(x.href||'')}"><button type="button" class="btn b-ghost" data-deltask aria-label="Delete task" style="min-height:44px;padding:0 12px">${ic('trash',18)}</button></div>`}
+function remCard(){const R=[...st.rems].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),today=new Date().toISOString().slice(0,10);
+ return `<section class="card"><div class="row between" style="margin-bottom:6px"><h2 style="font-size:20px">Important reminders</h2><span class="tiny muted">Exams, tests, homework</span></div>
+ <p class="small muted" style="margin-bottom:12px">Add a date to remember, then tap ${ic('cal',14)} to save it in your Google Calendar so your phone reminds you.</p>
+ ${R.length?`<div class="list" style="margin-bottom:14px">${R.map(r=>{const past=r.date<today;return `<div class="li" style="background:var(--soft);border:0;gap:8px${past?';opacity:.55':''}"><span style="min-width:0;flex:1"><strong>${esc(r.t)}</strong><span class="tiny muted" style="display:block">${new Date(r.date+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${r.time?' · '+t12(r.time):''}${past?' · done':''}</span></span><span class="row" style="flex:none;gap:4px"><a href="${gcal('ExpoVidya: '+r.t,r.date,r.time,60,'Reminder saved from ExpoVidya')}" target="_blank" rel="noopener" class="btn b-ghost rmb" aria-label="Add to Google Calendar">${ic('cal',16)}<span class="dlt"> Google Calendar</span></a><button class="btn b-ghost" data-delrem="${r.id}" aria-label="Delete reminder" style="min-height:40px;padding:0 10px">${ic('trash',16)}</button></span></div>`}).join('')}</div>`:''}
+ <form id="rmf" class="row" style="gap:8px;align-items:flex-end" novalidate><label class="fl" style="flex:1 1 200px;margin:0">What<input class="in" id="rm-t" maxlength="80" placeholder="e.g. Science unit test"></label><label class="fl" style="flex:0 1 150px;margin:0">Date<input class="in" type="date" id="rm-d" min="${today}"></label><label class="fl" style="flex:0 1 120px;margin:0">Time<input class="in" type="time" id="rm-h"></label><button class="btn b-navy" style="flex:0 0 auto">${ic('plus',18)} Add</button></form><p class="err" id="rme" role="alert"></p></section>`}
 function subjCard(k){
  const s=SUB[k],p=prog(k);
  return `<a class="subj" href="#${k}"><div class="hd" style="background:${s.color}"><span class="pill" style="background:#fff;color:#111215;align-self:flex-start">${s.chapters.length} chapters</span><h3 style="font-size:22px">${s.name}</h3></div>
@@ -857,30 +895,76 @@ function papers(){
  const subs=[...new Set(PAPERS.map(p=>p.s))];
  const pb='min-height:40px;padding:0 12px;font-size:13px';
  return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board · SSLC</span><h1>Previous year papers</h1></div></div>
- <section class="card"><h2 style="font-size:18px;margin-bottom:4px">2025 · Exam 1 (March/April)</h2><p class="muted small" style="margin-bottom:14px">Real board question papers. <strong>Version A</strong> is for fresh students, <strong>B</strong> for repeaters. Open one to practise, or download it to use offline. Step-by-step solutions are coming soon.</p>
- ${subs.map(sb=>{const ps=PAPERS.filter(p=>p.s===sb);return `<div style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="dotc" style="background:${SCOL(ps[0].k)};flex:none"></span>${esc(sb)} <span class="tiny muted" style="font-weight:500">Code ${ps[0].c}</span></h3><div class="list">${ps.map(p=>`<div class="li" style="background:var(--card)"><span style="min-width:0"><strong>Version ${p.v}</strong> · ${p.who}<span class="tiny muted" style="display:block">${p.d} · ${p.m} marks</span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-ghost" href="${p.url}" target="_blank" rel="noopener" style="${pb}">Open</a><a class="btn b-navy dlb" href="${p.url}" download aria-label="Download ${esc(sb)} paper version ${p.v}" style="${pb}">${ic('download',16)}<span class="dlt"> Download</span></a></span></div>`).join('')}</div></div>`}).join('')}
+ <section class="card"><h2 style="font-size:18px;margin-bottom:4px">2025 · Exam 1 (March/April)</h2><p class="muted small" style="margin-bottom:14px">Real board question papers. <strong>Version A</strong> is for fresh students, <strong>B</strong> for repeaters. Open one to practise. Step-by-step solutions are coming soon.</p>
+ ${subs.map(sb=>{const ps=PAPERS.filter(p=>p.s===sb);return `<div style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="dotc" style="background:${SCOL(ps[0].k)};flex:none"></span>${esc(sb)} <span class="tiny muted" style="font-weight:500">Code ${ps[0].c}</span></h3><div class="list">${ps.map(p=>`<div class="li" style="background:var(--card)"><span style="min-width:0"><strong>Version ${p.v}</strong> · ${p.who}<span class="tiny muted" style="display:block">${p.d} · ${p.m} marks</span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="${p.url}" target="_blank" rel="noopener" style="${pb}">Open paper</a></span></div>`).join('')}</div></div>`}).join('')}
  <p class="tiny muted">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC 2025 Exam 1.</p></section>`);
 }
 function stream(){
- const S=[['Science','You enjoy how things work, experiments, numbers and problem solving.','Engineering, medicine, research, technology','var(--sci)'],['Commerce','You like money, business, accounts and how markets work.','CA, CS, BCom, BBA, banking, business','var(--mat)'],['Arts / Humanities','You love history, people, languages, writing and society.','Law, journalism, teaching, civil services, design','var(--soc)']];
- return shell('stream',`<div class="top"><div><span class="muted small">After Class 10</span><h1>Which stream suits you?</h1></div></div>
- <p class="muted" style="max-width:62ch">There's no single right answer. Pick what you enjoy and can keep doing for years — marks alone shouldn't decide.</p>
- <div class="grid g3">${S.map(s=>`<section class="card"><span class="pill" style="background:color-mix(in srgb,${s[3]} 14%,transparent);color:${s[3]}">${s[0]}</span><p style="margin:12px 0">${s[1]}</p><p class="small muted"><strong>Can lead to:</strong> ${s[2]}</p></section>`).join('')}</div>
- <section class="card"><h2 style="font-size:18px">Still not sure?</h2><p class="muted small" style="margin:6px 0 14px">A short quiz to help you choose is coming soon. Until then, ask us.</p><a class="btn b-navy" href="#help">Ask a question</a></section>`);
+ return shell('stream',`<div class="top"><div><span class="muted small">After Class 10</span><h1>Stream guide</h1></div></div>
+ <section class="card" style="text-align:center;padding:36px 22px">
+  <div style="display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:14px">${ic('compass',30)}</div>
+  <div><span class="pill" style="background:var(--cream);color:var(--creamink)">Coming soon</span></div>
+  <h2 style="font-size:22px;margin:12px 0 8px">Science, Commerce or Arts?</h2>
+  <p class="muted" style="max-width:46ch;margin:0 auto 18px">A guide and a short quiz to help you choose your stream after Class 10 are on the way.</p>
+  <div class="row" style="justify-content:center"><a class="btn b-navy" href="#subjects">Go to My subjects</a><a class="btn b-ghost" href="#home">Home</a></div>
+ </section>`);
 }
-function help(){
- return shell('help',`<div class="top"><div><span class="muted small">We're here to help</span><h1>Help and doubts</h1></div></div>
- <div class="grid g2" style="align-items:start">
- <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Ask a doubt</h2><form class="f" id="hf" style="width:100%" novalidate>
-  <label class="fl">Subject<select class="in" id="hs"><option>Science</option><option>Maths</option><option>Social Science</option><option>App problem</option></select></label>
-  <label class="fl">Your question<textarea class="in" id="hq" placeholder="Type your doubt here…"></textarea></label>
-  <div class="err" id="her" role="alert"></div><button class="btn b-navy">Send</button></form></section>
- <section class="card"><h2 style="font-size:20px;margin-bottom:8px">Contact</h2><p class="muted small">Email us at <strong>hello@expovidya.com</strong>. We reply within two days.</p>
- <h3 style="font-size:17px;margin:18px 0 4px">Common questions</h3>
+/* ---------- Help: Academic questions (instant answers from our notes) + Student helpline ---------- */
+const HSUB=[['science','Science'],['maths','Maths'],['social','Social Science']];
+st.hsub=store.get('hsub','science');st.hqa=[];
+function help(tab='academic'){
+ const tabs=`<nav class="ltabs" aria-label="Help sections"><a href="#help" class="${tab==='academic'?'on':''}">Academic questions</a><a href="#help-line" class="${tab==='line'?'on':''}">Student helpline</a></nav>`;
+ const top=`<div class="top"><div><span class="muted small">We're here to help</span><h1>Help</h1></div></div>`;
+ if(tab==='line')return shell('help',top+tabs+`<section class="card" style="text-align:center;padding:36px 22px">
+  <div style="display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:14px">${ic('help',30)}</div>
+  <div><span class="pill" style="background:var(--cream);color:var(--creamink)">Coming soon</span></div>
+  <h2 style="font-size:22px;margin:12px 0 8px">Student helpline</h2>
+  <p class="muted" style="max-width:46ch;margin:0 auto 18px">Soon you'll be able to talk to us about the app, exam stress, study plans and anything else that worries you.</p>
+  <a class="btn b-navy" href="#help">Ask a subject question</a></section>`);
+ const k=st.hsub,name=HSUB.find(x=>x[0]===k)[1],cov=k==='science'?'all 13 chapters':'Chapter 1 so far';
+ return shell('help',top+tabs+`<section class="card"><h2 style="font-size:20px;margin-bottom:4px">Ask a subject question</h2>
+  <p class="small muted" style="margin-bottom:12px">1. Pick the subject. 2. Type your doubt. You get the answer straight away from ExpoVidya notes and lessons, with the page where it is.</p>
+  <div class="chips hchips" role="group" aria-label="Subject">${HSUB.map(([v,l])=>`<button data-hsub="${v}" class="${v===k?'on':''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>
+  <div class="hthread" id="hthread" aria-live="polite">${st.hqa.filter(x=>x.k===k).map(hqaHtml).join('')||`<p class="small muted hempty">Ask anything from ${name} (${cov}). For example: ${esc(HEX[k])}</p>`}</div>
+  <form id="hf" class="hask" novalidate><textarea class="in" id="hq" rows="2" maxlength="400" placeholder="Type your question…" aria-label="Your question"></textarea><button class="btn b-navy" aria-label="Send">${ic('send',20)}</button></form>
+  <div class="err" id="her" role="alert"></div></section>
+ <section class="card"><h3 style="font-size:17px;margin-bottom:4px">Common questions</h3>
  <details><summary>How do I mark a chapter done?</summary><p>Open a subject and tap "Mark done" next to the chapter.</p></details>
  <details><summary>Where are the videos?</summary><p>Social Science Chapter 1 (The Advent of Europeans to India) already has a full video lesson under Social Science → Videos. More videos are being made and will appear under Videos in each subject.</p></details>
- <details><summary>Can I study in Kannada?</summary><p>Kannada audio lessons have started — open Kannada in My subjects. More poems and stories are coming soon.</p></details></section></div>`);
+ <details><summary>Can I study in Kannada?</summary><p>Kannada audio lessons have started — open Kannada in My subjects. More poems and stories are coming soon.</p></details>
+ <details><summary>Where do the answers come from?</summary><p>Only from ExpoVidya's own notes and lessons. Each answer shows the chapter, the section and the page number in the downloadable PDF notes, so you can check it.</p></details></section>`);
 }
+const HEX={science:'Why is the small intestine long?',maths:'How do you find the HCF using prime factors?',social:'Who discovered the sea route to India?'};
+const HSTOP=new Set('a an the is are was were be been being of to in on at for by with from and or as it its this that these those what which who whom whose why how when where do does did can could should would will shall may might must explain define describe write give state name mention list tell me about i we you he she they their there here than then also any some into out up down over under between both each other such only own same so too very just not no yes please answer question meant mean called term'.split(' '));
+const hstem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>5&&w.endsWith('ing')?w.slice(0,-3):w.length>4&&w.endsWith('ed')?w.slice(0,-2):w.length>4&&w.endsWith('es')&&!w.endsWith('ses')?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+const htok=t=>(String(t).replace(/√/g,' root ').toLowerCase().normalize('NFKD').replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).match(/[a-z0-9]+/g)||[]).filter(w=>!HSTOP.has(w)&&(w.length>1||/\d/.test(w))).map(hstem);
+let HIX=null,HIXp=null;
+function hixLoad(){if(HIX)return Promise.resolve(HIX);if(HIXp)return HIXp;
+ HIXp=fetch('content/help/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const by={};
+  const secs={};j.items.forEach((e,i)=>{e._i=i;if(e.k==='p'){const key=e.s+'|'+e.ch+'|'+e.tab+'|'+e.sec;(secs[key]=secs[key]||[]).push(e);e._sec=secs[key]}const q=htok(e.q),a=htok(e.a),x=htok(e.sec+' '+e.cn);const tf={};q.forEach(w=>tf[w]=(tf[w]||0)+2);a.forEach(w=>tf[w]=(tf[w]||0)+1);x.forEach(w=>tf[w]=(tf[w]||0)+(e.k==='p'?1.5:.4));
+   e._tf=tf;e._qs=new Set(q);e._len=q.length*2+a.length+1;(by[e.s]=by[e.s]||[]).push(e)});
+  Object.values(by).forEach(L=>{const df={};L.forEach(e=>Object.keys(e._tf).forEach(w=>df[w]=(df[w]||0)+1));const N=L.length,avg=L.reduce((s,e)=>s+e._len,0)/N;L._idf=w=>Math.log(1+(N-(df[w]||0)+.5)/((df[w]||0)+.5));L._avg=avg});
+  HIX=by;return by}).catch(e=>{HIXp=null;throw e});return HIXp}
+function hixSearch(k,query){const L=HIX[k]||[],Q=[...new Set(htok(query))];if(!Q.length)return[];const longQ=/^\s*(what|explain|describe|why|how|define)\b/i.test(query);
+ const sc=L.map(e=>{let s=0,hit=0;Q.forEach(w=>{const f=e._tf[w];if(!f)return;hit++;s+=L._idf(w)*f*2.2/(f+1.2*(.25+.75*e._len/L._avg))});
+  if(!hit)return null;const W=Q.reduce((a,w)=>a+L._idf(w),0)||1,cov=Q.filter(w=>e._tf[w]).reduce((a,w)=>a+L._idf(w),0)/W,qcov=Q.filter(w=>e._qs.has(w)).reduce((a,w)=>a+L._idf(w),0)/W;
+  s*=(.55+cov);if(e.k==='qa')s*=1+qcov*1.2;if(longQ&&e.a.split(' ').length<6)s*=.35;return{e,s,cov}}).filter(Boolean).sort((a,b)=>b.s-a.s);
+ if(!sc.length)return[];const need=Q.length<=2?.6:.5;return sc.filter(x=>x.cov>=need&&x.s>=sc[0].s*.45).slice(0,3)}
+/* A paragraph answer shows its whole short section (e.g. the definition and the memory trick under one heading). */
+function hsecText(e){const S=e._sec,i=S.indexOf(e);let out=[e],len=e.a.length;for(let d=1;d<S.length&&out.length<4;d++){for(const j of [i-d,i+d]){const x=S[j];if(x&&len+x.a.length<900){out.push(x);len+=x.a.length}}}return out.sort((a,b)=>a._i-b._i).map(x=>esc(x.a)).join('\n\n')}
+const hsrc=e=>{const subj=SUB[e.s]?.name||'';const pg=(e.pg||[]).map(p=>p[0]+' page '+p[1]).join(', ');
+ return `Source: ExpoVidya ${subj} ${e.tab} — Chapter ${e.ch}, ${esc(e.cn)}${e.sec?' · “'+esc(e.sec)+'”':''}${pg?' · '+esc(pg):''}`};
+function hqaHtml(x){const me=`<div class="hmsg me">${esc(x.q)}</div>`;
+ if(x.wait)return me+`<div class="hmsg bot"><span class="rspin" style="position:static;display:inline-block;width:18px;height:18px;border-width:2px;vertical-align:middle"></span> Looking in the notes…</div>`;
+ if(x.err)return me+`<div class="hmsg bot">Couldn't open the notes right now. Check your internet and try again.</div>`;
+ if(!x.r.length)return me+`<div class="hmsg bot"><strong>I couldn't find this in our ${esc(SUB[x.k].name)} notes yet.</strong><p class="small muted" style="margin-top:4px">Try other words, or add the chapter name. ${x.k==='science'?'':'For '+esc(SUB[x.k].name)+' only Chapter 1 is ready so far.'}</p></div>`;
+ const [b,...more]=x.r,e=b.e;
+ return me+`<div class="hmsg bot">${e.k==='qa'?`<span class="tiny muted" style="display:block;margin-bottom:4px">From the notes: “${esc(e.q)}”</span>`:e.sec?`<strong class="small" style="display:block;margin-bottom:4px">${esc(e.sec)}</strong>`:''}<div class="hans">${(e.k==='p'&&e._sec?hsecText(e):esc(e.a)).replace(/\s•\s/g,'\n• ')}</div>
+  <p class="hsrc">(${hsrc(e)})</p><a class="tiny" href="#${e.h}" style="font-weight:600">Open ${esc(SUB[e.s].name)} ${esc(e.tab)} ›</a>
+  ${more.length?`<details class="hmore"><summary>More from the notes (${more.length})</summary>${more.map(m=>`<div style="margin-top:10px">${m.e.k==='qa'?`<strong class="small">${esc(m.e.q)}</strong>`:''}<div class="small">${esc(m.e.a)}</div><p class="hsrc">(${hsrc(m.e)})</p></div>`).join('')}</details>`:''}</div>`}
+function helpAsk(q){const k=st.hsub,x={k,q,wait:true};st.hqa.push(x);if(st.hqa.length>30)st.hqa.shift();rerender();hscroll();
+ hixLoad().then(()=>{x.r=hixSearch(k,q);x.wait=false;logAct('doubt','Asked a '+SUB[k].name+' question')}).catch(()=>{x.err=true;x.wait=false}).finally(()=>{if(location.hash.startsWith('#help')){rerender();hscroll()}})}
+function hscroll(){const t=document.getElementById('hthread');if(!t)return;const me=t.querySelectorAll('.hmsg.me'),q=me[me.length-1];if(q)t.scrollTop=q.offsetTop-t.offsetTop-4}
 function profile(tab='overview'){
  const u=st.user||{},P=prof(),dl=daysLeft();
  const tabs=`<nav class="ltabs" aria-label="Profile sections">${[['profile','Overview'],['profile-goals','Goals'],['profile-account','Settings']].map(([h,l])=>`<a href="#${h}" class="${(h==='profile'?'overview':h.slice(8))===tab?'on':''}">${l}</a>`).join('')}</nav>`;
@@ -906,7 +990,7 @@ const fmtMins=m=>m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'');
 function achievements(){
  const sk=streak(st.log),t=Object.values(st.tests),has=ty=>st.log.some(e=>e.type===ty),best=t.reduce((a,r)=>Math.max(a,r.best),0);
  const subDone=Math.max(...Object.keys(SUB).map(k=>SUB[k].chapters.filter((_,i)=>st.done[k+'-'+i]).length/SUB[k].chapters.length));
- const pd=st.plan.filter(Boolean).length;
+ const pd=tasksDone(),pn=st.tasks.length;
  const B=(name,ok,col,icon,why,how,prog,act)=>({kind:'badge',name,ok,col,icon,why,how,prog,act});
  const list=[
   B('First test',t.length>0,PC.gold,'test','Every big result starts with one small test. This shows you have started practising.','Take any 5-question chapter test.',t.length?'Done':'0 tests taken',['Take a test','#science-tests']),
@@ -917,7 +1001,7 @@ function achievements(){
   B('Game on',has('game'),PC.gold,'game','Games help facts stick in your memory.','Finish any memory game in a subject.',has('game')?'Done':'No game finished yet',['Play a game','#science-games']),
   B('Helpful friend',has('share'),PC.teal,'share','Explaining and sharing with friends helps both of you learn.','Share notes with a friend in chat.',has('share')?'Done':'No notes shared yet',['Open friends','#friends']),
   B('Study buddy',has('study'),PC.plum,'users','Studying together keeps you focused and motivated.','Start a study-together session with a friend.',has('study')?'Done':'No session yet',['Open friends','#friends']),
-  B('Planner',pd===4,PC.coral,'notes','Finishing your plan means you study smart, not just hard.','Tick all 4 tasks in today\'s plan.','Today: '+pd+' of 4 tasks',['Go to today\'s plan','#home'])];
+  B('Planner',pn>0&&pd===pn,PC.coral,'notes','Finishing your plan means you study smart, not just hard.','Tick every task in today\'s plan.','Today: '+pd+' of '+pn+' tasks',['Go to today\'s plan','#home'])];
  Object.keys(SUB).forEach(k=>{const r=st.tests[k],ok=!!r&&r.best>=4;list.push({kind:'cert',k,name:SUB[k].name+' certificate',ok,col:SUBC[k],why:'An official ExpoVidya certificate for strong performance in '+SUB[k].name+'. Save it or share it with your family.',how:'Score 4 or 5 out of 5 in the '+SUB[k].name+' chapter test.',prog:r?'Best so far: '+r.best+'/5':'Test not taken yet',act:ok?['View certificate','#cert-'+k]:['Take the test','#'+k+'-tests']})});
  return list;
 }
@@ -951,7 +1035,7 @@ function profOverview(P){
   <p class="small" style="font-weight:500;margin-bottom:8px">Profile picture</p>
   <div class="row" style="margin-bottom:16px">${AVC.map((c,i)=>`<button type="button" class="avpick ${!P.photo&&P.avatar===i?'on':''}" data-av="${i}" style="background:${c}" aria-label="Avatar colour ${i+1}">${esc((st.user?.name||'S')[0])}</button>`).join('')}
    <label class="btn b-ghost" style="cursor:pointer">${ic('share',18)} Upload photo<input type="file" id="phf" accept="image/*" hidden></label>${P.photo?`<button type="button" class="btn b-ghost" data-rmphoto>Remove photo</button>`:''}</div>
-  <div class="grid g2"><label class="fl">Name<input class="in" id="e-name" value="${esc(st.user?.name||'')}"></label><label class="fl">Username<input class="in" id="e-user" value="${esc(P.username)}"></label>
+  <div class="grid g2"><label class="fl">Name<input class="in" id="e-name" value="${esc(st.user?.name||'')}"></label><label class="fl">Username<input class="in" id="e-user" value="${esc(P.username)}" autocapitalize="none" spellcheck="false" maxlength="21"><span class="tiny muted" id="e-uhint" aria-live="polite">Unique to you · friends find you with it</span></label>
   <label class="fl">Board<select class="in" id="e-board">${['State board','CBSE','ICSE'].map(b=>`<option ${b===P.board?'selected':''}>${b}</option>`).join('')}</select></label><label class="fl">Class<input class="in" value="Class 10" disabled></label>
   <label class="fl">School<input class="in" id="e-school" value="${esc(P.school)}" placeholder="Optional"></label><label class="fl">City<input class="in" id="e-city" value="${esc(P.city)}" placeholder="Optional"></label></div>
   <p class="tiny muted" style="margin:10px 0">School and city are hidden from friends unless you change it in Settings.</p><div class="err" id="epe" role="alert"></div>
@@ -963,7 +1047,7 @@ function profOverview(P){
   ${stat(fmtMins(studyMins(st.log)),'Study time (estimated)',PC.plum,'timer')}
  </div>
  <section class="card"><h2 style="font-size:20px;margin-bottom:16px">Subjects</h2><div class="grid g3 profsubs">${Object.keys(SUB).map(k=>{const p=cprog(d,k),t=st.tests[k];return `<a href="#${k}" class="psub" style="--c:${SUBC[k]};text-decoration:none"><div style="color:var(--ink)">${ring(p,SUBC[k],96)}</div><div><h3 style="font-size:17px">${SUB[k].name}</h3><p class="small muted">Best test: ${t?t.best+'/5':'not taken'}</p></div></a>`}).join('')}</div></section>
- <a href="#stream" class="card row between" style="text-decoration:none;gap:14px;flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:14px"><span class="pic" style="background:#2C7361">${ic('compass',22,'#fff')}</span><span><strong style="display:block">Which stream suits you?</strong><span class="small muted">Science, Commerce or Arts after Class 10</span></span></span><span class="muted">›</span></a>
+ <a href="#stream" class="card row between" style="text-decoration:none;gap:14px;flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:14px"><span class="pic" style="background:#2C7361">${ic('compass',22,'#fff')}</span><span><strong style="display:block">Which stream suits you?</strong><span class="small muted">Science, Commerce or Arts after Class 10</span></span></span><span class="soon">Soon</span></a>
  ${achSection()}`;
 }
 function profGoals(P){
@@ -1015,16 +1099,58 @@ function photoResize(file,cb){const r=new FileReader();r.onload=()=>{const img=n
 
 /* ---------- Friends ---------- */
 const NOTE_SHARE=Object.keys(SUB).flatMap(k=>[[k,'notes','Notes'],[k,'summary','Lesson summary']]);
+/* ---------- Friends: find classmates by their unique @username, send / accept requests (Supabase) ----------
+   Chat and study-together are not switched on yet. Everything goes through the friend functions in
+   supabase/migrations/20261208120000_usernames_and_friends.sql; until those are added the page says so. */
+st.fr={list:[],at:0,ok:null,busy:false,found:null};
+const frMissing=e=>!!e&&/PGRST202|PGRST204|42883|42703|could not find|does not exist|schema cache/i.test((e.code||'')+' '+(e.message||''));
+const hueOf=u=>AVC[[...String(u)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+async function frLoad(force){if(!sb||!sbUid||st.fr.busy||st.fr.ok===false)return;if(!force&&Date.now()-st.fr.at<20000)return;st.fr.busy=true;
+ try{const {data,error}=await sb.rpc('my_friends');st.fr.at=Date.now();if(error){if(frMissing(error))st.fr.ok=false;return}
+  st.fr.ok=true;st.fr.list=data||[];
+  st.reqs=st.fr.list.filter(x=>x.link==='received').map(x=>({id:'r'+x.request_id,rid:x.request_id,name:x.name||x.username,username:x.username,hue:hueOf(x.username),note:'@'+x.username}));
+  if(/^#(friends|notifications)$/.test(location.hash))rerender();else{const b=document.querySelector('.mtop .ib');if(b&&!st.reqs.length===!b.querySelector('.badge'))rerender()}}
+ finally{st.fr.busy=false}}
+/* Every account gets a unique username in the database. An account without one claims its current one, or a free variant. */
+async function ensureUsername(){if(!sb||!sbUid)return;
+ const {data,error}=await sb.from('profiles').select('username').eq('id',sbUid).maybeSingle();
+ if(error){if(frMissing(error))st.fr.ok=false;return}
+ const P=prof();
+ if(data&&data.username){if(P.username!==data.username){P.username=data.username;saveProf(P);if(/^#(profile|friends)/.test(location.hash))rerender()}return}
+ let base=String(P.username||st.user?.name||'student').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);if(base.length<3)base=(base+'student').slice(0,10);
+ for(let i=0;i<6;i++){const u=i?base.slice(0,15)+Math.floor(1000+Math.random()*9000):base;const r=await sb.rpc('claim_username',{p_username:u});
+  if(!r.error){P.username=r.data;saveProf(P);if(/^#(profile|friends)/.test(location.hash))rerender();return}
+  if(frMissing(r.error)){st.fr.ok=false;return}if(!/taken/i.test(r.error.message||''))return}}
 function friends(){
- return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div></div>
- <section class="card" style="text-align:center;padding:36px 22px">
-  <div style="display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:14px">${ic('users',30)}</div>
-  <span class="pill" style="background:var(--cream);color:var(--creamink)">Coming soon</span>
-  <h2 style="font-size:22px;margin:12px 0 8px">Study with your classmates</h2>
-  <p class="muted" style="max-width:46ch;margin:0 auto 18px">Soon you'll be able to add friends from your class, share notes and study together with a timer. We're building it safely first.</p>
-  <div class="row" style="justify-content:center"><a class="btn b-navy" href="#subjects">Go to My subjects</a><a class="btn b-ghost" href="#home">Home</a></div>
- </section>`);
+ const live=!!(sb&&sbUid)&&st.fr.ok!==false,me=prof().username,L=st.fr.list;
+ if(live)frLoad();
+ const mine=L.filter(x=>x.link==='friends'),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
+ const person=(x,btns)=>`<div class="li" style="gap:10px"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
+ const sbtn='min-height:40px;padding:0 12px';
+ const f=st.fr.found;
+ const result=f==='none'?`<p class="small muted" style="margin-top:10px">No student has that username. Check the spelling with your friend.</p>`:f?`<div class="list" style="margin-top:10px">${person(f,
+   f.link==='self'?`<span class="tiny muted">That's you</span>`:
+   f.link==='friends'?`<span class="tiny" style="font-weight:600">Friends ✓</span>`:
+   f.link==='sent'?`<span class="tiny muted">Request sent</span><button class="btn b-ghost" data-fdel="${esc(f.username)}" style="${sbtn}">Cancel</button>`:
+   f.link==='received'?`<button class="btn b-navy" data-fadd="${esc(f.username)}" style="${sbtn}">Accept</button>`:
+   `<button class="btn b-navy" data-fadd="${esc(f.username)}" style="${sbtn}">${ic('plus',16)} Add friend</button>`)}</div>`:'';
+ return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div>
+ <div class="row" style="gap:8px"><button class="btn b-ghost" data-fsearch aria-expanded="${!!st.frSearch}">${ic('search',18)} Search</button><button class="btn b-navy" data-invite>${ic('share',18)} Invite friends</button></div></div>
+ ${st.frSearch?`<section class="card"><h2 style="font-size:18px;margin-bottom:4px">Find a friend</h2><p class="small muted" style="margin-bottom:10px">Ask your friend for their ExpoVidya username, then search for it.</p>
+  <form id="fsf" class="row" style="flex-wrap:nowrap;gap:8px" novalidate><label style="flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:50px"><span class="muted">@</span><input id="fsq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username" aria-label="Friend's username" maxlength="20" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;min-width:0"></label><button class="btn b-navy" style="flex:none">Find</button></form>
+  <p class="err" id="fse" role="alert"></p>${result}</section>`:''}
+ <section class="card row between" style="gap:12px"><span style="min-width:0"><span class="small muted" style="display:block">Your username</span><strong style="font-size:20px">@${esc(me)}</strong><span class="tiny muted" style="display:block">${live?'Only you have this name. ':''}Friends find you with it.</span></span><span class="row" style="gap:6px;flex:none"><button class="btn b-ghost" data-copyun style="min-height:40px;padding:0 12px">Copy</button><a class="btn b-ghost" href="#profile" data-editun style="min-height:40px;padding:0 12px">Change</a></span></section>
+ ${!live?`<section class="card" style="background:var(--off)"><p class="small"><strong>Friend search is switching on soon.</strong> You can already invite your classmates with the Invite button.</p></section>`:''}
+ ${inc.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests <span class="badge" style="margin-left:6px;vertical-align:middle">${inc.length}</span></h2><div class="list">${inc.map(x=>person(x,`<button class="btn b-navy" data-facc="${x.request_id}" style="${sbtn}">Accept</button><button class="btn b-ghost" data-fdec="${x.request_id}" style="${sbtn}">Decline</button>`)).join('')}</div></section>`:''}
+ <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">My friends</h2><span class="small muted">${mine.length}</span></div>
+  ${mine.length?`<div class="list">${mine.map(x=>person(x,`<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="${sbtn}">Remove</button>`)).join('')}</div>`:`<p class="small muted">No friends yet. Tap <strong>Search</strong> to find a classmate by username, or <strong>Invite friends</strong> to send them a link.</p>`}
+  ${out.length?`<h3 style="font-size:15px;margin:16px 0 8px">Requests you sent</h3><div class="list">${out.map(x=>person(x,`<span class="tiny muted">Waiting</span><button class="btn b-ghost" data-fdel="${esc(x.username)}" style="${sbtn}">Cancel</button>`)).join('')}</div>`:''}
+  <p class="tiny muted" style="margin-top:12px">${ic('chat',14)} Chat and study together are coming soon.</p></section>
+ <section class="card" style="background:var(--off)"><h2 style="font-size:18px;margin-bottom:6px">Stay safe</h2><p class="small muted">Only add people you know from school or class. Never share your phone number, address or passwords.</p></section>`);
 }
+async function frCall(fn,args,ok){if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}
+ const {data,error}=await sb.rpc(fn,args);if(error){if(frMissing(error)){st.fr.ok=false;rerender();toast('Friends is switching on soon.')}else toast(niceErr(error));return}
+ ok&&ok(data);await frLoad(true);rerender()}
 function chat(id){
  const f=fr(id);
  if(!f) return friends();
@@ -1072,7 +1198,7 @@ function notifications(){
   ${msgs.length?`<div class="list">${msgs.map(({f,m})=>`<a href="#chat-${f.id}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av(f,1)}<span style="min-width:0"><strong>${esc(f.name)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.t||'Shared notes')}</span></span></span><span class="tiny muted" style="flex:none">${ago2(m.at)}</span></a>`).join('')}</div>`:''}</section>`:''}
  <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Updates</h2><div class="list">
   <a href="#maths-games"><span class="row" style="flex-wrap:nowrap">${ic('game',22)}<span><strong>New game in Maths</strong><span class="small muted" style="display:block">Try “Formula match” in the Maths Games tab.</span></span></span><span class="tiny muted" style="flex:none">Today</span></a>
-  <a href="#home"><span class="row" style="flex-wrap:nowrap">${ic('notes',22)}<span><strong>Today's plan is ready</strong><span class="small muted" style="display:block">Four short tasks, about 35 minutes.</span></span></span><span class="tiny muted" style="flex:none">Today</span></a>
+  <a href="#home"><span class="row" style="flex-wrap:nowrap">${ic('notes',22)}<span><strong>Today's plan is ready</strong><span class="small muted" style="display:block">Tick your tasks, or tap Edit to change them.</span></span></span><span class="tiny muted" style="flex:none">Today</span></a>
  </div></section>`);
 }
 
@@ -1327,13 +1453,18 @@ function sndWake(){sndTapped=true;if(!st.sound)return;sndBlocked=false;const el=
  if(!el.dataset.yt){if(TTS&&!speechSynthesis.speaking&&!el.classList.contains('paused'))rSpoken=-1;return}
  if(!el._blk)return;el._blk=0;el._syncN=0;el.classList.remove('nosnd');rIcon(el);el._woke=Date.now();ytSync(el);if(!el.classList.contains('paused'))ytCmd(el,'playVideo')}
 ['pointerup','touchend','mousedown','keydown','click'].forEach(t=>window.addEventListener(t,sndWake,{capture:true,passive:true}));
-function ytPlay(el){el._fix=0;el._syncN=0;el._warming=0;const tok=el._pt=(el._pt||0)+1;
- el._blk=st.sound&&(sndBlocked||(sndHard&&!rGesture)||!sndOK())?1:0;el.classList.toggle('nosnd',!!el._blk);rIcon(el);
- const live=()=>el._pt===tok&&reelCur===el&&!el.classList.contains('paused')&&el._ps!==1&&el._ps!==3;
- const go=()=>{ytSync(el);ytCmd(el,'playVideo')};go();
- [400,1000,2000,3500].forEach(d=>setTimeout(()=>{if(live())go()},d));
- /* Player answered but still not playing 3 s later with sound asked for: the browser is holding sound back, so play muted until the next tap. */
- if(f0(el)._heard)setTimeout(()=>{if(live()&&el._ps!==undefined&&wantSnd(el))ytBlock(el)},3000)}
+/* Start rule (8 Dec 2026): every Short starts MUTED (browsers always allow that, phones too), then sound is switched on
+   the moment it is playing. If the browser refuses sound, the video keeps playing muted and the next tap turns sound on.
+   A watchdog keeps asking the player to play until it does; if the phone still blocks it (e.g. battery saver on iPhone),
+   the YouTube player itself becomes tappable with a "Tap to play" hint. */
+function ytPlay(el){el._fix=0;el._syncN=0;el._warming=0;const tok=el._pt=(el._pt||0)+1;el.classList.remove('needtap');
+ el._blk=st.sound&&(sndBlocked||(sndHard&&!rGesture))?1:0;el.classList.toggle('nosnd',!!el._blk);rIcon(el);
+ const live=()=>el._pt===tok&&reelCur===el&&!el.classList.contains('paused');
+ const kick=()=>{ytCmd(el,'mute');ytCmd(el,'playVideo')};
+ if(el._ps===1)ytSync(el);else kick();
+ clearInterval(el._wd);let n=0;
+ el._wd=setInterval(()=>{if(!live()||!el.isConnected){clearInterval(el._wd);return}if(el._ps===1){clearInterval(el._wd);el.classList.remove('needtap');return}
+  n++;kick();if(n===4)el.classList.add('needtap');if(n>40)clearInterval(el._wd)},600)}
 const f0=el=>el.querySelector('iframe')||{};
 function ytFrame(src){if(!RBOX)return null;for(const f of RBOX.querySelectorAll('iframe'))if(f.contentWindow===src)return f;return null}
 window.addEventListener('message',e=>{if(!RBOX||!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d||!d.event)return;
@@ -1347,10 +1478,11 @@ window.addEventListener('message',e=>{if(!RBOX||!/youtube/.test(e.origin||''))re
  if(d.event==='onReady'){if(want)ytPlay(el);else if(el.dataset.warm&&!el._warmed){el._warmed=1;el._warming=1;ytCmd(el,'mute');ytCmd(el,'playVideo');setTimeout(()=>{if(el._warming){el._warming=0;if(el!==reelCur)ytCmd(el,'pauseVideo')}},8000)}else ytCmd(el,'pauseVideo');return}
  if(ps!==null){const prev=el._ps;el._ps=ps;if(ps===1||ps===3)el.classList.add('ready');
   if(!want){if(ps===1||(ps===3&&!el._warming)){ytCmd(el,'pauseVideo');if(el._warming){el._warming=0;ytCmd(el,'seekTo',[0,true])}}return}
-  if(ps===1){el._fix=0;if(prev!==1)ytSync(el)}
+  if(ps===1){el._fix=0;el._on=el._pt;el.classList.remove('needtap');if(prev!==1)ytSync(el)}
   else if(ps===2){/* paused, but not by the student */
-   if(wantSnd(el)&&Date.now()-(el._unAt||0)<3000&&!sndOK())ytBlock(el);
-   else if((el._fix||0)<6){el._fix=(el._fix||0)+1;ytSync(el);ytCmd(el,'playVideo')}}}
+   const was=el._on===el._pt;/* it had started playing in this go */
+   if(was&&wantSnd(el)&&Date.now()-(el._unAt||0)<3000)ytBlock(el);/* sound switched on, then the browser paused it: play muted */
+   else if((el._fix||0)<6){el._fix=(el._fix||0)+1;if(was){ytSync(el);ytCmd(el,'playVideo')}else{ytCmd(el,'mute');ytCmd(el,'playVideo')}}}}
  if(mu!==null&&want&&el._ps===1){const m=!wantSnd(el);
   if(mu===m)el._syncN=0;
   else if(Date.now()-(el._syncAt||0)>800){el._syncAt=Date.now();el._syncN=(el._syncN||0)+1;if(!m&&el._syncN>3)ytBlock(el);else ytSync(el)}}});
@@ -1398,7 +1530,7 @@ function sayCap(text){if(!TTS)return;speechSynthesis.cancel();const u=new Speech
  u.onboundary=e=>{if(e.name&&e.name!=='word')return;rWord=text.slice(0,e.charIndex).split(' ').length-1};
  u.onend=u.onerror=()=>{rBusy=false;rWord=-1};speechSynthesis.speak(u)}
 function soundBtns(){document.querySelectorAll('[data-sound]').forEach(b=>{b.innerHTML=ic(st.sound?'vol':'mute',22,'#fff');b.setAttribute('aria-label',st.sound?'Turn sound off':'Turn sound on');b.setAttribute('aria-pressed',st.sound)});document.querySelectorAll('.rhint').forEach(h=>h.hidden=st.sound)}
-function stopReel(x){if(!x)return;x.classList.remove('play','paused');if(x.dataset.yt)ytCmd(x,'pauseVideo')}
+function stopReel(x){if(!x)return;clearInterval(x._wd);x.classList.remove('play','paused','needtap');if(x.dataset.yt)ytCmd(x,'pauseVideo')}
 function playReel(el){
  if(el===reelCur&&el.classList.contains('play'))return; /* already playing: never restart it */
  if(rLeft&&rLeft!==el)stopReel(rLeft);rLeft=null;
@@ -1436,9 +1568,9 @@ function buildBox(){
   else if(f)f.loading='lazy'});
  box.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const el=e.target.closest('.reel');if(!el||el.classList.contains('rend'))return;
   if(Date.now()-(box._dragAt||0)<350)return;
-  if(el.dataset.yt){if(Date.now()-(el._woke||0)<700)return;if(el.classList.toggle('paused'))ytCmd(el,'pauseVideo');else{el._fix=0;ytSync(el);ytCmd(el,'playVideo')}return}
+  if(el.dataset.yt){if(Date.now()-(el._woke||0)<700)return;if(el.classList.toggle('paused')){clearInterval(el._wd);ytCmd(el,'pauseVideo')}else ytPlay(el);return}
   if(el.classList.toggle('paused')){reelPausedAt=performance.now();if(TTS&&st.sound)speechSynthesis.pause()}else{const d=performance.now()-reelPausedAt;reelStart+=d;rBusyUntil+=d;if(TTS&&st.sound){if(speechSynthesis.paused)speechSynthesis.resume();else rSpoken=-1}}});
- box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;f._heard=0;if(f._hello){clearInterval(f._hello);f._hello=0}ytHello(f);const el=f.closest('.reel');if(!el)return;setTimeout(()=>el.classList.add('ready'),6000);if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur&&!el._warming)ytCmd(el,'pauseVideo')},t))},true);
+ box.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME')return;f._heard=0;if(f._hello){clearInterval(f._hello);f._hello=0}ytHello(f);const el=f.closest('.reel');if(!el)return;if(el===reelCur&&!el.classList.contains('paused'))ytPlay(el);else[0,500,1500].forEach(t=>setTimeout(()=>{if(el!==reelCur&&!el._warming)ytCmd(el,'pauseVideo')},t))},true);
  box.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();reelStep(e.key==='ArrowDown'?1:-1)}});
  reelSwipe(box);
  box.setAttribute('inert','');box.setAttribute('aria-hidden','true');
@@ -1502,7 +1634,7 @@ function render(){
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
  if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
- const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada)-/.test(h);
+ const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help)-/.test(h);
  if(needAuth&&!st.user){history.replaceState(null,'','#signin');h='signin'}
  if(h==='games'){history.replaceState(null,'','#science-games');h='science-games'}
  let html,scrollTop=true;
@@ -1514,6 +1646,7 @@ function render(){
  else if(/^cert-(science|maths|social)$/.test(h)){const k=h.slice(5),t=st.tests[k];html=shell('profile',t&&t.best>=4?certView(st.user?.name||'Student',k,t.best,t.bestAt||Date.now(),['profile','Profile']):`${backLink('profile','Profile')}<section class="card"><h2 style="font-size:20px">Not earned yet</h2><p class="muted small">Score 4 or 5 in the ${SUB[k].name} test to earn this certificate.</p><a class="btn b-navy" href="#${k}-tests" style="margin-top:12px">Take the test</a></section>`)}
  else if(/^profile-(goals|account)$/.test(h))html=profile(h.slice(8));
  else if(/^kannada-/.test(h))html=kanPlayer(h.slice(8));
+ else if(h==='help-line')html=help('line');
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada}[h]();
@@ -1544,7 +1677,12 @@ document.addEventListener('click',e=>{
  if(t.dataset.tt!==undefined){const d=!isDark();setTheme(d?'dark':'light');rerender();toast(d?'Dark mode on':'Dark mode off');return}
  if(t.id==='mb'){const l=$('#ln');l.classList.toggle('open');t.setAttribute('aria-expanded',l.classList.contains('open'));return}
  if(t.closest('#ln')&&t.tagName==='A')$('#ln').classList.remove('open');
- if(t.dataset.plan!==undefined){st.plan[+t.dataset.plan]=t.checked;store.set('plan',st.plan);if(t.checked)logAct('plan','Finished a task from today\'s plan');rerender();return}
+ if(t.dataset.hsub){st.hsub=t.dataset.hsub;store.set('hsub',st.hsub);rerender();setTimeout(()=>$('#hq')?.focus(),0);return}
+ if(t.dataset.task){const x=st.tasks.find(y=>y.id===t.dataset.task);if(x){x.done=t.checked;saveTasks();if(t.checked)logAct('plan','Finished a task from today\'s plan');rerender()}return}
+ if(t.dataset.planedit!==undefined){st.planEdit=!st.planEdit;rerender();return}
+ if(t.dataset.addtask!==undefined){const l=$('#plist');if(l.children.length>=12){$('#ple').textContent='You can plan up to 12 tasks.';return}l.insertAdjacentHTML('beforeend',planRow({id:uid(),t:'',min:'',href:'',at:''}));l.lastElementChild.querySelector('[data-ptext]').focus();return}
+ if(t.dataset.deltask!==undefined){t.closest('.prow').remove();return}
+ if(t.dataset.delrem){st.rems=st.rems.filter(r=>r.id!==t.dataset.delrem);saveRems();rerender();toast('Reminder deleted.');return}
  if(t.dataset.done){if(st.done[t.dataset.done])delete st.done[t.dataset.done];else{st.done[t.dataset.done]=1;const [k,i]=t.dataset.done.split('-');logAct('chapter',SUB[k].name+': marked "'+SUB[k].chapters[+i]+'" as done')}store.set('done',st.done);rerender();return}
  if(t.dataset.ch!==undefined){const k=location.hash.slice(1);st.ch={...st.ch,[k]:+t.dataset.ch}}
  if(t.dataset.sqgo!==undefined){const ci=+t.dataset.sqgo;if(!MCQ){loadMCQ().then(()=>sqStart(ci));return}sqStart(ci);return}
@@ -1608,10 +1746,18 @@ document.addEventListener('click',e=>{
  if(t.dataset.delno!==undefined){$('#delbox').hidden=true;return}
  if(t.dataset.delyes!==undefined&&sb){(async()=>{await sb.from('user_data').delete().eq('user_id',sbUid);await sb.auth.signOut();try{Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>localStorage.removeItem(k))}catch(_){}history.replaceState(null,'',SITE()+'#top');location.reload()})();return}
  if(t.dataset.delyes!==undefined){try{Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>localStorage.removeItem(k))}catch(_){}location.hash='#top';location.reload();return}
- if(t.dataset.invite!==undefined){const v='expovidya.com/invite/'+(st.user?.name||'student').toLowerCase().replace(/[^a-z0-9]/g,'');const fb=()=>toast('Your invite link: '+v);try{navigator.clipboard.writeText(v).then(()=>toast('Invite link copied. Send it to your friends.'),fb)}catch(_){fb()}return}
- if(t.dataset.search!==undefined){const b=$('#fsearch');b.hidden=!b.hidden;t.setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#fq').focus();else{$('#fq').value='';filterFr('')}return}
- if(t.dataset.accept){const r=st.reqs.find(x=>x.id===t.dataset.accept);st.reqs=st.reqs.filter(x=>x!==r);st.friends.push({...r,on:true});st.chats[r.id]=[{sys:1,t:'You are now friends',at:Date.now()}];saveFr();logAct('friend','Became friends with '+r.name);toast(r.name+' is now your friend.');rerender();return}
- if(t.dataset.decline){st.reqs=st.reqs.filter(x=>x.id!==t.dataset.decline);saveFr();rerender();return}
+ if(t.dataset.invite!==undefined){const un=prof().username,url=SITE(),text='Join me on ExpoVidya — free Class 10 notes, tests and videos. Find me there with my username @'+un+'.';
+  if(navigator.share){navigator.share({title:'ExpoVidya',text,url}).catch(()=>{});return}
+  const all=text+' '+url,fb=()=>toast('Share this: '+all);try{navigator.clipboard.writeText(all).then(()=>toast('Invite copied. Paste it in WhatsApp or SMS.'),fb)}catch(_){fb()}return}
+ if(t.dataset.fsearch!==undefined){st.frSearch=!st.frSearch;st.fr.found=null;rerender();if(st.frSearch)setTimeout(()=>$('#fsq')?.focus(),0);return}
+ if(t.dataset.editun!==undefined){st.editOpen=true;return}
+ if(t.dataset.copyun!==undefined){const v='@'+prof().username;try{navigator.clipboard.writeText(v).then(()=>toast('Copied '+v),()=>toast(v))}catch(_){toast(v)}return}
+ if(t.dataset.fadd){const u=t.dataset.fadd;t.disabled=true;frCall('send_friend_request',{p_username:u},r=>{const m={sent:'Request sent to @'+u+'.',accepted:'You are now friends with @'+u+'.',exists:'You are already connected with @'+u+'.',not_found:'No student has that username.',self:'That is your own username.',limit:'You have sent a lot of requests today. Try again tomorrow.'};toast(m[r]||'Done.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link=r==='accepted'?'friends':r==='sent'?'sent':st.fr.found.link;if(r==='accepted')logAct('friend','Became friends with @'+u)});return}
+ if(t.dataset.fdel){if(t.dataset.sure==='0'){t.dataset.sure='1';t.textContent='Tap again to remove';return}const u=t.dataset.fdel;t.disabled=true;frCall('remove_friend',{p_username:u},()=>{toast('Removed @'+u+'.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link='none'});return}
+ if(t.dataset.facc||t.dataset.fdec){const id=t.dataset.facc||t.dataset.fdec,yes=!!t.dataset.facc;t.disabled=true;frCall('respond_friend_request',{p_id:id,p_accept:yes},r=>{toast(r==='accepted'?'You are now friends.':r==='declined'?'Request declined.':'That request is no longer there.');if(r==='accepted')logAct('friend','Accepted a friend request')});return}
+ if(t.dataset.accept){const r=st.reqs.find(x=>x.id===t.dataset.accept);if(r&&r.rid){t.disabled=true;frCall('respond_friend_request',{p_id:r.rid,p_accept:true},()=>{toast(r.name+' is now your friend.');logAct('friend','Became friends with '+r.name)});return}
+  st.reqs=st.reqs.filter(x=>x!==r);saveFr();rerender();return}
+ if(t.dataset.decline){const r=st.reqs.find(x=>x.id===t.dataset.decline);if(r&&r.rid){t.disabled=true;frCall('respond_friend_request',{p_id:r.rid,p_accept:false},()=>toast('Request declined.'));return}st.reqs=st.reqs.filter(x=>x.id!==t.dataset.decline);saveFr();rerender();return}
  if(t.dataset.block){const f=fr(t.dataset.block);st.friends=st.friends.filter(x=>x!==f);st.blocked.push({id:f.id,name:f.name,hue:f.hue,note:f.note,on:f.on});delete st.chats[f.id];saveFr();toast(f.name+' is blocked.');go('friends');return}
  if(t.dataset.report){toast('Thanks. Our team will review this chat. (Prototype)');return}
  if(t.dataset.shareopen!==undefined){$('#sharebox').hidden=false;return}
@@ -1622,7 +1768,9 @@ document.addEventListener('click',e=>{
  if(t.dataset.tmrreset!==undefined){st.room.run=false;st.room.left=25*60;runTimer();rerender();return}
 });
 function filterFr(q){q=q.trim().toLowerCase();let n=0;document.querySelectorAll('.frow').forEach(r=>{const ok=r.dataset.name.includes(q);r.style.display=ok?'':'none';if(ok)n++});const e=$('#fnone');if(e)e.hidden=n>0}
-document.addEventListener('input',e=>{if(e.target.id==='fq')filterFr(e.target.value);if(e.target.id==='sq')runSearch(e.target.value)});
+let unT=0;
+document.addEventListener('input',e=>{if(e.target.id==='e-user'){clearTimeout(unT);const v=e.target.value.trim().replace(/^@/,'').toLowerCase(),h=$('#e-uhint');if(!h)return;if(!/^[a-z0-9_]{3,20}$/.test(v)){h.textContent='3–20 small letters, numbers or _';h.style.color='';return}if(v===prof().username){h.textContent='This is your username';h.style.color='';return}if(!sb||!sbUid||st.fr.ok===false){h.textContent='';return}h.textContent='Checking…';unT=setTimeout(()=>sb.rpc('username_available',{p_username:v}).then(({data,error})=>{if(error||$('#e-user')?.value.trim().replace(/^@/,'').toLowerCase()!==v)return;h.textContent=data?'✓ @'+v+' is free':'✗ @'+v+' is already taken';h.style.color=data?'var(--sci)':'var(--soc)'}),400)}
+ if(e.target.id==='fq')filterFr(e.target.value);if(e.target.id==='sq')runSearch(e.target.value)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='sq'){const b=$('#ssearch');if(b){b.hidden=true;e.target.value='';runSearch('')}}});
 document.addEventListener('input',e=>{if(e.target.id==='tg'){const v=$('#tgv');if(v)v.textContent=e.target.value+'%'}});
 document.addEventListener('change',e=>{const t=e.target,P=prof(),set=(k,v,msg)=>{P[k]=v;saveProf(P);rerender();if(msg)toast(msg)};
@@ -1662,8 +1810,21 @@ document.addEventListener('submit',e=>{
   sb.auth.updateUser({password:v}).then(({error})=>{if(error){$('#npe').textContent=niceErr(error);return}toast('New password saved.');go('home')});return}
  if(f.id==='ff'){const v=$('#fe').value.trim();if(!v){$('#fer').textContent='Enter your email or phone.';return}toast('In the real app, a reset link would be sent.');go('signin')}
  if(f.id==='msgf'){const v=$('#msgi').value.trim();if(!v)return;sendMsg(f.dataset.id,{t:v});setTimeout(()=>$('#msgi')?.focus(),0);return}
- if(f.id==='hf'){const q=$('#hq').value.trim();if(q.length<5){$('#her').textContent='Please write your question.';return}f.reset();$('#her').textContent='';toast('Thanks! Your doubt is saved. (Prototype: not sent yet.)')}
- if(f.id==='epf'){const n=$('#e-name').value.trim(),un=$('#e-user').value.trim().toLowerCase();if(!n){$('#epe').textContent='Please enter your name.';return}if(!/^[a-z0-9_]{3,20}$/.test(un)){$('#epe').textContent='Username: 3–20 letters, numbers or _ only.';return}const P=prof();Object.assign(P,{username:un,board:$('#e-board').value,school:$('#e-school').value.trim(),city:$('#e-city').value.trim()});saveProf(P);st.user={...st.user,name:n};store.set('user',st.user);if(sb&&sbUid){sb.auth.updateUser({data:{name:n}});sb.from('profiles').update({name:n,updated_at:new Date().toISOString()}).eq('id',sbUid).then(()=>{})}st.editOpen=false;rerender();toast('Profile saved.');return}
+ if(f.id==='fsf'){const q=$('#fsq').value.trim().replace(/^@/,'').toLowerCase();const er=$('#fse');
+  if(!/^[a-z0-9_]{3,20}$/.test(q)){er.textContent='Usernames have 3–20 letters, numbers or _.';return}
+  if(!sb||!sbUid||st.fr.ok===false){er.textContent='Friend search is switching on soon.';return}
+  er.textContent='Searching…';sb.rpc('find_student',{p_username:q}).then(({data,error})=>{if(error){if(frMissing(error)){st.fr.ok=false;rerender()}else er.textContent=niceErr(error);return}st.fr.found=(data&&data[0])||'none';rerender();const i=$('#fsq');if(i)i.value=q});return}
+ if(f.id==='plf'){const rows=[...f.querySelectorAll('.prow')],out=[];
+  for(const r of rows){const t=r.querySelector('[data-ptext]').value.trim();if(!t)continue;const old=st.tasks.find(x=>x.id===r.dataset.id);const m=parseInt(r.querySelector('[data-pmin]').value,10);
+   out.push({id:r.dataset.id,t,at:r.querySelector('[data-ptime]').value,min:m>0?Math.min(m,240):'',href:old&&old.t===t?old.href:'',done:old?old.done:false})}
+  st.tasks=out;saveTasks();st.planEdit=false;rerender();toast('Plan saved.');return}
+ if(f.id==='rmf'){const t=$('#rm-t').value.trim(),d=$('#rm-d').value,h=$('#rm-h').value;if(!t){$('#rme').textContent='Write what to remember.';return}if(!d){$('#rme').textContent='Pick a date.';return}
+  st.rems.push({id:uid(),t,date:d,time:h});saveRems();rerender();toast('Reminder added. Tap the calendar button to save it in Google Calendar.');return}
+ if(f.id==='hf'){const q=$('#hq').value.trim();if(q.length<3){$('#her').textContent='Please type your question.';return}$('#her').textContent='';helpAsk(q);setTimeout(()=>$('#hq')?.focus(),0);return}
+ if(f.id==='epf'){const n=$('#e-name').value.trim(),un=$('#e-user').value.trim().replace(/^@/,'').toLowerCase(),er=$('#epe');if(!n){er.textContent='Please enter your name.';return}if(!/^[a-z0-9_]{3,20}$/.test(un)){er.textContent='Username: 3–20 small letters, numbers or _ only.';return}
+  const P=prof(),save=()=>{Object.assign(P,{username:un,board:$('#e-board').value,school:$('#e-school').value.trim(),city:$('#e-city').value.trim()});saveProf(P);st.user={...st.user,name:n};store.set('user',st.user);if(sb&&sbUid){sb.auth.updateUser({data:{name:n}});sb.from('profiles').update({name:n,updated_at:new Date().toISOString()}).eq('id',sbUid).then(()=>{})}st.editOpen=false;rerender();toast('Profile saved.')};
+  if(sb&&sbUid&&st.fr.ok!==false&&un!==P.username){er.textContent='Checking username…';sb.rpc('claim_username',{p_username:un}).then(({error})=>{if(!error||frMissing(error)){er.textContent='';save();return}er.textContent=/taken/i.test(error.message||'')?'@'+un+' is already taken. Please try another username.':'Username: 3–20 small letters, numbers or _ only.'});return}
+  save();return}
  if(f.id==='acf'&&sb){const v=$('#a-em').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){toast('Enter a valid email.');return}sb.auth.updateUser({email:v},{emailRedirectTo:SITE()}).then(({error})=>toast(error?niceErr(error):'Check both inboxes to confirm the new email.'));return}
  if(f.id==='acf'){const v=$('#a-em').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)&&!/^\d{10}$/.test(v.replace(/\D/g,''))){toast('Enter a valid email or 10-digit phone.');return}st.user={...st.user,email:v};store.set('user',st.user);toast('Updated.');return}
  if(f.id==='pwf'){if(!$('#pw-o').value){$('#pw-e').textContent='Enter your current password.';return}if($('#pw-n').value.length<6){$('#pw-e').textContent='New password needs at least 6 characters.';return}
