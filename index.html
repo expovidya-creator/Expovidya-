@@ -45,6 +45,28 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid #6B7280;outline-offset:2px;border-radius:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;font-weight:600;text-decoration:none;font-size:15px}
 .b-amber{background:var(--amber);color:var(--on)}.b-navy{background:var(--navy);color:var(--on)}
+.askq{min-height:46px;padding:0 18px;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;flex:none}.askq-w{background:#fff;color:#111215;margin-top:16px}
+/* Friend search rows + pop-up profile card */
+.srow{width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;gap:10px;text-align:left}.srow:hover{background:var(--soft)}
+.pc-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pcbg .22s ease both}
+.pc-bg.out{animation:pcbgo .22s ease both}.pc-bg.out .pcard2{animation:pcout .2s ease-in both}
+.pcard2{position:relative;width:min(100%,340px);max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;background:#1C1C1E;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);animation:pcin .42s cubic-bezier(.2,1.25,.35,1) both;transform-origin:50% 60%}
+.pc-ph{position:relative;aspect-ratio:1/1.02;background:#2A2A2D;border-radius:30px 30px 0 0;overflow:hidden}.pc-img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-letter{width:100%;height:100%;display:grid;place-items:center;font:700 120px/1 Poppins,Inter,sans-serif;color:#fff}
+.pc-fade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to bottom,rgba(28,28,30,0),rgba(28,28,30,.78) 60%,#1C1C1E);pointer-events:none}
+.pc-body{position:relative;margin-top:-92px;padding:0 22px 22px}
+.pc-name{font:600 26px/1.15 Poppins,Inter,sans-serif;color:#fff;overflow-wrap:anywhere}.pc-un{color:rgba(255,255,255,.72);font-size:15px;margin-top:2px}
+.pc-sub{color:rgba(255,255,255,.9);font-size:15px;margin-top:8px;line-height:1.4}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.pc-st{display:flex;flex-direction:column;gap:3px;color:rgba(255,255,255,.8)}.pstars{display:inline-flex;gap:1px}
+.pc-btn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#F2F2F2;color:#111215;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.pc-btn:active{transform:scale(.96)}.pc-btn[disabled]{opacity:.6}.pc-done{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;cursor:default}
+.pc-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer;backdrop-filter:blur(6px)}
+.pc-skel{display:block;width:96px;height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.25),rgba(255,255,255,.1));background-size:200% 100%;animation:pcsk 1s linear infinite}
+@keyframes pcin{0%{opacity:0;transform:translateY(40px) scale(.82)}100%{opacity:1;transform:none}}
+@keyframes pcout{to{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes pcbg{from{opacity:0}}@keyframes pcbgo{to{opacity:0}}@keyframes pcsk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.pcard2,.pc-bg,.pc-bg.out,.pc-bg.out .pcard2{animation-duration:.01s}}
 .thm{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:none}
 .b-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .b-ghost-d{background:transparent;border:1px solid #3A4A72;color:#fff}
@@ -743,7 +765,8 @@ function subject(k){
  const s=SUB[k];
  return shell('subjects',`${backLink('subjects','My subjects')}
  <section style="background:${s.color};color:#fff;border-radius:24px;padding:clamp(20px,3vw,32px)"><span class="pill" style="background:#fff;color:#111215">Class 10</span><h1 style="font-size:clamp(28px,3.4vw,40px);margin:10px 0 6px">${s.name}</h1><p style="max-width:50ch">${s.blurb}</p>
- <div class="bar" style="margin-top:16px;background:rgba(255,255,255,.4);max-width:420px"><i style="width:${prog(k)}%;background:#fff"></i></div><p class="tiny" style="margin-top:6px">${prog(k)}% of chapters done</p></section>
+ <div class="bar" style="margin-top:16px;background:rgba(255,255,255,.4);max-width:420px"><i style="width:${prog(k)}%;background:#fff"></i></div><p class="tiny" style="margin-top:6px">${prog(k)}% of chapters done</p>
+ <a class="btn askq askq-w" href="#help" ${HSUB.some(x=>x[0]===k)?`data-asks="${k}"`:''}>${ic('help',20)} Ask question</a></section>
  <h2 style="font-size:20px">Start learning</h2>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${OPTS.map(o=>optFor(k,o)).map(o=>`<a class="opt" href="#${k}-${o[0]}"><span class="ic" style="background:color-mix(in srgb,${s.color} 14%,transparent);color:${s.color}">${ic(o[3],24)}</span><span><strong style="display:block;font-size:17px">${o[1]}</strong><span class="small muted">${o[2]}</span></span></a>`).join('')}</div>
  <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Chapters</h2><div class="list">${s.chapters.map((c,i)=>{const id=k+'-'+i,d=st.done[id];return `<div class="li"><a href="#${k}-notes" data-ch="${i}" style="border:0;padding:0;min-height:0;flex:1;justify-content:flex-start;gap:12px"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span>${c}</span></a><div class="row" style="gap:8px;flex:none">${k==='social'&&i>=16?`<span class="pill" style="background:var(--soft)">Part 2 · Coming soon</span>`:''}${TCFG[k]&&TCFG[k].ids()[i]&&sqHist(TCFG[k].ids()[i],k).length?`<a href="#${k}-tests" title="Last test grade" style="border:0;padding:0;min-height:0">${sqPill(sqPct(sqHist(TCFG[k].ids()[i],k).slice(-1)[0]))}</a>`:''}${k==='science'&&SCI.ids[i]?sciDl(SCI.ids[i],'Download','b-ghost',true):''}${k==='social'&&SOC.ids[i]?socDl(SOC.ids[i],'Download','b-ghost',true):''}${k==='social'&&i>=16?'':`<button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" style="min-height:40px;padding:0 12px;font-size:13px" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button>`}</div></div>`}).join('')}</div>${k==='science'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${sciDl('full','All Part 1 notes','b-navy')}${sciDl('full2','All Part 2 notes','b-navy')}${sciDl('revision','Part 1 revision sheet')}${sciDl('revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with diagrams and memory tricks. Downloaded chapters also open here without internet.</p>`:''}${k==='social'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${socDl('full','All Part 1 notes','b-navy')}${socDl('revision','Part 1 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with notes, exercise answers and memory tricks. Downloaded chapters also open here without internet.</p>`:''}</section>`);
@@ -1012,7 +1035,7 @@ function profile(tab='overview'){
  const head=`<section class="pcard"><div class="row" style="flex-wrap:nowrap;gap:16px;align-items:center">${bigAvatar(P,84)}
   <div style="min-width:0"><h1 style="font-size:clamp(24px,3vw,32px)">${esc(u.name||'Student')}</h1><p class="small" style="opacity:.9">@${esc(P.username)} · Class 10 · ${esc(P.board)}</p>
   <p class="small" style="opacity:.9">${P.school||P.city?esc([P.school,P.city].filter(Boolean).join(', '))+' · ':''}Learning since ${dmy(store.get('joined',Date.now()))}</p></div></div>
-  <div class="row" style="gap:10px"><span class="pchip">${ic('timer',16,'#fff')} ${streak(st.log)}-day streak</span><span class="pchip">${ic('test',16,'#fff')} ${certs(myData()).length} certificate${certs(myData()).length===1?'':'s'}</span>${dl!==null&&dl>=0?`<span class="pchip">${dl} days to exam</span>`:''}</div></section>`;
+  <div class="row" style="gap:10px"><span class="pchip">${starRow(cardStars().s,16)} ${cardStars().s} of 5 stars</span><span class="pchip">${ic('timer',16,'#fff')} ${streak(st.log)}-day streak</span><span class="pchip">${ic('test',16,'#fff')} ${certs(myData()).length} certificate${certs(myData()).length===1?'':'s'}</span>${dl!==null&&dl>=0?`<span class="pchip">${dl} days to exam</span>`:''}</div></section>`;
  let body='';
  if(tab==='overview')body=profOverview(P);
  if(tab==='goals')body=profGoals(P);
@@ -1123,7 +1146,7 @@ function profAccount(P,u){
   ${tg('s-rem','Daily study reminder','A nudge to study at your chosen time',P.remindOn)}
   <label class="fl" style="margin-top:4px">Reminder time<input class="in" type="time" id="s-time" value="${esc(P.remind)}" ${P.remindOn?'':'disabled'}></label>`)}
  ${sec('Friends and privacy',`<label class="fl" style="margin:8px 0 6px">Who can send me friend requests<select class="in" id="s-reqs">${[['everyone','Everyone on ExpoVidya'],['link','Only people with my invite link'],['none','No one']].map(([v,l])=>`<option value="${v}" ${P.reqs===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  ${tg('s-school','Show school and city to friends','Off is safer. Only you can see them now.',P.showSchool)}
+  ${tg('s-school','Show my school on my profile card','Students who find you can see your school name. Off is safer. Your city is never shown.',P.showSchool)}
   <p class="small" style="font-weight:500;margin:12px 0 8px">Blocked</p>${blocked.length?`<div class="list">${blocked.map(b=>`<div class="li"><span class="row">${av(b)}<strong>${esc(b.name)}</strong></span><button class="btn b-ghost" data-unblock="${esc(b.id)}" style="min-height:40px;padding:0 12px">Unblock</button></div>`).join('')}</div>`:`<p class="small muted">You haven't blocked anyone.</p>`}`)}
  ${sec('Help and support',`<div class="list" style="margin-top:6px"><a href="#help"><span class="row">${ic('help',20)} Ask a doubt or report a problem</span><span class="muted">›</span></a><a href="#help"><span class="row">${ic('notes',20)} Common questions</span><span class="muted">›</span></a><a href="#stream"><span class="row">${ic('compass',20)} Stream guide</span><span class="muted">›</span></a></div><p class="small muted" style="margin-top:10px">Email: hello@expovidya.com</p>`)}
  ${sec('Account',`<form id="acf" class="f" style="width:100%" novalidate><label class="fl">Email or phone<input class="in" id="a-em" value="${esc(u.email||'')}"></label><button class="btn b-ghost">Update</button></form>
@@ -1143,7 +1166,7 @@ const NOTE_SHARE=Object.keys(SUB).flatMap(k=>[[k,'notes','Notes'],[k,'summary','
 /* ---------- Friends: find classmates by their unique @username, send / accept requests (Supabase) ----------
    Chat and study-together are not switched on yet. Everything goes through the friend functions in
    supabase/migrations/20261208120000_usernames_and_friends.sql; until those are added the page says so. */
-st.fr={list:[],at:0,ok:null,busy:false,found:null};
+st.fr={list:[],at:0,ok:null,busy:false,found:null,res:null,q:'',card:null};
 const frMissing=e=>!!e&&/PGRST202|PGRST204|42883|42703|could not find|does not exist|schema cache/i.test((e.code||'')+' '+(e.message||''));
 const hueOf=u=>AVC[[...String(u)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 async function frLoad(force){if(!sb||!sbUid||st.fr.busy||st.fr.ok===false)return;if(!force&&Date.now()-st.fr.at<20000)return;st.fr.busy=true;
@@ -1208,19 +1231,12 @@ function friends(){
  const mine=L.filter(x=>x.link==='friends'),recent=st.ch.recent.filter(c=>mine.some(x=>x.username===c.username)),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
  const person=(x,btns)=>`<div class="li" style="gap:10px"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
  const sbtn='min-height:40px;padding:0 12px';
- const f=st.fr.found;
- const result=f==='none'?`<p class="small muted" style="margin-top:10px">No student has that username. Check the spelling with your friend.</p>`:f?`<div class="list" style="margin-top:10px">${person(f,
-   f.link==='self'?`<span class="tiny muted">That's you</span>`:
-   f.link==='friends'?`<span class="tiny" style="font-weight:600">Friends ✓</span>${st.ch.ok!==false?`<a class="btn b-navy" href="#chat-${esc(f.username)}" style="${sbtn}">Message</a>`:''}`:
-   f.link==='blocked'?`<span class="tiny muted">Blocked</span><button class="btn b-ghost" data-unblock="${esc(f.username)}" style="${sbtn}">Unblock</button>`:
-   f.link==='sent'?`<span class="tiny muted">Request sent</span><button class="btn b-ghost" data-fdel="${esc(f.username)}" style="${sbtn}">Cancel</button>`:
-   f.link==='received'?`<button class="btn b-navy" data-fadd="${esc(f.username)}" style="${sbtn}">Accept</button>`:
-   `<button class="btn b-navy" data-fadd="${esc(f.username)}" style="${sbtn}">${ic('plus',16)} Add friend</button>`)}</div>`:'';
+ const result=frResHTML();
  return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div>
  <div class="row" style="gap:8px"><button class="btn b-ghost" data-fsearch aria-expanded="${!!st.frSearch}">${ic('search',18)} Search</button><button class="btn b-navy" data-invite>${ic('share',18)} Invite friends</button></div></div>
- ${st.frSearch?`<section class="card"><h2 style="font-size:18px;margin-bottom:4px">Find a friend</h2><p class="small muted" style="margin-bottom:10px">Ask your friend for their ExpoVidya username, then search for it.</p>
-  <form id="fsf" class="row" style="flex-wrap:nowrap;gap:8px" novalidate><label style="flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:50px"><span class="muted">@</span><input id="fsq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username" aria-label="Friend's username" maxlength="20" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;min-width:0"></label><button class="btn b-navy" style="flex:none">Find</button></form>
-  <p class="err" id="fse" role="alert"></p>${result}</section>`:''}
+ ${st.frSearch?`<section class="card"><h2 style="font-size:18px;margin-bottom:4px">Find a friend</h2><p class="small muted" style="margin-bottom:10px">Type your friend's name or username. Tap a name to see their profile card.</p>
+  <form id="fsf" class="row" style="flex-wrap:nowrap;gap:8px" novalidate><label style="flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:50px">${ic('search',18)}<input id="fsq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Name or username" aria-label="Friend's name or username" maxlength="40" value="${esc(st.fr.q||'')}" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;min-width:0"></label><button class="btn b-navy" style="flex:none">Find</button></form>
+  <p class="err" id="fse" role="alert"></p><div id="fsr">${result}</div></section>`:''}
  <section class="card row between" style="gap:12px"><span style="min-width:0"><span class="small muted" style="display:block">Your username</span><strong style="font-size:20px">@${esc(me)}</strong><span class="tiny muted" style="display:block">${live?'Only you have this name. ':''}Friends find you with it.</span></span><span class="row" style="gap:6px;flex:none"><button class="btn b-ghost" data-copyun style="min-height:40px;padding:0 12px">Copy</button><a class="btn b-ghost" href="#profile" data-editun style="min-height:40px;padding:0 12px">Change</a></span></section>
  ${!live?`<section class="card" style="background:var(--off)"><p class="small"><strong>Friend search is switching on soon.</strong> You can already invite your classmates with the Invite button.</p></section>`:''}
  ${live&&recent.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2><div class="list">${recent.slice(0,20).map(c=>`<a href="#chat-${esc(c.username)}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:c.name||c.username,hue:hueOf(c.username)})}<span style="min-width:0"><strong style="display:block">${esc(c.name||c.username)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.mine?'You: ':''}${c.deleted?'<em>Message deleted</em>':esc(c.body||(c.has_note?'Shared notes':''))}</span></span></span><span class="tiny muted" style="flex:none">${dayClock(Date.parse(c.created_at))}</span></a>`).join('')}</div></section>`:''}
@@ -1232,6 +1248,71 @@ function friends(){
  ${live&&st.ch.blocks.length?`<section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Blocked</h2><span class="small muted">${st.ch.blocks.length}</span></div><p class="small muted" style="margin-bottom:10px">Blocked students can't message you, find you or send you requests.</p><div class="list">${st.ch.blocks.map(x=>person(x,`<button class="btn b-ghost" data-unblock="${esc(x.username)}" style="${sbtn}">Unblock</button>`)).join('')}</div></section>`:''}
  <section class="card" style="background:var(--off)"><h2 style="font-size:18px;margin-bottom:6px">Stay safe</h2><p class="small muted">Only add people you know from school or class. Never share your phone number, address or passwords.</p></section>`);
 }
+/* ---------- Find friends by name or username + pop-up profile card (9 Dec 2026) ----------
+   Uses supabase/migrations/20261209150000_student_search_and_card.sql (search_students, student_card).
+   Until it is added, search falls back to exact username (find_student) and the card shows name + username only.
+   Stars: earned badges and certificates out of all of them, scaled to 0–5 (see cardStars). */
+let frT=null;
+const frLinkTxt={friends:'Friends ✓',sent:'Request sent',received:'Wants to be friends',self:"That's you",blocked:'Blocked'};
+function frResHTML(){const R=st.fr.res;
+ if(R==='busy')return `<p class="small muted" style="margin-top:10px">Searching…</p>`;
+ if(R==='none')return `<p class="small muted" style="margin-top:10px">No student found. Check the spelling, or ask your friend for their username.</p>`;
+ if(!Array.isArray(R))return '';
+ return `<div class="list srows" style="margin-top:10px">${R.map(x=>`<button type="button" class="li srow" data-pcard="${esc(x.username)}" aria-label="Open ${esc(x.name||x.username)}'s profile card"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="tiny muted" style="flex:none">${frLinkTxt[x.link]||''}</span><span class="muted" aria-hidden="true">›</span></button>`).join('')}</div>`}
+function frPaintRes(){const b=document.getElementById('fsr');if(b)b.innerHTML=frResHTML()}
+async function frSearch(raw,now){const q=String(raw||'').trim().replace(/^@/,'').slice(0,40),er=$('#fse');st.fr.q=q;if(er)er.textContent='';
+ if(q.length<2){st.fr.res=null;frPaintRes();if(now&&er)er.textContent='Type at least 2 letters.';return}
+ if(!sb||!sbUid||st.fr.ok===false){if(er)er.textContent='Friend search is switching on soon.';return}
+ st.fr.res='busy';frPaintRes();
+ let {data,error}=await sb.rpc('search_students',{p_q:q});
+ if(error&&frMissing(error)){ // new search not added yet: exact username only
+  if(!/^[a-z0-9_]{3,20}$/i.test(q)){if(st.fr.q!==q)return;st.fr.res='none';frPaintRes();if(er)er.textContent='For now, search with the full username.';return}
+  ({data,error}=await sb.rpc('find_student',{p_username:q.toLowerCase()}))}
+ if(st.fr.q!==q)return; // a newer search started
+ if(error){st.fr.res=null;frPaintRes();if(frMissing(error)){st.fr.ok=false;rerender()}else if(er)er.textContent=niceErr(error);return}
+ st.fr.res=data&&data.length?data:'none';frPaintRes()}
+function frSetLink(u,link){if(!link)return;if(Array.isArray(st.fr.res))st.fr.res.forEach(x=>{if(x.username===u)x.link=link});if(st.fr.card&&st.fr.card.username===u){st.fr.card.link=link;pcPaint()}}
+/* Stars from badges: a tiny summary {b earned, t total, s stars} is saved with your progress so other students' cards can show it. */
+function cardStars(){const L=achievements(),got=L.filter(a=>a.ok).length;return{b:got,t:L.length,s:got?Math.min(5,Math.ceil(got*5/L.length)):0}}
+function cardSync(){if(!st.user)return;try{const c=cardStars(),o=store.get('card',null);if(!o||o.b!==c.b||o.t!==c.t||o.s!==c.s)store.set('card',c)}catch(_){}}
+const starRow=(n,sz=18)=>`<span class="pstars" role="img" aria-label="${n} of 5 stars">${[0,1,2,3,4].map(i=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.2l-5.8 3.2 1.2-6.5L2.6 9.4l6.5-.8z" fill="${i<n?'#FFC83D':'rgba(255,255,255,.22)'}"/></svg>`).join('')}</span>`;
+function pcHTML(c){
+ const n=String(c.name||c.username||'?'),lt=`<span class="pc-letter" style="background:${AVC[Math.min(+c.avatar||0,AVC.length-1)]}">${esc(n[0].toUpperCase())}</span>`,ph=c.photo?`<img src="${esc(c.photo)}" alt="" class="pc-img" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${lt}</template>`:lt;
+ const cls=c.class?(/^\d+$/.test(String(c.class))?'Class '+c.class:String(c.class)):'Class 10';
+ const L=c.link,act=L==='self'?`<a class="pc-btn" href="#profile" data-pcclose>My profile</a>`:
+  L==='friends'?`<a class="pc-btn" href="#chat-${esc(c.username)}" data-pcclose>${ic('chat',18,'#111215')} Message</a>`:
+  L==='sent'?`<span class="pc-btn pc-done">Request sent ✓</span>`:
+  L==='blocked'?`<span class="pc-btn pc-done">Blocked</span>`:
+  `<button class="pc-btn" data-pcadd="${esc(c.username)}">${L==='received'?'Accept':'Add friend'} ${ic('plus',18,'#111215')}</button>`;
+ return `<button class="pc-x" data-pcclose aria-label="Close">✕</button>
+  <div class="pc-ph">${ph}<span class="pc-fade"></span></div>
+  <div class="pc-body"><h2 class="pc-name">${esc(n)}</h2><p class="pc-un">@${esc(c.username)}</p>
+   <p class="pc-sub">${esc(cls)}${c.school?' · '+esc(c.school):''}</p>
+   <div class="pc-foot"><span class="pc-st">${c.loading?'<span class="pc-skel"></span>':starRow(+c.stars||0)}<span class="tiny">${c.loading?'':(+c.badges||0)+' badge'+((+c.badges||0)===1?'':'s')}</span></span>${act}</div></div>`}
+function pcPaint(){const d=document.querySelector('.pcard2');if(d&&st.fr.card)d.innerHTML=pcHTML(st.fr.card)}
+function pcClose(){const o=document.querySelector('.pc-bg');if(!o||o.classList.contains('out'))return;o.classList.add('out');st.fr.card=null;document.removeEventListener('keydown',pcEsc);setTimeout(()=>o.remove(),220);const back=document.querySelector(`[data-pcard="${CSS.escape(o.dataset.u||'')}"]`);if(back)back.focus()}
+function pcEsc(e){if(e.key==='Escape')pcClose()}
+async function openPCard(u){
+ document.querySelector('.pc-bg')?.remove();
+ const seed=(Array.isArray(st.fr.res)&&st.fr.res.find(x=>x.username===u))||st.fr.list.find(x=>x.username===u)||{username:u};
+ st.fr.card={username:u,name:seed.name,link:seed.link||'none',loading:1};
+ const o=document.createElement('div');o.className='pc-bg';o.dataset.u=u;
+ o.innerHTML=`<div class="pcard2" role="dialog" aria-modal="true" aria-label="Profile card of ${esc(seed.name||u)}">${pcHTML(st.fr.card)}</div>`;
+ o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-pcclose]'))pcClose()});
+ document.body.appendChild(o);document.addEventListener('keydown',pcEsc);setTimeout(()=>o.querySelector('.pc-x')?.focus({preventScroll:true}),30);
+ if(!sb||!sbUid){st.fr.card.loading=0;pcPaint();return}
+ const {data,error}=await sb.rpc('student_card',{p_username:u});
+ if(!st.fr.card||st.fr.card.username!==u)return;
+ if(!error&&data)Object.assign(st.fr.card,data);
+ st.fr.card.loading=0;pcPaint()}
+async function pcAdd(b){const u=b.dataset.pcadd;if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}b.disabled=true;
+ const {data,error}=await sb.rpc('send_friend_request',{p_username:u});
+ if(error){b.disabled=false;toast(niceErr(error));return}
+ const m={sent:'Request sent to @'+u+'.',accepted:'You are now friends with @'+u+'.',exists:'You are already connected with @'+u+'.',not_found:'This student is not available.',self:'That is you.',blocked:'You blocked @'+u+'. Unblock them first.',limit:'You have sent a lot of requests today. Try again tomorrow.'};
+ toast(m[data]||'Done.');if(data==='accepted')logAct('friend','Became friends with @'+u);
+ frSetLink(u,{accepted:'friends',sent:'sent',exists:'sent',blocked:'blocked'}[data]);
+ if(data==='limit'||data==='not_found')b.disabled=false;
+ frLoad(true).then(()=>{if(location.hash==='#friends'){rerender();frPaintRes()}})}
 async function frCall(fn,args,ok){if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}
  const {data,error}=await sb.rpc(fn,args);if(error){if(frMissing(error)){st.fr.ok=false;rerender();toast('Friends is switching on soon.')}else toast(niceErr(error));return}
  ok&&ok(data);await frLoad(true);rerender()}
@@ -1369,7 +1450,7 @@ const SHELF=[
 st.sIdx=st.sIdx||0;
 const shelfIndex=it=>it.soon?['Coming soon']:it.k==='kannada'?KAN.map(l=>l.title+' (audio)').concat(['More lessons coming soon']):it.k==='papers'?[...new Set(PAPERS.map(p=>p.s+' · '+p.y))]:SUB[it.k].chapters;
 function subjects(){
- return shell('subjects',`<div class="top"><div><span class="muted small">Class 10</span><h1>My subjects</h1></div><div class="row" style="gap:8px"><button class="thm" data-ssearch aria-label="Search topics" aria-expanded="false">${ic('search',20)}</button><a class="thm" href="#help" aria-label="Help">${ic('help',20)}</a></div></div>
+ return shell('subjects',`<div class="top"><div><span class="muted small">Class 10</span><h1>My subjects</h1></div><div class="row" style="gap:8px"><button class="thm" data-ssearch aria-label="Search topics" aria-expanded="false">${ic('search',20)}</button><a class="btn b-navy askq" href="#help">${ic('help',20)} Ask question</a></div></div>
  <div id="ssearch" hidden class="card" style="padding:16px"><label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;height:52px">${ic('search',18)}<input id="sq" type="search" placeholder="Search a chapter, topic or question" aria-label="Search a chapter, topic or question" autocomplete="off" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;height:100%"></label>
   <div id="sres" style="margin-top:12px">${searchHints()}</div></div>
  <section class="room" aria-label="Subject shelf">
@@ -1585,7 +1666,7 @@ const RDUR=12000;let reelRaf=null,reelObs=null,reelCur=null,rLeft=null,reelStart
 let reelRound=0;const ROUND_MAX=4;
 function reelsRound(rd){
  const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
- return `${YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}" data-rd="${rd}">
+ const Y=YTV.map((v,i)=>{const id='yt-'+v.id;return `<article class="reel vreel" data-yt="${esc(v.id)}" data-rd="${rd}">
   <iframe id="ytf${rd}_${i}" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?enablejsapi=1&autoplay=0&playsinline=1&mute=1&loop=1&playlist=${esc(v.id)}&controls=0&rel=0&modestbranding=1&iv_load_policy=3${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" loading="${rd===0&&i<2?'eager':'lazy'}"${rd===0&&i===0?' fetchpriority="high"':''}></iframe>
   <img class="rposter" src="https://i.ytimg.com/vi/${esc(v.id)}/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'" alt="" decoding="async" ${rd===0&&i===0?'fetchpriority="high"':'loading="lazy"'}><span class="rspin" aria-hidden="true"></span>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button>
@@ -1594,7 +1675,7 @@ function reelsRound(rd){
    <button data-save="${id}" class="${st.saves[id]?'on':''}" aria-pressed="${!!st.saves[id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[id]?'Saved':'Save'}</span></button>
    <button data-rshare="${id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
- </article>`}).join('')}${REELS.map((r,i)=>`<article class="reel" data-reel="${i}" data-rd="${rd}" style="--b1:${r.bg[0]};--b2:${r.bg[1]}">
+ </article>`}),R=REELS.map((r,i)=>`<article class="reel" data-reel="${i}" data-rd="${rd}" style="--b1:${r.bg[0]};--b2:${r.bg[1]}">
   <div class="rprog"><i></i></div>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button>
   <svg class="rscene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${r.svg}</svg>
@@ -1604,7 +1685,11 @@ function reelsRound(rd){
    <button data-save="${r.id}" class="${st.saves[r.id]?'on':''}" aria-pressed="${!!st.saves[r.id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[r.id]?'Saved':'Save'}</span></button>
    <button data-rshare="${r.id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
- </article>`).join('')}`}
+ </article>`);
+ return mixOrder().map(x=>x[0]==='y'?Y[+x.slice(1)]:R[+x.slice(1)]).filter(Boolean).join('')}
+/* Mini order is shuffled on every page load (refresh): channel videos and sample lessons mixed together. Same order while you stay on the page. */
+let MIX=null;
+function mixOrder(){const key=YTV.length+':'+REELS.length;if(!MIX||MIX.key!==key){const a=[...YTV.map((_,i)=>'y'+i),...REELS.map((_,i)=>'r'+i)];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}MIX={key,a}}return MIX.a}
 function mini(){
  loadYT();
  return shell('mini',`<div class="rwrap"><div class="reels rslot" id="reelslot"></div>
@@ -1722,6 +1807,8 @@ function reelSwipe(box){
 /* ---------- Router ---------- */
 const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada'];
 function render(){
+ if(!render.keep){const pc=document.querySelector('.pc-bg');if(pc){pc.remove();st.fr.card=null;document.removeEventListener('keydown',pcEsc)}}
+ clearTimeout(cardSync.t);cardSync.t=setTimeout(cardSync,1500);
  let h=(location.hash||'#top').slice(1);
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
@@ -1762,13 +1849,16 @@ window.addEventListener('hashchange',render);
 
 /* ---------- Events ---------- */
 let miniTap=0;
-function refreshMini(){const first=REELS[0].id;for(let i=REELS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[REELS[i],REELS[j]]=[REELS[j],REELS[i]]}
+function refreshMini(){MIX=null;const first=REELS[0].id;for(let i=REELS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[REELS[i],REELS[j]]=[REELS[j],REELS[i]]}
  if(REELS[0].id===first)REELS.push(REELS.shift());
  buildBox();initReels();const box=RBOX;if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
 document.addEventListener('click',e=>{
+ {const ak=e.target.closest('[data-asks]');if(ak){st.hsub=ak.dataset.asks;store.set('hsub',st.hsub)}}
  {const dl=e.target.closest('[data-offline]');if(dl)saveOffline(dl.dataset.offline)}
  {const mb=e.target.closest('.msg[data-mid]');if(mb&&!e.target.closest('a')){st.ch.sel=st.ch.sel===mb.dataset.mid?null:mb.dataset.mid;chPaint();return}}
  const t=e.target.closest('button,a,input');if(!t)return;
+ if(t.dataset.pcard){openPCard(t.dataset.pcard);return}
+ if(t.dataset.pcadd){pcAdd(t);return}
  if(t.matches('a[href="#mini"]')&&location.hash==='#mini'){e.preventDefault();const now=Date.now();if(now-miniTap<450){miniTap=0;refreshMini()}else miniTap=now;return}
  if(t.dataset.tt!==undefined){const d=!isDark();setTheme(d?'dark':'light');rerender();toast(d?'Dark mode on':'Dark mode off');return}
  if(t.id==='mb'){const l=$('#ln');l.classList.toggle('open');t.setAttribute('aria-expanded',l.classList.contains('open'));return}
@@ -1846,11 +1936,11 @@ document.addEventListener('click',e=>{
  if(t.dataset.invite!==undefined){const un=prof().username,url=SITE(),text='Join me on ExpoVidya — free Class 10 notes, tests and videos. Find me there with my username @'+un+'.';
   if(navigator.share){navigator.share({title:'ExpoVidya',text,url}).catch(()=>{});return}
   const all=text+' '+url,fb=()=>toast('Share this: '+all);try{navigator.clipboard.writeText(all).then(()=>toast('Invite copied. Paste it in WhatsApp or SMS.'),fb)}catch(_){fb()}return}
- if(t.dataset.fsearch!==undefined){st.frSearch=!st.frSearch;st.fr.found=null;rerender();if(st.frSearch)setTimeout(()=>$('#fsq')?.focus(),0);return}
+ if(t.dataset.fsearch!==undefined){st.frSearch=!st.frSearch;st.fr.found=null;st.fr.res=null;st.fr.q='';rerender();if(st.frSearch)setTimeout(()=>$('#fsq')?.focus(),0);return}
  if(t.dataset.editun!==undefined){st.editOpen=true;return}
  if(t.dataset.copyun!==undefined){const v='@'+prof().username;try{navigator.clipboard.writeText(v).then(()=>toast('Copied '+v),()=>toast(v))}catch(_){toast(v)}return}
- if(t.dataset.fadd){const u=t.dataset.fadd;t.disabled=true;frCall('send_friend_request',{p_username:u},r=>{const m={sent:'Request sent to @'+u+'.',accepted:'You are now friends with @'+u+'.',exists:'You are already connected with @'+u+'.',not_found:'No student has that username.',self:'That is your own username.',blocked:'You blocked @'+u+'. Unblock them first.',limit:'You have sent a lot of requests today. Try again tomorrow.'};toast(m[r]||'Done.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link=r==='accepted'?'friends':r==='sent'?'sent':st.fr.found.link;if(r==='accepted')logAct('friend','Became friends with @'+u)});return}
- if(t.dataset.fdel){if(t.dataset.sure==='0'){t.dataset.sure='1';t.textContent='Tap again to remove';return}const u=t.dataset.fdel;t.disabled=true;frCall('remove_friend',{p_username:u},()=>{toast('Removed @'+u+'.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link='none'});return}
+ if(t.dataset.fadd){const u=t.dataset.fadd;t.disabled=true;frCall('send_friend_request',{p_username:u},r=>{const m={sent:'Request sent to @'+u+'.',accepted:'You are now friends with @'+u+'.',exists:'You are already connected with @'+u+'.',not_found:'No student has that username.',self:'That is your own username.',blocked:'You blocked @'+u+'. Unblock them first.',limit:'You have sent a lot of requests today. Try again tomorrow.'};toast(m[r]||'Done.');frSetLink(u,r==='accepted'?'friends':r==='sent'?'sent':null);if(r==='accepted')logAct('friend','Became friends with @'+u)});return}
+ if(t.dataset.fdel){if(t.dataset.sure==='0'){t.dataset.sure='1';t.textContent='Tap again to remove';return}const u=t.dataset.fdel;t.disabled=true;frCall('remove_friend',{p_username:u},()=>{toast('Removed @'+u+'.');frSetLink(u,'none')});return}
  if(t.dataset.facc||t.dataset.fdec){const id=t.dataset.facc||t.dataset.fdec,yes=!!t.dataset.facc;t.disabled=true;frCall('respond_friend_request',{p_id:id,p_accept:yes},r=>{toast(r==='accepted'?'You are now friends.':r==='declined'?'Request declined.':'That request is no longer there.');if(r==='accepted')logAct('friend','Accepted a friend request')});return}
  if(t.dataset.accept){const r=st.reqs.find(x=>x.id===t.dataset.accept);if(r&&r.rid){t.disabled=true;frCall('respond_friend_request',{p_id:r.rid,p_accept:true},()=>{toast(r.name+' is now your friend.');logAct('friend','Became friends with '+r.name)});return}
   st.reqs=st.reqs.filter(x=>x!==r);saveFr();rerender();return}
@@ -1869,7 +1959,7 @@ document.addEventListener('click',e=>{
   t.disabled=true;(async()=>{const {data,error}=await sb.rpc('delete_message',{p_id:mid});if(error){toast(niceErr(error));chPaint();return}
    toast(data==='deleted_all'?'Deleted for everyone.':data==='deleted_me'?'Deleted for you.':'That message is already gone.');
    if(await chLoad(u)){st.ch.sig=st.ch.rows.map(m=>m.id+(m.del?'x':'')).join()}chPaint();chLoadMeta()})();return}
- if(t.dataset.unblock){const u=t.dataset.unblock;t.disabled=true;frCall('unblock_user',{p_username:u},()=>{toast('@'+u+' is unblocked. Send a friend request to chat again.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link='none'});return}
+ if(t.dataset.unblock){const u=t.dataset.unblock;t.disabled=true;frCall('unblock_user',{p_username:u},()=>{toast('@'+u+' is unblocked. Send a friend request to chat again.');frSetLink(u,'none')});return}
  if(t.dataset.shareopen!==undefined){$('#sharebox').hidden=false;return}
  if(t.dataset.shareclose!==undefined){$('#sharebox').hidden=true;return}
  if(t.dataset.sharenote!==undefined){const [k,tb,l]=NOTE_SHARE[+t.dataset.sharenote],id=location.hash.slice(6);sendMsg(id,{note:{title:SUB[k].name+' · '+l+': '+SUB[k].chapters[0],href:k+'-'+tb}});$('#sharebox').hidden=true;logAct('share','Shared '+SUB[k].name+' '+l.toLowerCase()+' with '+(chFriend(id)?.name||'a friend'));return}
@@ -1882,6 +1972,7 @@ let unT=0;
 document.addEventListener('input',e=>{if(e.target.id==='e-user'){clearTimeout(unT);const v=e.target.value.trim().replace(/^@/,'').toLowerCase(),h=$('#e-uhint');if(!h)return;if(!/^[a-z0-9_]{3,20}$/.test(v)){h.textContent='3–20 small letters, numbers or _';h.style.color='';return}if(v===prof().username){h.textContent='This is your username';h.style.color='';return}if(!sb||!sbUid||st.fr.ok===false){h.textContent='';return}h.textContent='Checking…';unT=setTimeout(()=>sb.rpc('username_available',{p_username:v}).then(({data,error})=>{if(error||$('#e-user')?.value.trim().replace(/^@/,'').toLowerCase()!==v)return;h.textContent=data?'✓ @'+v+' is free':'✗ @'+v+' is already taken';h.style.color=data?'var(--sci)':'var(--soc)'}),400)}
  if(e.target.id==='fq')filterFr(e.target.value);if(e.target.id==='sq')runSearch(e.target.value)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.msg[data-mid]')){e.preventDefault();e.target.click();return}if(e.key==='Escape'&&e.target.id==='sq'){const b=$('#ssearch');if(b){b.hidden=true;e.target.value='';runSearch('')}}});
+document.addEventListener('input',e=>{if(e.target.id==='fsq'){clearTimeout(frT);const v=e.target.value;frT=setTimeout(()=>frSearch(v),300)}});
 document.addEventListener('input',e=>{if(e.target.id==='tg'){const v=$('#tgv');if(v)v.textContent=e.target.value+'%'}});
 document.addEventListener('change',e=>{const t=e.target,P=prof(),set=(k,v,msg)=>{P[k]=v;saveProf(P);rerender();if(msg)toast(msg)};
  if(t.id==='tg')return set('target',+t.value,'Target saved.');
@@ -1891,7 +1982,7 @@ document.addEventListener('change',e=>{const t=e.target,P=prof(),set=(k,v,msg)=>
  if(t.id==='s-rem')return set('remindOn',t.checked,t.checked?'Daily reminder on.':'Daily reminder off.');
  if(t.id==='s-time')return set('remind',t.value,'Reminder time saved.');
  if(t.id==='s-reqs')return set('reqs',t.value,'Saved.');
- if(t.id==='s-school')return set('showSchool',t.checked,t.checked?'Friends can now see your school and city.':'School and city are hidden from friends.');
+ if(t.id==='s-school')return set('showSchool',t.checked,t.checked?'Your school now shows on your profile card.':'Your school is hidden from your profile card.');
  if(t.id==='phf'&&t.files[0]){if(!t.files[0].type.startsWith('image/'))return toast('Please choose an image.');photoResize(t.files[0],u=>{P.photo=u;saveProf(P);rerender();toast('Photo updated.')})}
 });
 document.addEventListener('change',e=>{if(e.target.id==='rsub'&&st.room){st.room.sub=e.target.value;const run=st.room.run;rerender();st.room.run=run}});
@@ -1929,10 +2020,7 @@ document.addEventListener('submit',e=>{
    st.ch.rep=null;st.ch.sel=null;
    if(also){await sb.rpc('block_user',{p_username:u});toast('Thanks for reporting. @'+u+' is blocked.');await frLoad(true);go('friends');return}
    toast('Thanks for reporting. Our team will review it.');rerender()})();return}
- if(f.id==='fsf'){const q=$('#fsq').value.trim().replace(/^@/,'').toLowerCase();const er=$('#fse');
-  if(!/^[a-z0-9_]{3,20}$/.test(q)){er.textContent='Usernames have 3–20 letters, numbers or _.';return}
-  if(!sb||!sbUid||st.fr.ok===false){er.textContent='Friend search is switching on soon.';return}
-  er.textContent='Searching…';sb.rpc('find_student',{p_username:q}).then(({data,error})=>{if(error){if(frMissing(error)){st.fr.ok=false;rerender()}else er.textContent=niceErr(error);return}st.fr.found=(data&&data[0])||'none';rerender();const i=$('#fsq');if(i)i.value=q});return}
+ if(f.id==='fsf'){clearTimeout(frT);frSearch($('#fsq').value,true);return}
  if(f.id==='plf'){const rows=[...f.querySelectorAll('.prow')],out=[];
   for(const r of rows){const t=r.querySelector('[data-ptext]').value.trim();if(!t)continue;const old=st.tasks.find(x=>x.id===r.dataset.id);const m=parseInt(r.querySelector('[data-pmin]').value,10);
    out.push({id:r.dataset.id,t,at:r.querySelector('[data-ptime]').value,min:m>0?Math.min(m,240):'',href:old&&old.t===t?old.href:'',done:old?old.done:false})}
