@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExpoVidya Maths lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>{const t=new URLSearchParams(location.search).get('t');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}</script>
+<style>
+/* ExpoVidya Maths lesson engine: one page, any chapter (maths/ch/chN.js), labs in maths/labs.js.
+   Look: squared exercise book, ink, protractor blue (adjacent / first), red-orange (opposite / second), Maths gold accent. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--paper:light-dark(#f4f6f9,#1a1d23);--ink:light-dark(#15171b,#eceef2);--mute:light-dark(#5b6170,#a2a8b5);--line:light-dark(#e3e7ee,#2a2f38);--grid:light-dark(#edf0f5,#1b1f26);--adj:light-dark(#1f63d8,#6ea2ff);--opp:light-dark(#d94a22,#ff8a64);--gold:light-dark(#b87500,#f0b445);--ok:light-dark(#0f7a43,#4fd18f);--bad:light-dark(#c42b2b,#ff7a7a);--hl:light-dark(#fff3c4,#3a3216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(24px,4vw,32px)}h3{font-size:18px}
+.band{padding:clamp(24px,4vw,52px) max(4vw,14px)}.wrap{max-width:1100px;margin:0 auto}
+.alt{background:var(--paper)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.15;margin:0 2px}.fr b{font-weight:500;border-bottom:1.5px solid currentColor;padding:0 3px}.fr i{font-style:normal;padding:0 3px}
+.o{color:var(--opp);font-weight:600}.a{color:var(--adj);font-weight:600}.g{color:var(--gold);font-weight:600}.note{font-size:13px;color:var(--mute)}
+.key{background:var(--hl);border-radius:10px;padding:10px 12px;margin:10px 0}
+button,select{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+input[type=number],input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--adj);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.dark{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,44px);margin:0}
+.crumb{font-size:14px;opacity:.75;margin:0 0 6px}
+header .intro{margin:8px 0 0;max-width:62ch;opacity:.85}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.sec .scroll{display:flex;gap:4px;max-width:1100px;margin:0 auto;padding:6px max(4vw,14px)}
+nav.sec a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:10px 12px;border-radius:8px}
+nav.sec a:hover{background:var(--paper)}
+#load{padding:60px 20px;text-align:center;color:var(--mute)}
+</style>
+<header class="band" style="padding-block:24px 22px"><div class="wrap">
+ <div><p class="crumb" id="crumb">ExpoVidya · SSLC Maths</p><h1 id="title">Loading…</h1><p class="intro" id="intro"></p></div>
+</div></header>
+<nav class="sec" id="nav" hidden><div class="scroll" id="navl"></div></nav>
+<div id="load">Loading the lesson…</div>
+
+<main id="main" hidden>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+.lab svg{width:100%;height:auto;display:block}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:32px;accent-color:var(--adj)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--paper)}
+.r .n{font-family:Poppins;font-weight:600;font-size:16px}.r .v{font-family:Poppins;font-size:20px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.big{font-family:Poppins;font-size:clamp(34px,6vw,52px);font-weight:700;line-height:1.05}
+.read{display:grid;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card h3{margin-top:0}.card ul,.card ol{padding-left:20px;margin:6px 0}.card li{margin:4px 0}.card p{margin:.4em 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:var(--bg)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}th{font-family:Poppins;font-weight:600;background:var(--paper)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button[aria-pressed=true]{background:var(--adj);color:#fff;border-color:var(--adj)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.chips button{min-height:40px;padding:6px 12px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{font-family:Poppins;font-size:18px;font-weight:600;margin:0 0 12px;white-space:pre-line}
+.st{border-left:3px solid var(--adj);padding:10px 14px;margin:10px 0;background:var(--bg);border-radius:0 10px 10px 0;animation:in .3s ease;overflow-wrap:anywhere}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.st .k{font-size:13px;color:var(--mute);font-weight:600}
+.why{font-size:14px;background:var(--hl);border-radius:8px;padding:8px 10px;margin-top:8px}
+.ans{border-left-color:var(--ok);font-weight:600}
+.lnk{min-height:32px;padding:2px 10px;font-size:13px;margin-top:6px}
+.ms{display:grid;gap:8px}
+.ms button,.qz button{text-align:left;display:flex;gap:10px;align-items:flex-start;width:100%}
+.ms button span{flex:none;font-weight:700;color:var(--mute)}
+.right{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 12%,var(--bg))!important}
+.wrong{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--bg))!important}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--paper)}
+.fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.fc button{min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;font-family:Poppins;font-size:17px;font-weight:600;border-radius:14px;transition:background .2s}
+.fc button small{font-family:Inter;font-weight:400;font-size:13px;color:var(--mute)}
+.fc button.on{background:var(--ink);color:var(--bg)}.fc button.on small{color:inherit;opacity:.75}
+.qz{display:grid;gap:8px;margin-top:10px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 16px}.prog i{display:block;height:100%;background:var(--adj);transition:width .3s}
+#tips{background:var(--ink);color:var(--bg)}
+#tips ol{padding-left:22px;max-width:72ch}#tips li{margin:8px 0}
+.pn{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.pn button{flex:1 1 220px;text-align:left}
+.pn small{display:block;color:var(--mute);font-size:13px}
+</style>
+
+<section class="band" id="lab"><div class="wrap">
+ <h2 id="labh"></h2><p id="labp" style="max-width:68ch;margin-top:0"></p>
+ <div id="labbox"></div>
+</div></section>
+
+<section class="band alt" id="notes"><div class="wrap">
+ <h2>Easy notes</h2><div class="grid2" id="notesg"></div><div id="notesx"></div>
+</div></section>
+
+<section class="band" id="tricks"><div class="wrap">
+ <h2>Memory tricks</h2><div class="grid2" id="tricksg"></div>
+</div></section>
+
+<section class="band alt" id="solve"><div class="wrap">
+ <h2>Solve with me: one step at a time</h2>
+ <p style="margin-top:0;max-width:68ch">Try the next step yourself first, then tap <b>Show next step</b>. Tap <b>Why?</b> to see the reason behind a step.</p>
+ <div class="tabs" id="ptabs"></div>
+ <div class="card"><p class="q" id="pq"></p><div id="psteps"></div>
+  <div class="row" style="margin-top:12px"><button id="pnext" class="dark">Show next step</button><button id="preset">Start again</button></div></div>
+</div></section>
+
+<section class="band" id="exercises"><div class="wrap">
+ <h2>Textbook exercise solutions</h2>
+ <p style="margin-top:0;max-width:68ch" id="exlead"></p>
+ <div class="tabs" id="etabs"></div>
+ <div class="chips" id="echips" aria-label="Questions"></div>
+ <div class="card"><div class="note" id="enum"></div><p class="q" id="eq"></p><div id="esteps"></div>
+  <div class="row" style="margin-top:12px"><button id="enext" class="dark">Show next step</button><button id="eall">Show full solution</button><button id="enq">Next question →</button></div></div>
+</div></section>
+
+<section class="band alt" id="mistake"><div class="wrap">
+ <h2>Spot the mistake</h2>
+ <p style="margin-top:0;max-width:68ch">Each solution below has <b>one wrong step</b>. Tap the step you think is wrong. These are the mistakes that cost the most marks in board exams.</p>
+ <div class="tabs" id="mtabs"></div>
+ <div class="card"><p class="q" id="mq"></p><div class="ms" id="mlist"></div><div id="mfb"></div></div>
+</div></section>
+
+<section class="band" id="cards"><div class="wrap">
+ <h2>Formula cards</h2>
+ <p style="margin-top:0">Read the question, say the answer aloud, then tap the card to check.</p>
+ <div class="fc" id="fc"></div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+ <h2>Quick quiz</h2>
+ <div class="card" style="max-width:720px"><div class="note" id="qnum"></div><div class="prog"><i id="qbar"></i></div><div id="qbox"></div></div>
+</div></section>
+
+<section class="band" id="tips"><div class="wrap">
+ <h2>Exam tips for this chapter</h2>
+ <ol id="tipsl"></ol>
+ <p class="note" style="color:inherit;opacity:.7">Based on the Karnataka SSLC Maths textbook. Notes, examples and solutions are written by ExpoVidya.</p>
+</div></section>
+
+<section class="band" id="pnav"><div class="wrap pn" id="pn"></div></section>
+</main>
+
+<script src="labs.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search);
+const N=Math.min(14,Math.max(1,parseInt(P.get('ch'))||1)),V=P.get('v')==='sol'?'sol':'lesson',T=P.get('t')||'';
+const inFrame=window.parent!==window;
+const NAMES=['Real Numbers','Polynomials','Pair of Linear Equations in Two Variables','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Some Applications of Trigonometry','Circles','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let lastH=0;const sendH=()=>{if(!inFrame)return;requestAnimationFrame(()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-lastH)>2){lastH=h;try{parent.postMessage({ev:'maths-h',h},location.origin)}catch(e){}}})};
+new ResizeObserver(sendH).observe(document.body);
+function goCh(n,v){if(inFrame){try{parent.postMessage({ev:'maths-ch',ch:n-1,v},location.origin);return}catch(e){}}const q=new URLSearchParams({ch:n});if(v==='sol')q.set('v','sol');if(T)q.set('t',T);location.search=q.toString()}
+
+const s=document.createElement('script');s.src='ch/ch'+N+'.js';
+s.onload=()=>{try{render(window.CH)}catch(e){$('load').textContent='This lesson could not open. Please reload.';console.error(e)}};
+s.onerror=()=>{$('load').textContent='This chapter could not load. Check your internet. Chapters you opened before also work offline.'};
+document.head.appendChild(s);
+
+function render(C){
+ document.title='Ch '+N+': '+C.title+' · ExpoVidya Maths';
+ $('crumb').textContent='ExpoVidya · SSLC Maths · Part '+(N<=7?1:2)+' · Chapter '+N;
+ $('title').textContent=(V==='sol'?'Solutions: ':'')+C.title;$('intro').textContent=V==='sol'?'Every textbook exercise question, solved step by step.':C.intro;
+ const secs=V==='sol'?[]:[['lab',C.lab.nav||'Lab'],['notes','Easy notes'],['tricks','Memory tricks'],['solve','Solve with me'],['exercises','Exercise solutions'],['mistake','Spot the mistake'],['cards','Formula cards'],['quiz','Quick quiz'],['tips','Exam tips']];
+ if(V==='sol')['lab','notes','tricks','solve','mistake','cards','quiz','tips'].forEach(id=>$(id).hidden=true);
+ else{$('nav').hidden=false;$('navl').innerHTML=secs.map(x=>`<a href="#${x[0]}">${x[1]}</a>`).join('')}
+ if(inFrame)document.querySelector('header').hidden=true;
+ $('load').remove();$('main').hidden=false;
+
+ if(V!=='sol'){
+ /* lab */
+ $('labh').innerHTML=C.lab.title;$('labp').innerHTML=C.lab.text;
+ const L=window.LABS&&window.LABS[N];if(L)L($('labbox'));else $('lab').hidden=true;
+ /* notes, tricks */
+ $('notesg').innerHTML=C.notes.map(n=>`<div class="card"><h3>${n.h}</h3>${n.b}</div>`).join('');
+ $('notesx').innerHTML=C.notesx||'';
+ $('tricksg').innerHTML=C.tricks.map(n=>`<div class="card"><h3>${n.h}</h3>${n.b}</div>`).join('');
+ /* solve with me */
+ let pi=0,shown=0;const PP=C.solve;
+ const stepHtml=(s,i,pre)=>`<div class="st"><div class="k">Step ${i+1}</div><div>${s[0]}</div>${s[1]?`<button class="lnk" data-w="${pre}${i}">Why?</button><div class="why" id="w${pre}${i}" hidden>${s[1]}</div>`:''}</div>`;
+ const renderP=()=>{$('ptabs').innerHTML=PP.map((p,i)=>`<button aria-pressed="${i===pi}" data-i="${i}">${p.t}</button>`).join('');
+  const p=PP[pi];$('pq').innerHTML=p.q;let h=p.s.slice(0,shown).map((s,i)=>stepHtml(s,i,'p')).join('');
+  if(shown===p.s.length)h+=`<div class="st ans">${p.a}</div>`;
+  $('psteps').innerHTML=h||'<p class="note">Think about how you would start. Then tap Show next step.</p>';
+  $('pnext').disabled=shown>=p.s.length;$('pnext').textContent=shown>=p.s.length?'All steps shown':'Show next step'};
+ $('ptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pi=+b.dataset.i;shown=0;renderP()}});
+ $('pnext').onclick=()=>{shown++;renderP()};$('preset').onclick=()=>{shown=0;renderP()};
+ renderP();
+ /* mistakes */
+ let mi=0;const M=C.mistakes;
+ const renderM=()=>{$('mtabs').innerHTML=M.map((m,i)=>`<button aria-pressed="${i===mi}" data-i="${i}">Problem ${i+1}</button>`).join('');
+  const m=M[mi];$('mq').innerHTML=m.q;$('mfb').innerHTML='';$('mlist').innerHTML=m.s.map((s,i)=>`<button data-i="${i}"><span>${i+1}</span><span style="color:inherit;font-weight:400">${s}</span></button>`).join('')};
+ $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;renderM()}});
+ $('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=M[mi],i=+b.dataset.i;
+  [...$('mlist').children].forEach(x=>x.classList.remove('right','wrong'));$('mlist').children[m.w].classList.add('right');if(i!==m.w)b.classList.add('wrong');
+  $('mfb').innerHTML=`<div class="fb"><b>${i===m.w?'Well spotted!':'Not that one. The wrong step is step '+(m.w+1)+'.'}</b><br>${m.e}</div>`});
+ renderM();
+ /* cards */
+ $('fc').innerHTML=C.cards.map((c,i)=>`<button data-i="${i}">${c[0]}<small>Tap to check</small></button>`).join('');
+ $('fc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=C.cards[+b.dataset.i],on=b.classList.toggle('on');b.innerHTML=on?`${c[1]}<small>${c[0]}</small>`:`${c[0]}<small>Tap to check</small>`});
+ /* quiz: 8 random questions from the chapter bank, options shuffled */
+ let Q,qi,score,done;
+ const newQuiz=()=>{Q=shuf(C.mcq).slice(0,8).map(q=>{const o=shuf(q[1].map((t,i)=>({t,c:i===0})));return{q:q[0],o,e:q[2]}});qi=0;score=0;renderQ()};
+ const renderQ=()=>{$('qbar').style.width=(qi/Q.length*100)+'%';
+  if(qi>=Q.length){$('qnum').textContent='Finished';$('qbox').innerHTML=`<p class="q">You scored ${score} out of ${Q.length}</p><p>${score===Q.length?'Perfect! You are ready for the board questions.':score>=6?'Good work. Check the notes for the ones you missed.':'Go through the Easy notes and Memory tricks, then try again.'}</p><button id="qagain" class="dark">New quiz</button>`;$('qagain').onclick=newQuiz;return}
+  const q=Q[qi];done=false;$('qnum').textContent=`Question ${qi+1} of ${Q.length} · Score ${score}`;
+  $('qbox').innerHTML=`<p class="q">${q.q}</p><div class="qz">${q.o.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join('')}</div><div id="qfb"></div>`};
+ $('qbox').addEventListener('click',e=>{const b=e.target.closest('.qz button');if(!b||done)return;done=true;const q=Q[qi],i=+b.dataset.i,ok=q.o[i].c;
+  const kids=b.parentNode.children;q.o.forEach((o,j)=>{if(o.c)kids[j].classList.add('right')});if(!ok)b.classList.add('wrong');else score++;
+  $('qfb').innerHTML=`<div class="fb"><b>${ok?'Correct!':'Not quite.'}</b> ${q.e}</div><button id="qn" class="dark" style="margin-top:10px">${qi+1<Q.length?'Next question':'See score'}</button>`;
+  $('qn').onclick=()=>{qi++;renderQ()}});
+ newQuiz();
+ $('tipsl').innerHTML=C.tips.map(t=>`<li>${t}</li>`).join('');
+ }
+ /* exercise solutions */
+ const E=C.ex,ks=Object.keys(E),tot=ks.reduce((a,k)=>a+E[k].length,0);
+ $('exlead').innerHTML=`All ${tot} questions from Exercise${ks.length>1?'s':''} ${ks.join(', ')}. Try each one in your notebook first, then reveal the solution one step at a time, or tap <b>Show full solution</b>.`;
+ let ek=ks[0],ei=0,es=0;
+ const renderE=()=>{$('etabs').innerHTML=ks.map(k=>`<button aria-pressed="${k===ek}" data-k="${k}">Exercise ${k}</button>`).join('');
+  const Lx=E[ek],x=Lx[ei];$('echips').innerHTML=Lx.map((q,i)=>`<button aria-pressed="${i===ei}" data-i="${i}">${q.n}</button>`).join('');
+  $('enum').textContent=`Exercise ${ek} · ${x.n} · ${ei+1} of ${Lx.length}`;$('eq').innerHTML=x.q;
+  let h=x.s.slice(0,es).map((s,i)=>`<div class="st"><div class="k">Step ${i+1}</div><div>${s[0]}</div>${s[1]?`<button class="lnk" data-w="e${i}">Why?</button><div class="why" id="we${i}" hidden>${s[1]}</div>`:''}</div>`).join('');
+  if(es===x.s.length)h+=`<div class="st ans">${x.a}</div>`;
+  $('esteps').innerHTML=h||'<p class="note">Try it in your notebook first. Then reveal the steps.</p>';
+  const fin=es>=x.s.length;$('enext').disabled=fin;$('eall').disabled=fin;$('enext').textContent=fin?'Solution complete':'Show next step';
+  $('enq').textContent=ei+1<Lx.length?'Next question →':(ks.indexOf(ek)+1<ks.length?'Next exercise →':'Back to first question')};
+ $('etabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ek=b.dataset.k;ei=0;es=0;renderE()}});
+ $('echips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ei=+b.dataset.i;es=0;renderE()}});
+ $('enext').onclick=()=>{es++;renderE()};$('eall').onclick=()=>{es=E[ek][ei].s.length;renderE()};
+ $('enq').onclick=()=>{if(ei+1<E[ek].length)ei++;else{ek=ks[(ks.indexOf(ek)+1)%ks.length];ei=0}es=0;renderE();$('exercises').scrollIntoView({block:'start'})};
+ renderE();
+ /* Why? buttons anywhere */
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=$('w'+b.dataset.w);if(!w)return;w.hidden=!w.hidden;b.textContent=w.hidden?'Why?':'Hide reason';sendH()});
+ /* previous / next chapter */
+ const pv=N>1?`<button data-go="${N-1}"><small>← Previous chapter</small>${N-1}. ${NAMES[N-2]}</button>`:'<span></span>';
+ const nx=N<14?`<button data-go="${N+1}" style="text-align:right"><small>Next chapter →</small>${N+1}. ${NAMES[N]}</button>`:'';
+ $('pn').innerHTML=(V==='sol'?`<button data-v="lesson"><small>Learn the chapter</small>Open the full lesson</button>`:`<button data-v="sol"><small>Only the answers</small>Open solutions view</button>`)+pv+nx;
+ $('pn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)goCh(+b.dataset.go,V);else goCh(N,b.dataset.v)});
+ if(location.hash){const t=document.querySelector(location.hash);if(t)setTimeout(()=>t.scrollIntoView(),50)}
+ sendH();
+}
+}
+</script>
+</body>
+</html>
