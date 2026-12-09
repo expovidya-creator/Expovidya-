@@ -250,3 +250,23 @@ LABS[10]=box=>{
   g('obs10').textContent=d<r+1?'P is very close to the circle, so the tangents are short and the angle at P is wide.':'The small squares show radius ⊥ tangent. That right angle is why PA = √(OP² − r²), and why the two tangents always come out equal.'};
  LB.wire(['tr0','td0','ta0'],draw);
 };
+
+/* Ch 11: sector, arc and segment */
+LABS[11]=box=>{let mode=0;
+ box.innerHTML=LB.shell('<svg id="sg" viewBox="0 0 300 280" role="img" aria-label="Circle with a shaded sector"></svg>',
+  LB.sl('sr','Radius r (cm)',3,21,14)+LB.sl('sa','Angle θ',10,350,90,5)+'<div class="row" id="pre11"><button data-a="60">60°</button><button data-a="90">90°</button><button data-a="120">120°</button></div>'+LB.seg('sm',['Show sector','Show segment']),
+  '<div id="sgr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs11"></span></div>');
+ const g=LB.g,f=LB.f,RAD=Math.PI/180,C=[150,140],R=110;
+ const draw=()=>{const r=+g('sr').value,t=+g('sa').value;g('srv').textContent=r+' cm';g('sav').textContent=t+'°';
+  const a0=-90*RAD,a1=(t-90)*RAD,P=a=>[C[0]+R*Math.cos(a),C[1]+R*Math.sin(a)],A=P(a0),B=P(a1),big=t>180?1:0;
+  const sector=`M${C} L${A} A${R} ${R} 0 ${big} 1 ${B} Z`,seg=`M${A} A${R} ${R} 0 ${big} 1 ${B} Z`;
+  g('sg').innerHTML=`<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`+
+   (mode?`<path d="${sector}" fill="var(--adj)" opacity=".15"/><path d="${seg}" fill="var(--opp)" opacity=".75"/><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="var(--ink)" stroke-width="2"/>`:`<path d="${sector}" fill="var(--adj)" opacity=".7"/>`)+
+   `<path d="M${A} A${R} ${R} 0 ${big} 1 ${B}" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/><line x1="${C[0]}" y1="${C[1]}" x2="${A[0]}" y2="${A[1]}" stroke="var(--ink)" stroke-width="2"/><line x1="${C[0]}" y1="${C[1]}" x2="${B[0]}" y2="${B[1]}" stroke="var(--ink)" stroke-width="2"/>
+   <circle cx="${C[0]}" cy="${C[1]}" r="4" fill="var(--ink)"/><text x="${C[0]-12}" y="${C[1]+16}" font-family="Poppins" font-weight="700" font-size="13" fill="var(--ink)">O</text>`;
+  const pi=22/7,sec=t/360*pi*r*r,arc=t/360*2*pi*r,tri=0.5*r*r*Math.sin(t*RAD),segA=sec-tri;
+  g('sgr').innerHTML=LB.r('Arc length','<span class="note">θ/360 × 2πr</span>','<span class="g">'+f(arc)+' cm</span>')+LB.r('Sector','<span class="note">θ/360 × πr²</span>','<span class="a">'+f(sec)+' cm²</span>')+LB.r('△OAB','<span class="note">½ r² sin θ</span>',f(tri)+' cm²')+LB.r('Segment','<span class="note">sector − triangle</span>','<span class="o">'+f(segA)+' cm²</span>')+'<div class="note">Using π = 22/7.</div>';
+  g('obs11').textContent=t===90?'90° is a quadrant: exactly 1/4 of the circle. The triangle is half of r × r.':t===60?'At 60° the triangle OAB is equilateral, so its area is √3/4 × r².':t>180?'This is a major sector: more than half the circle. For angles above 180°, ½ r² sin θ is negative, so the segment is the sector plus the triangle.':'The sector is θ/360 of the whole circle. Double θ and both the sector area and arc length double.'};
+ LB.wire(['sr','sa'],draw);LB.segw('sm',i=>{mode=i;draw()});
+ g('pre11').addEventListener('click',e=>{const b=e.target.closest('button');if(b){g('sa').value=b.dataset.a;draw()}});
+};
