@@ -117,3 +117,44 @@ LABS[3]=box=>{const Ls=[[1,1,5],[1,-1,1]];let cur=0;
  LB.wire(['la','lb','lc'],draw);LB.segw('lsel',i=>{cur=i;load()});
  g('pre3').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const v=t.dataset.p.split(',').map(Number);Ls[0]=v.slice(0,3);Ls[1]=v.slice(3);load()});
 };
+
+/* Ch 4: discriminant and roots */
+LABS[4]=box=>{
+ box.innerHTML=LB.shell('<svg id="dg" viewBox="0 0 280 340" role="img" aria-label="Graph of a quadratic equation"></svg>',
+  LB.sl('da','a',-3,3,1,0.5)+LB.sl('db','b',-8,8,-4)+LB.sl('dc','c',-10,10,3)+'<div class="row" id="pre4"><button data-p="1,-4,3">D &gt; 0</button><button data-p="1,-4,4">D = 0</button><button data-p="1,-2,5">D &lt; 0</button></div>',
+  '<div><div class="note">Equation</div><div class="big" id="de" style="font-size:clamp(24px,5vw,34px)"></div></div><div id="dr" class="read"></div><div class="card" style="padding:14px"><b>Nature of roots:</b> <span id="obs4"></span></div>');
+ const g=LB.g,f=LB.f,X0=140,Y0=170,U=16;
+ const term=(k,s,first)=>{if(!k)return '';const m=Math.abs(k);return (k<0?(first?'−':' − '):(first?'':' + '))+(m===1&&s?'':f(m))+s};
+ const draw=()=>{let a=+g('da').value;if(a===0){a=0.5;g('da').value=0.5}const b=+g('db').value,c=+g('dc').value;
+  g('dav').textContent=f(a);g('dbv').textContent=b;g('dcv').textContent=c;
+  g('de').textContent=term(a,'x²',true)+term(b,'x',false)+term(c,'',false)+' = 0';
+  let d='';for(let px=0;px<=280;px+=2){const x=(px-X0)/U,y=a*x*x+b*x+c;d+=(px?'L':'M')+px+' '+Math.max(-50,Math.min(390,Y0-y*U)).toFixed(1)}
+  const D=b*b-4*a*c,col=D>0?'var(--adj)':D===0?'var(--gold)':'var(--opp)',z=D<0?[]:D===0?[-b/(2*a)]:[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)];
+  g('dg').innerHTML=LB.grid(280,340,X0,Y0,U,-8,8,-10,10)+`<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/>`+z.map(x=>`<circle cx="${X0+x*U}" cy="${Y0}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  g('dr').innerHTML=LB.r('D',`<span class="note">b² − 4ac = ${f(b*b)} − ${f(4*a*c)}</span>`,`<span style="color:${col}">${f(D)}</span>`)+
+   (z.length?LB.r('Roots',`<span class="note">(−b ± √D) / 2a</span>`,z.map(x=>f(x)).join(', ')):'');
+  g('obs4').innerHTML=D>0?'<b class="a">D &gt; 0:</b> two distinct real roots. The curve crosses the x-axis twice.':D===0?'<b class="g">D = 0:</b> two equal real roots, each −b/2a = '+f(-b/(2*a))+'. The curve just touches the x-axis.':'<b class="o">D &lt; 0:</b> no real roots. The curve never reaches the x-axis.'};
+ LB.wire(['da','db','dc'],draw);
+ g('pre4').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const [a,b,c]=t.dataset.p.split(',');g('da').value=a;g('db').value=b;g('dc').value=c;draw()});
+};
+
+/* Ch 5: AP as a staircase of bars */
+LABS[5]=box=>{
+ box.innerHTML=LB.shell('<svg id="ag" viewBox="0 0 320 260" role="img" aria-label="Bars showing the terms of an arithmetic progression"></svg>',
+  LB.sl('aa','First term a',-10,20,2)+LB.sl('ad','Common difference d',-5,5,3)+LB.sl('an','Number of terms n',2,15,8),
+  '<div><div class="note">Your AP</div><div id="al" style="font-family:Poppins;font-weight:600;font-size:18px;overflow-wrap:anywhere"></div></div><div id="ar" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs5"></span></div>');
+ const g=LB.g,f=LB.f;
+ const draw=()=>{const a=+g('aa').value,d=+g('ad').value,n=+g('an').value;g('aav').textContent=a;g('adv').textContent=d;g('anv').textContent=n;
+  const t=Array.from({length:n},(_,i)=>a+i*d),mx=Math.max(1,...t.map(Math.abs)),hasNeg=t.some(x=>x<0),hasPos=t.some(x=>x>0);
+  const top=20,bot=240,zero=hasNeg&&hasPos?top+(bot-top)*Math.max(...t,0)/(Math.max(...t,0)-Math.min(...t,0)):hasNeg?top:bot,sc=(bot-top)/((hasNeg&&hasPos)?(Math.max(...t)-Math.min(...t)):mx);
+  const W=300/n,bw=Math.max(6,W*.7);let s=`<line x1="10" y1="${zero}" x2="310" y2="${zero}" stroke="var(--mute)" stroke-width="1.5"/>`;
+  t.forEach((v,i)=>{const h=Math.abs(v)*sc,x=10+i*W+(W-bw)/2,y=v>=0?zero-h:zero,last=i===n-1;
+   s+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(1,h)}" rx="3" fill="${last?'var(--opp)':'var(--adj)'}" opacity="${last?1:.75}"/>`;
+   if(n<=12)s+=`<text x="${x+bw/2}" y="${v>=0?y-5:y+h+13}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${v}</text>`});
+  g('ag').innerHTML=s;
+  const an=a+(n-1)*d,S=n*(2*a+(n-1)*d)/2;
+  g('al').textContent=t.slice(0,Math.min(n,8)).join(', ')+(n>8?', …, '+an:'');
+  g('ar').innerHTML=LB.r('aₙ',`<span class="note">a + (n − 1)d = ${a} + ${n-1} × ${f(d)}</span>`,'<span class="o">'+an+'</span>')+LB.r('Sₙ',`<span class="note">n/2 (a + l) = ${n}/2 × (${a} + ${an})</span>`,f(S));
+  g('obs5').textContent=d===0?'With d = 0 every bar is the same height: still an AP.':d<0?'A negative d makes the staircase go down. Terms can become negative.':'Each bar is exactly d taller than the one before it. The first and last bars together make the same total as the second and second-last: that is why Sₙ = n/2 (a + l).'};
+ LB.wire(['aa','ad','an'],draw);
+};
