@@ -158,3 +158,24 @@ LABS[5]=box=>{
   g('obs5').textContent=d===0?'With d = 0 every bar is the same height: still an AP.':d<0?'A negative d makes the staircase go down. Terms can become negative.':'Each bar is exactly d taller than the one before it. The first and last bars together make the same total as the second and second-last: that is why Sₙ = n/2 (a + l).'};
  LB.wire(['aa','ad','an'],draw);
 };
+
+/* Ch 6: Basic Proportionality Theorem */
+LABS[6]=box=>{
+ box.innerHTML=LB.shell('<svg id="bg" viewBox="0 0 320 260" role="img" aria-label="Triangle ABC with a line DE parallel to BC"></svg>',
+  LB.sl('bt','Move DE (from A to BC)',10,90,40)+LB.sl('bx','Move corner A left or right',40,280,110)+LB.sl('by','Move corner A up or down',20,150,30),
+  '<div id="br" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs6"></span></div>');
+ const g=LB.g,f=LB.f;
+ const draw=()=>{const t=+g('bt').value/100,A=[+g('bx').value,+g('by').value],B=[30,225],C=[290,225];
+  const D=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],E=[A[0]+(C[0]-A[0])*t,A[1]+(C[1]-A[1])*t],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])/20;
+  g('btv').textContent=Math.round(t*100)+'%';g('bxv').textContent='';g('byv').textContent='';
+  const L=(p,q,c,w)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const lab=(p,s,dx,dy)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" font-family="Poppins" font-weight="600" font-size="15" fill="var(--ink)" text-anchor="middle">${s}</text>`;
+  g('bg').innerHTML=`<polygon points="${A} ${B} ${C}" fill="var(--paper)"/>`+L(A,D,'var(--adj)',5)+L(D,B,'var(--adj)',2.5)+L(A,E,'var(--opp)',5)+L(E,C,'var(--opp)',2.5)+L(B,C,'var(--ink)',3)+
+   `<line x1="${D[0]-30}" y1="${D[1]}" x2="${E[0]+30}" y2="${E[1]}" stroke="var(--gold)" stroke-width="3" stroke-dasharray="6 4"/>`+
+   [D,E].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--gold)"/>`).join('')+lab(A,'A',0,-10)+lab(B,'B',-12,16)+lab(C,'C',12,16)+lab(D,'D',-16,-8)+lab(E,'E',16,-8)+
+   `<text x="160" y="250" text-anchor="middle" font-size="12" fill="var(--mute)">DE ∥ BC</text>`;
+  const AD=dist(A,D),DB=dist(D,B),AE=dist(A,E),EC=dist(E,C);
+  g('br').innerHTML=LB.r('<span class="a">AD/DB</span>',`<span class="note">${f(AD,1)} ÷ ${f(DB,1)}</span>`,f(AD/DB))+LB.r('<span class="o">AE/EC</span>',`<span class="note">${f(AE,1)} ÷ ${f(EC,1)}</span>`,f(AE/EC))+LB.r('DE/BC',`<span class="note">= AD/AB</span>`,f(dist(D,E)/dist(B,C)));
+  g('obs6').textContent=Math.abs(t-.5)<.03?'D and E are mid-points now, so both ratios are 1 and DE is exactly half of BC.':'The two ratios stay equal for every position and every triangle shape. Also, △ADE ~ △ABC, so DE/BC equals AD/AB.'};
+ LB.wire(['bt','bx','by'],draw);
+};
