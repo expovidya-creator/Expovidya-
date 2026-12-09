@@ -167,12 +167,19 @@ for f, tab, href in [('ch1-notes', 'Notes', 'social-notes'), ('ch1-chapter', 'Le
         if kind == 'qa': add('social', 1, 'The Advent of Europeans to India', 'qa', tab, h2, re.sub(r'^\d+\.\s*', '', a), b, href, [])
         else: add('social', 1, 'The Advent of Europeans to India', 'p', tab, sec, '', a, href, [])
 
-# ---- Maths: Chapter 1 notes and lesson summary from index.html
-mm = re.search(r" maths:\{.*?notes:`(.*?)`,\s*summary:\[(.*?)\],", idx, re.S)
-for kind, h2, h3, a, b in blocks(mm.group(1)):
-    add('maths', 1, 'Real numbers', 'p', 'Notes', h3 or h2, '', a, 'maths-notes', [])
-for t in re.findall(r"'((?:[^'\\]|\\.)*)'", mm.group(2)):
-    add('maths', 1, 'Real numbers', 'p', 'Lesson summary', 'Quick revision', '', t.replace("\\'", "'"), 'maths-summary', [])
+# ---- Maths: all 14 chapters from maths/ch/chN.js (notes, memory tricks, worked examples, every exercise solution)
+def strip(t): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', t)).strip()
+for n in range(1, 15):
+    f = f'maths/ch/ch{n}.js'
+    if not os.path.exists(f): continue
+    C = json.loads(subprocess.run(['node', '-e', f"global.window={{}};require('./{f}');process.stdout.write(JSON.stringify(window.CH))"], capture_output=True, text=True, check=True).stdout)
+    name = C['title']
+    for b in C['notes'] + C['tricks']:
+        add('maths', n, name, 'p', 'Lessons', strip(b['h']), '', strip(b['b']), 'maths-notes', [])
+    for ex, qs in C['ex'].items():
+        for q in qs:
+            steps = ' '.join(strip(x[0]) for x in q['s'] if '<table' not in x[0])
+            add('maths', n, name, 'qa', 'Solutions', f"Exercise {ex} {q['n']}", strip(q['q']), (steps + ' Answer: ' + strip(q['a'])).strip(), 'maths-summary', [])
 
 # clean html entities
 for e in entries:

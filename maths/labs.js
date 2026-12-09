@@ -318,3 +318,21 @@ LABS[13]=box=>{const C=[[0,10],[10,20],[20,30],[30,40],[40,50]];
   g('obs13').textContent=Math.abs(mean-mode)<1.5?'Mean, median and mode are close together: the data is fairly balanced.':mode>mean?'The tallest bars are on the right, so the mode is pulled right; the mean is dragged left by the small values.':'The tallest bars are on the left, so the mode sits left; a few large values pull the mean to the right.'};
  LB.wire(C.map((_,i)=>'hf'+i),draw);
 };
+
+/* Ch 14: simulate coins and dice, compare with theory */
+LABS[14]=box=>{const EX=[{n:'One coin',k:['H','T'],p:[1/2,1/2],r:()=>Math.random()<.5?0:1},{n:'One die',k:['1','2','3','4','5','6'],p:Array(6).fill(1/6),r:()=>Math.floor(Math.random()*6)},
+ {n:'Sum of two dice',k:['2','3','4','5','6','7','8','9','10','11','12'],p:[1,2,3,4,5,6,5,4,3,2,1].map(x=>x/36),r:()=>Math.floor(Math.random()*6)+Math.floor(Math.random()*6)}];let e=0,cnt=[0,0],N=0;
+ box.innerHTML=LB.shell('<svg id="pb" viewBox="0 0 320 240" role="img" aria-label="Bar chart of results compared with probability"></svg>',
+  LB.seg('pe',EX.map(x=>x.n))+'<div class="row"><button id="p1" class="dark">Roll 1</button><button id="p10">Roll 10</button><button id="p100">Roll 100</button><button id="p0">Reset</button></div>',
+  '<div><div class="note">Number of trials</div><div class="big" id="pN">0</div></div><div id="pr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs14"></span></div>');
+ const g=LB.g,f=LB.f;
+ const draw=()=>{const X=EX[e],k=X.k.length,W=280/k,bw=W*.7;let s='<line x1="20" y1="200" x2="300" y2="200" stroke="var(--mute)" stroke-width="1.5"/>';const mx=Math.max(...X.p)*1.6;
+  X.k.forEach((lab,i)=>{const x=20+i*W+(W-bw)/2,ex=N?cnt[i]/N:0,h=Math.min(ex,mx)/mx*170,th=X.p[i]/mx*170;
+   s+=`<rect x="${x}" y="${200-h}" width="${bw}" height="${h}" fill="var(--adj)" opacity=".75" rx="2"/><line x1="${x-2}" y1="${200-th}" x2="${x+bw+2}" y2="${200-th}" stroke="var(--opp)" stroke-width="3"/><text x="${x+bw/2}" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${lab}</text>`});
+  g('pb').innerHTML=s;g('pN').textContent=N;
+  const show=e===2?[5]:[0];g('pr').innerHTML=show.map(i=>LB.r(`P(${X.k[i]})`,`<span class="note">result so far ${N?cnt[i]+'/'+N:'–'}</span>`,`${N?f(cnt[i]/N,3):'–'} <span class="note">vs ${f(X.p[i],3)}</span>`)).join('');
+  g('obs14').textContent=N<30?'Roll more. With only a few trials, the results can be far from the theory.':N<300?'Getting closer. Keep rolling and the blue bars line up with the red marks.':e===2?'7 is the most likely sum (6 ways out of 36); 2 and 12 are the rarest (1 way each). The sums are not equally likely.':'With many trials, the experimental probability settles near the theoretical one.'};
+ const roll=n=>{for(let i=0;i<n;i++)cnt[EX[e].r()]++;N+=n;draw()};
+ g('p1').onclick=()=>roll(1);g('p10').onclick=()=>roll(10);g('p100').onclick=()=>roll(100);g('p0').onclick=()=>{cnt=Array(EX[e].k.length).fill(0);N=0;draw()};
+ LB.segw('pe',i=>{e=i;cnt=Array(EX[e].k.length).fill(0);N=0;draw()});draw();
+};

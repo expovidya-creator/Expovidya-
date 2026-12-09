@@ -988,7 +988,7 @@ function hqaHtml(x){const me=`<div class="hmsg me">${esc(x.q)}</div>`;
  if(!x.r.length)return me+`<div class="hmsg bot"><strong>I couldn't find this in our ${esc(SUB[x.k].name)} notes yet.</strong><p class="small muted" style="margin-top:4px">Try other words, or add the chapter name. ${x.k==='science'?'':'For '+esc(SUB[x.k].name)+' only Chapter 1 is ready so far.'}</p></div>`;
  const [b,...more]=x.r,e=b.e;
  return me+`<div class="hmsg bot">${e.k==='qa'?`<span class="tiny muted" style="display:block;margin-bottom:4px">From the notes: “${esc(e.q)}”</span>`:e.sec?`<strong class="small" style="display:block;margin-bottom:4px">${esc(e.sec)}</strong>`:''}<div class="hans">${(e.k==='p'&&e._sec?hsecText(e):esc(e.a)).replace(/\s•\s/g,'\n• ')}</div>
-  <p class="hsrc">(${hsrc(e)})</p><a class="tiny" href="#${e.h}" style="font-weight:600">Open ${esc(SUB[e.s].name)} ${esc(e.tab)} ›</a>
+  <p class="hsrc">(${hsrc(e)})</p><a class="tiny" href="#${e.h}" data-hch="${e.s}:${(e.ch||1)-1}" style="font-weight:600">Open ${esc(SUB[e.s].name)} ${esc(e.tab)} ›</a>
   ${more.length?`<details class="hmore"><summary>More from the notes (${more.length})</summary>${more.map(m=>`<div style="margin-top:10px">${m.e.k==='qa'?`<strong class="small">${esc(m.e.q)}</strong>`:''}<div class="small">${esc(m.e.a)}</div><p class="hsrc">(${hsrc(m.e)})</p></div>`).join('')}</details>`:''}</div>`}
 function helpAsk(q){const k=st.hsub,x={k,q,wait:true};st.hqa.push(x);if(st.hqa.length>30)st.hqa.shift();rerender();hscroll();
  hixLoad().then(()=>{x.r=hixSearch(k,q);x.wait=false;logAct('doubt','Asked a '+SUB[k].name+' question')}).catch(()=>{x.err=true;x.wait=false}).finally(()=>{if(location.hash.startsWith('#help')){rerender();hscroll()}})}
@@ -1777,6 +1777,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.sqrev!==undefined){st.ch={...st.ch,[TK]:+t.dataset.sqrev};st.sqr=null;location.hash=TK+(TK==='maths'?'-notes':'-summary');return}
  if(t.dataset.m3!==undefined){st.m3=+t.dataset.m3;rerender();return}
  if(t.dataset.chipGo!==undefined){st.ch={...st.ch,social:+t.dataset.chipGo}}
+ if(t.dataset.hch!==undefined){const [hk,hc]=t.dataset.hch.split(':');if(SUB[hk])st.ch={...st.ch,[hk]:+hc}}
  if(t.dataset.chip!==undefined){const k=location.hash.slice(1).split('-')[0];st.ch={...st.ch,[k]:+t.dataset.chip};rerender();return}
  if(t.dataset.ans!==undefined){const q=st.quiz,k=q.k;q.picked=+t.dataset.ans;if(q.picked===SUB[k].quiz[q.i][2])q.score++;rerender();return}
  if(t.dataset.next!==undefined){st.quiz.i++;st.quiz.picked=null;{const q=st.quiz,k=q.k,n=SUB[k].quiz.length;if(q.i>=n){const r=st.tests[k]||{taken:0,best:0,last:0};r.taken++;r.last=q.score;if(q.score>=r.best)r.bestAt=Date.now();r.best=Math.max(r.best,q.score);if(q.score>=4)toast('You earned a certificate! See it in Profile.');st.tests[k]=r;store.set('tests',st.tests);logAct('test',SUB[k].name+' test: scored '+q.score+'/'+n)}}rerender();return}
