@@ -229,3 +229,24 @@ LABS[9]=box=>{
  LB.wire(['te','td','th'],draw);
  g('pre9').addEventListener('click',e=>{const b=e.target.closest('button');if(b){g('te').value=b.dataset.a;draw()}});
 };
+
+/* Ch 10: two tangents from an external point */
+LABS[10]=box=>{
+ box.innerHTML=LB.shell('<svg id="tg" viewBox="0 0 320 280" role="img" aria-label="Circle with two tangents from an external point P"></svg>',
+  LB.sl('tr0','Radius r',1.5,4,2.5,0.5)+LB.sl('td0','Distance OP',2.5,6.5,5,0.5)+LB.sl('ta0','Direction of P',0,360,20),
+  '<div id="tgr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs10"></span></div>');
+ const g=LB.g,f=LB.f,RAD=Math.PI/180,U=20,O=[160,140];
+ const draw=()=>{let r=+g('tr0').value,d=+g('td0').value;if(d<=r+0.2){d=r+0.5;g('td0').value=d}const a=+g('ta0').value*RAD;
+  g('tr0v').textContent=f(r,1)+' cm';g('td0v').textContent=f(d,1)+' cm';g('ta0v').textContent='';
+  const P=[O[0]+d*U*Math.cos(a),O[1]-d*U*Math.sin(a)],b=Math.acos(r/d),A=[O[0]+r*U*Math.cos(a+b),O[1]-r*U*Math.sin(a+b)],B=[O[0]+r*U*Math.cos(a-b),O[1]-r*U*Math.sin(a-b)];
+  const t=Math.sqrt(d*d-r*r),aob=2*b/RAD,apb=180-aob;
+  const L=(p,q,c,w,da='')=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''} stroke-linecap="round"/>`;
+  const sq=(Q,toO,toP)=>{const u=[(toO[0]-Q[0]),(toO[1]-Q[1])],lu=Math.hypot(...u),v=[(toP[0]-Q[0]),(toP[1]-Q[1])],lv=Math.hypot(...v),k=9;const p1=[Q[0]+u[0]/lu*k,Q[1]+u[1]/lu*k],p2=[p1[0]+v[0]/lv*k,p1[1]+v[1]/lv*k],p3=[Q[0]+v[0]/lv*k,Q[1]+v[1]/lv*k];return `<path d="M${p1} L${p2} L${p3}" fill="none" stroke="var(--ink)" stroke-width="1.3"/>`};
+  const lab=(p,s,c,dx=0,dy=0)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="14" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${s}</text>`;
+  const out=(p,k)=>[p[0]+(p[0]-O[0])/Math.hypot(p[0]-O[0],p[1]-O[1])*k,p[1]+(p[1]-O[1])/Math.hypot(p[0]-O[0],p[1]-O[1])*k+5];
+  g('tg').innerHTML=`<circle cx="${O[0]}" cy="${O[1]}" r="${r*U}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>`+L(O,A,'var(--mute)',2,'4 3')+L(O,B,'var(--mute)',2,'4 3')+L(O,P,'var(--gold)',2,'6 4')+L(P,A,'var(--adj)',4)+L(P,B,'var(--opp)',4)+sq(A,O,P)+sq(B,O,P)+
+   [O,A,B,P].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink)"/>`).join('')+lab(O,'O','var(--ink)',-10,-6)+lab(out(A,16),'A','var(--adj)')+lab(out(B,16),'B','var(--opp)')+lab(out(P,14),'P','var(--ink)');
+  g('tgr').innerHTML=LB.r('<span class="a">PA</span>',`<span class="note">√(OP² − r²) = √(${f(d*d)} − ${f(r*r)})</span>`,f(t)+' cm')+LB.r('<span class="o">PB</span>','<span class="note">same length</span>',f(t)+' cm')+LB.r('∠APB + ∠AOB',`<span class="note">${f(apb,1)}° + ${f(aob,1)}°</span>`,'180°');
+  g('obs10').textContent=d<r+1?'P is very close to the circle, so the tangents are short and the angle at P is wide.':'The small squares show radius ⊥ tangent. That right angle is why PA = √(OP² − r²), and why the two tangents always come out equal.'};
+ LB.wire(['tr0','td0','ta0'],draw);
+};
