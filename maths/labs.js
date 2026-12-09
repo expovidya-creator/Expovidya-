@@ -296,3 +296,25 @@ LABS[12]=box=>{let m=0;
   g('obs12').textContent=note};
  LB.wire(['soR','soH'],draw);LB.segw('sk',i=>{m=i;draw()});
 };
+
+/* Ch 13: histogram with live mean, median and mode */
+LABS[13]=box=>{const C=[[0,10],[10,20],[20,30],[30,40],[40,50]];
+ box.innerHTML=LB.shell('<svg id="hg" viewBox="0 0 320 250" role="img" aria-label="Histogram with mean, median and mode marked"></svg>',
+  C.map((c,i)=>LB.sl('hf'+i,`Frequency of ${c[0]}–${c[1]}`,0,20,[5,8,15,16,6][i])).join(''),
+  '<div id="hr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs13"></span></div>');
+ const g=LB.g,f=LB.f;
+ const draw=()=>{const F=C.map((_,i)=>+g('hf'+i).value);F.forEach((v,i)=>g('hf'+i+'v').textContent=v);const n=F.reduce((a,b)=>a+b,0);
+  const X0=30,W=260,sx=x=>X0+x/50*W,mx=Math.max(1,...F),sy=v=>210-v/mx*170;let s='';
+  C.forEach((c,i)=>{s+=`<rect x="${sx(c[0])+1}" y="${sy(F[i])}" width="${W/5-2}" height="${210-sy(F[i])}" fill="var(--paper)" stroke="var(--line)"/><text x="${sx(c[0]+5)}" y="${sy(F[i])-5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${F[i]}</text><text x="${sx(c[0])}" y="228" text-anchor="middle" font-size="11" fill="var(--mute)">${c[0]}</text>`});
+  s+=`<text x="${sx(50)}" y="228" text-anchor="middle" font-size="11" fill="var(--mute)">50</text><line x1="${X0}" y1="210" x2="${X0+W}" y2="210" stroke="var(--mute)" stroke-width="1.5"/>`;
+  if(!n){g('hg').innerHTML=s;g('hr').innerHTML='<p class="note">Give at least one class a frequency.</p>';return}
+  const mean=C.reduce((a,c,i)=>a+F[i]*(c[0]+5),0)/n;
+  let cf=0,mi=0;for(let i=0;i<5;i++){if(cf+F[i]>=n/2){mi=i;break}cf+=F[i]}const med=C[mi][0]+(n/2-cf)/(F[mi]||1)*10;
+  const k=F.indexOf(Math.max(...F)),f1=F[k],f0=k?F[k-1]:0,f2=k<4?F[k+1]:0,den=2*f1-f0-f2,mode=C[k][0]+(den?(f1-f0)/den:0.5)*10;
+  const mk=(x,c,l,y)=>`<line x1="${sx(x)}" y1="30" x2="${sx(x)}" y2="210" stroke="${c}" stroke-width="3"/><text x="${sx(x)}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${l}</text>`;
+  s+=mk(mean,'var(--adj)','mean',16)+mk(med,'var(--opp)','median',30)+mk(mode,'var(--gold)','mode',44);
+  g('hg').innerHTML=s;
+  g('hr').innerHTML=LB.r('<span class="a">Mean</span>','<span class="note">Σfx / Σf</span>',f(mean))+LB.r('<span class="o">Median</span>',`<span class="note">n/2 = ${f(n/2)}, class ${C[mi][0]}–${C[mi][1]}</span>`,f(med))+LB.r('<span class="g">Mode</span>',`<span class="note">modal class ${C[k][0]}–${C[k][1]}</span>`,f(mode));
+  g('obs13').textContent=Math.abs(mean-mode)<1.5?'Mean, median and mode are close together: the data is fairly balanced.':mode>mean?'The tallest bars are on the right, so the mode is pulled right; the mean is dragged left by the small values.':'The tallest bars are on the left, so the mode sits left; a few large values pull the mean to the right.'};
+ LB.wire(C.map((_,i)=>'hf'+i),draw);
+};
