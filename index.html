@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Tag Manager (GTM-KSGF28RX). Waits while a Supabase sign-in or password-reset link's tokens are in the address bar, so they never reach analytics. -->
+<script>
+(function(w,d,s,l,i){
+var load=function(){if(w.__evGtm)return;w.__evGtm=1;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);};
+var secret=function(){return /access_token|refresh_token|error_description|type=recovery|[?&]code=/.test(location.hash+location.search)};
+if(!secret())return load();
+var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(++n>50)clearInterval(t)},200);
+})(window,document,'script','dataLayer','GTM-KSGF28RX');
+</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExpoVidya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -326,6 +336,9 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KSGF28RX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <div id="app" aria-live="polite">Loading ExpoVidya…</div>
 <script>
 {
@@ -1730,6 +1743,8 @@ function render(){
 }
 const rerender=()=>{render.keep=true;render()};
 window.addEventListener('hashchange',render);
+/* Analytics: tell Google Tag Manager about each in-app page (the part after #). Runs after render() so redirects are settled; sign-in tokens are never sent. */
+{let last=location.hash;window.addEventListener('hashchange',()=>setTimeout(()=>{const h=location.hash;if(h===last||/access_token|refresh_token|error_description/.test(h))return;last=h;(window.dataLayer=window.dataLayer||[]).push({event:'ev_page_view',ev_route:h.slice(1)||'top',page_path:location.pathname+h,page_location:location.href,page_title:document.title})},0))}
 
 /* ---------- Events ---------- */
 let miniTap=0;
