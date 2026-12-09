@@ -270,3 +270,29 @@ LABS[11]=box=>{let mode=0;
  LB.wire(['sr','sa'],draw);LB.segw('sm',i=>{mode=i;draw()});
  g('pre11').addEventListener('click',e=>{const b=e.target.closest('button');if(b){g('sa').value=b.dataset.a;draw()}});
 };
+
+/* Ch 12: combined solids (side view) */
+LABS[12]=box=>{let m=0;
+ box.innerHTML=LB.shell('<svg id="so" viewBox="0 0 300 300" role="img" aria-label="Side view of a combined solid"></svg>',
+  LB.seg('sk',['Capsule','Toy (cone + hemisphere)','Tent (cylinder + cone)'])+LB.sl('soR','Radius r',1,7,3.5,0.5)+LB.sl('soH','Height h (cylinder or cone)',1,15,8,0.5),
+  '<div id="sor" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs12"></span></div>');
+ const g=LB.g,f=LB.f,pi=22/7;
+ const draw=()=>{const r=+g('soR').value,h=+g('soH').value;g('soRv').textContent=f(r,1)+' cm';g('soHv').textContent=f(h,1)+' cm';
+  const tot=m===0?h+2*r:m===1?h+r:h+r*1.2,S=Math.min(240/tot,110/r),cx=150,R=r*S,H=h*S;let s='',rows='',sa=0,vol=0,note='';
+  const cyl=(y,hh)=>`<rect x="${cx-R}" y="${y}" width="${2*R}" height="${hh}" fill="var(--adj)" opacity=".55"/>`;
+  const hemi=(y,down)=>`<path d="M${cx-R} ${y} A${R} ${R} 0 0 ${down?0:1} ${cx+R} ${y} Z" fill="var(--opp)" opacity=".6"/>`;
+  const cone=(y,hh,up)=>`<path d="M${cx-R} ${y} L${cx} ${y+(up?-hh:hh)} L${cx+R} ${y} Z" fill="var(--gold)" opacity=".65"/>`;
+  const join=y=>`<line x1="${cx-R}" y1="${y}" x2="${cx+R}" y2="${y}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if(m===0){const y0=150-H/2;s=hemi(y0,false)+cyl(y0,H)+hemi(y0+H,true)+join(y0)+join(y0+H);
+   const c=2*pi*r*h,sp=4*pi*r*r;sa=c+sp;vol=pi*r*r*h+4/3*pi*r**3;
+   rows=LB.r('Cylinder CSA','<span class="note">2πrh</span>',f(c))+LB.r('2 hemispheres','<span class="note">4πr²</span>',f(sp));note='The two dashed circles are hidden inside, so they are not counted. The two hemisphere ends together make one sphere.'}
+  else if(m===1){const l=Math.hypot(r,h),y0=150+(H-R)/2;s=cone(y0,H,true)+hemi(y0,true)+join(y0);
+   const c=pi*r*l,hs=2*pi*r*r;sa=c+hs;vol=pi*r*r*h/3+2/3*pi*r**3;
+   rows=LB.r('Cone CSA',`<span class="note">πrl, l = ${f(l)}</span>`,f(c))+LB.r('Hemisphere CSA','<span class="note">2πr²</span>',f(hs));note='The circle where the cone sits on the hemisphere (dashed) is hidden, so only the two curved surfaces count.'}
+  else{const ch=r*1.2,C=ch*S,y0=150+(H-C)/2;s=cyl(y0-H+C,H)+cone(y0-H+C,C,true)+join(y0-H+C)+`<line x1="${cx-R}" y1="${y0+C}" x2="${cx+R}" y2="${y0+C}" stroke="var(--mute)" stroke-width="2"/>`;
+   const l=Math.hypot(r,ch),c=2*pi*r*h,k=pi*r*l;sa=c+k;vol=pi*r*r*h+pi*r*r*ch/3;
+   rows=LB.r('Cylinder CSA','<span class="note">2πrh</span>',f(c))+LB.r('Cone CSA',`<span class="note">πrl, cone height ${f(ch,1)}</span>`,f(k));note='A tent has no floor, so the base circle is not counted, and the joint between cylinder and cone is hidden.'}
+  g('so').innerHTML=s;g('sor').innerHTML=rows+LB.r('Surface area','<span class="note">outside surfaces only</span>','<span class="a">'+f(sa)+' cm²</span>')+LB.r('Volume','<span class="note">parts added</span>','<span class="o">'+f(vol)+' cm³</span>')+'<div class="note">Using π = 22/7.</div>';
+  g('obs12').textContent=note};
+ LB.wire(['soR','soH'],draw);LB.segw('sk',i=>{m=i;draw()});
+};
