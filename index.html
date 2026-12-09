@@ -158,6 +158,9 @@ body[data-page^="chat-"]{overflow:hidden}body[data-page^="chat-"] .main{height:1
 .msg.me{align-self:flex-end;background:var(--amber);color:var(--on);border-bottom-right-radius:4px}
 .msg.them{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
 .msg .tm{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.msg[data-mid]{cursor:pointer;-webkit-user-select:none;user-select:none}.msg.sel{outline:2px solid var(--ink);outline-offset:2px}.msg.del{font-style:italic;opacity:.7}
+.mact{display:flex;gap:6px;flex-wrap:wrap}.mact.me{align-self:flex-end}.mact.them{align-self:flex-start}.mact .btn{min-height:36px;padding:0 12px;font-size:14px}
+.rrsn{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}.rrsn input{width:20px;height:20px;accent-color:#111215;flex:none}
 .ncard{display:block;text-decoration:none;border-radius:12px;padding:10px 12px;margin-top:6px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .sysmsg{align-self:center;font-size:13px;color:var(--muted);background:var(--off);padding:4px 12px;border-radius:999px}
 .timer{font:700 clamp(56px,10vw,88px)/1 Poppins;letter-spacing:-1px;text-align:center;font-variant-numeric:tabular-nums}
@@ -331,6 +334,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- Supabase (live site only; inside Claude it stays a local prototype) ---------- */
 const SB_URL='https://bplcotcjkgxgyzbozukb.supabase.co',SB_KEY='sb_publishable_-0omgmZ2UJGZSXBvr9CzXg_p5Euz-2V';
 let GOOGLE_ON=false; // turns on by itself once Google is enabled in Supabase
+async function googleGo(b){if(!GOOGLE_ON){try{const j=await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json();GOOGLE_ON=!!j?.external?.google}catch(_){toast('No internet connection. Please try again.');return}}
+ if(!GOOGLE_ON){toast('Google sign-in is coming soon. Please use email for now.');return}
+ if(b)b.disabled=true;const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE(),queryParams:{prompt:'select_account'}}});if(error){if(b)b.disabled=false;toast(niceErr(error))}}
 const sb=(/(\.github\.io|expovidya\.com)$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(sb)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{GOOGLE_ON=!!j?.external?.google}).catch(()=>{});
 const LOCAL_ONLY=['user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','snd','msnd','rem-s'];
@@ -1081,7 +1087,7 @@ function profGoals(P){
  </div>`;
 }
 function profAccount(P,u){
- const blocked=st.blocked.map(b=>typeof b==='string'?FR0.find(f=>f.id===b)||{id:b,name:b,hue:'#6B7280'}:b);
+ const blocked=st.blocked.map(b=>typeof b==='string'?FR0.find(f=>f.id===b)||{id:b,name:b,hue:'#6B7280'}:b).concat(chLive()?st.ch.blocks.map(x=>({id:x.username,name:(x.name||x.username)+' (@'+x.username+')',hue:hueOf(x.username)})):[]);
  const sec=(t,inner)=>`<section class="card"><h2 style="font-size:20px;margin-bottom:8px">${t}</h2>${inner}</section>`;
  const tg=(id,title,sub,on)=>`<div class="toggle"><span><strong style="display:block">${title}</strong><span class="small muted">${sub}</span></span><input type="checkbox" class="sw" id="${id}" ${on?'checked':''} aria-label="${title}"></div>`;
  return `<div class="grid" style="align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))">
@@ -1115,7 +1121,7 @@ const frMissing=e=>!!e&&/PGRST202|PGRST204|42883|42703|could not find|does not e
 const hueOf=u=>AVC[[...String(u)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 async function frLoad(force){if(!sb||!sbUid||st.fr.busy||st.fr.ok===false)return;if(!force&&Date.now()-st.fr.at<20000)return;st.fr.busy=true;
  try{const {data,error}=await sb.rpc('my_friends');st.fr.at=Date.now();if(error){if(frMissing(error))st.fr.ok=false;return}
-  st.fr.ok=true;st.fr.list=data||[];
+  st.fr.ok=true;st.fr.list=data||[];await chLoadMeta();
   st.reqs=st.fr.list.filter(x=>x.link==='received').map(x=>({id:'r'+x.request_id,rid:x.request_id,name:x.name||x.username,username:x.username,hue:hueOf(x.username),note:'@'+x.username}));
   if(/^#(friends|notifications)$/.test(location.hash))rerender();else{const b=document.querySelector('.mtop .ib');if(b&&!st.reqs.length===!b.querySelector('.badge'))rerender()}}
  finally{st.fr.busy=false}}
@@ -1129,16 +1135,57 @@ async function ensureUsername(){if(!sb||!sbUid)return;
  for(let i=0;i<6;i++){const u=i?base.slice(0,15)+Math.floor(1000+Math.random()*9000):base;const r=await sb.rpc('claim_username',{p_username:u});
   if(!r.error){P.username=r.data;saveProf(P);if(/^#(profile|friends)/.test(location.hash))rerender();return}
   if(frMissing(r.error)){st.fr.ok=false;return}if(!/taken/i.test(r.error.message||''))return}}
+/* ---------- Chat with friends, block, report, delete message (Supabase) ----------
+   Uses supabase/migrations/20261209120000_chat_block_report_delete.sql. Until it is added, chat says "switching on soon". */
+st.ch={u:null,rows:[],sel:null,rep:null,recent:[],blocks:[],ok:null,sig:''};
+const chLive=()=>!!(sb&&sbUid)&&st.fr.ok!==false&&st.ch.ok!==false;
+async function chLoadMeta(){if(!sb||!sbUid||st.ch.ok===false)return;
+ const [a,b]=await Promise.all([sb.rpc('my_chats'),sb.rpc('my_blocks')]);
+ if(a.error||b.error){if(frMissing(a.error||b.error))st.ch.ok=false;return}
+ st.ch.ok=true;st.ch.recent=(a.data||[]).sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at));st.ch.blocks=b.data||[]}
+const chRow=r=>({id:r.id,f:r.mine?'me':'them',t:r.body,note:r.note,at:Date.parse(r.created_at),del:r.deleted});
+async function chLoad(u){if(!chLive())return false;const {data,error}=await sb.rpc('chat_messages',{p_username:u});
+ if(error){if(frMissing(error)){st.ch.ok=false;rerender()}return false}
+ st.ch.ok=true;st.ch.u=u;st.ch.rows=(data||[]).map(chRow);return true}
+function chMsgs(id){return st.ch.ok&&chLive()?(st.ch.u===id?st.ch.rows:[]):(st.chats[id]||[]).map((m,i)=>({...m,id:m.sys?null:'l'+i}))}
+const dayClock=t=>new Date(t).toDateString()===new Date().toDateString()?clock(t):new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const delTxt=m=>m.f==='me'?'You deleted this message':'This message was deleted';
+function chBox(id,name){const msgs=chMsgs(id),sel=st.ch.sel;
+ if(!msgs.length)return `<span class="sysmsg">${st.ch.u!==id&&chLive()&&st.ch.ok!==false?'Loading messages…':'Say hi to '+esc(name)+'!'}</span>`;
+ return msgs.map(m=>{if(m.sys)return `<span class="sysmsg">${esc(m.t)}</span>`;
+  const on=sel&&sel===m.id&&!m.del;
+  const b=`<div class="msg ${m.f}${on?' sel':''}${m.del?' del':''}" ${m.id&&!m.del?`data-mid="${m.id}" role="button" tabindex="0" aria-label="Message options"`:''}>${m.del?esc(delTxt(m)):m.note?`<span>${m.f==='me'?'You shared notes':'Shared notes'}</span><a class="ncard" href="#${esc(m.note.href)}"><strong>${esc(m.note.title)}</strong><span class="tiny muted" style="display:block">Tap to open</span></a>${m.t?`<span style="display:block;margin-top:6px">${esc(m.t)}</span>`:''}`:esc(m.t)}<span class="tm">${clock(m.at)}</span></div>`;
+  if(!on)return b;
+  const live=!String(m.id).startsWith('l');
+  return b+`<div class="mact ${m.f}"><button class="btn b-ghost" data-mdel="${m.id}" data-sure="0" style="color:#C2402A">${ic('trash',16)} ${m.f==='me'&&live?'Delete for everyone':'Delete for me'}</button>${m.f==='them'&&live?`<button class="btn b-ghost" data-mrep="${m.id}">Report</button>`:''}<button class="btn b-ghost" data-mclose>Cancel</button></div>`}).join('')}
+function blockLocal(u){const f=fr(u);if(!f)return;st.friends=st.friends.filter(x=>x!==f);st.blocked.push({id:f.id,name:f.name,hue:f.hue,note:f.note,on:f.on});delete st.chats[f.id];saveFr();toast(f.name+' is blocked.');go('friends')}
+function chPaint(){const cb=document.getElementById('cb'),id=location.hash.slice(6);if(!cb)return;const near=cb.scrollHeight-cb.scrollTop-cb.clientHeight<80;
+ const f=chFriend(id);cb.innerHTML=chBox(id,f?f.name:'');if(near||st.ch.stick){cb.scrollTop=cb.scrollHeight;st.ch.stick=false}}
+let chT=null;
+function chPoll(id){clearInterval(chT);if(!chLive())return;
+ const run=async()=>{if(location.hash!=='#chat-'+id){clearInterval(chT);return}if(document.hidden)return;
+  if(await chLoad(id)){const sig=st.ch.rows.map(m=>m.id+(m.del?'x':'')).join();if(sig!==st.ch.sig){st.ch.sig=sig;chPaint()}}};
+ run();chT=setInterval(run,4000)}
+function chFriend(id){if(chLive()){const x=st.fr.list.find(x=>x.username===id&&x.link==='friends');return x?{id,name:x.name||x.username,hue:hueOf(x.username),username:x.username,live:1}:null}return fr(id)}
+const REASONS=[['bullying','Bullying, rude or scary messages'],['inappropriate','Bad or adult content'],['spam','Spam or selling things'],['fake','Pretending to be someone else'],['other','Something else']];
+function repBox(id,name){const r=st.ch.rep;if(!r)return '';
+ return `<form id="repf" class="card" novalidate style="padding:14px;background:var(--off)" data-u="${esc(id)}"><div class="row between" style="margin-bottom:6px"><strong>Report ${esc(name)}</strong><button type="button" class="btn b-ghost" data-repclose style="min-height:36px;padding:0 10px">Close</button></div>
+  <p class="small muted" style="margin-bottom:10px">${r.mid?'We will look at this message and the account. ':''}Our team reviews every report. ${esc(name)} won't know you reported them.</p>
+  <div class="list" style="gap:8px">${REASONS.map(([v,l],i)=>`<label class="rrsn"><input type="radio" name="rr" value="${v}" ${i?'':'required'}><span>${l}</span></label>`).join('')}</div>
+  <textarea class="in" id="rrd" maxlength="500" rows="2" placeholder="Tell us more (optional)" style="width:100%;margin-top:10px;min-height:70px;padding-top:12px"></textarea>
+  <label class="row" style="gap:8px;margin-top:10px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="rrb" checked style="width:20px;height:20px;accent-color:#111215;flex:none"><span class="small">Also block ${esc(name)}</span></label>
+  <p class="err" id="rre" role="alert"></p><button class="btn b-navy" style="width:100%">Send report</button></form>`}
 function friends(){
  const live=!!(sb&&sbUid)&&st.fr.ok!==false,me=prof().username,L=st.fr.list;
  if(live)frLoad();
- const mine=L.filter(x=>x.link==='friends'),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
+ const mine=L.filter(x=>x.link==='friends'),recent=st.ch.recent.filter(c=>mine.some(x=>x.username===c.username)),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
  const person=(x,btns)=>`<div class="li" style="gap:10px"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
  const sbtn='min-height:40px;padding:0 12px';
  const f=st.fr.found;
  const result=f==='none'?`<p class="small muted" style="margin-top:10px">No student has that username. Check the spelling with your friend.</p>`:f?`<div class="list" style="margin-top:10px">${person(f,
    f.link==='self'?`<span class="tiny muted">That's you</span>`:
-   f.link==='friends'?`<span class="tiny" style="font-weight:600">Friends ✓</span>`:
+   f.link==='friends'?`<span class="tiny" style="font-weight:600">Friends ✓</span>${st.ch.ok!==false?`<a class="btn b-navy" href="#chat-${esc(f.username)}" style="${sbtn}">Message</a>`:''}`:
+   f.link==='blocked'?`<span class="tiny muted">Blocked</span><button class="btn b-ghost" data-unblock="${esc(f.username)}" style="${sbtn}">Unblock</button>`:
    f.link==='sent'?`<span class="tiny muted">Request sent</span><button class="btn b-ghost" data-fdel="${esc(f.username)}" style="${sbtn}">Cancel</button>`:
    f.link==='received'?`<button class="btn b-navy" data-fadd="${esc(f.username)}" style="${sbtn}">Accept</button>`:
    `<button class="btn b-navy" data-fadd="${esc(f.username)}" style="${sbtn}">${ic('plus',16)} Add friend</button>`)}</div>`:'';
@@ -1149,28 +1196,34 @@ function friends(){
   <p class="err" id="fse" role="alert"></p>${result}</section>`:''}
  <section class="card row between" style="gap:12px"><span style="min-width:0"><span class="small muted" style="display:block">Your username</span><strong style="font-size:20px">@${esc(me)}</strong><span class="tiny muted" style="display:block">${live?'Only you have this name. ':''}Friends find you with it.</span></span><span class="row" style="gap:6px;flex:none"><button class="btn b-ghost" data-copyun style="min-height:40px;padding:0 12px">Copy</button><a class="btn b-ghost" href="#profile" data-editun style="min-height:40px;padding:0 12px">Change</a></span></section>
  ${!live?`<section class="card" style="background:var(--off)"><p class="small"><strong>Friend search is switching on soon.</strong> You can already invite your classmates with the Invite button.</p></section>`:''}
+ ${live&&recent.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2><div class="list">${recent.slice(0,20).map(c=>`<a href="#chat-${esc(c.username)}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:c.name||c.username,hue:hueOf(c.username)})}<span style="min-width:0"><strong style="display:block">${esc(c.name||c.username)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.mine?'You: ':''}${c.deleted?'<em>Message deleted</em>':esc(c.body||(c.has_note?'Shared notes':''))}</span></span></span><span class="tiny muted" style="flex:none">${dayClock(Date.parse(c.created_at))}</span></a>`).join('')}</div></section>`:''}
  ${inc.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests <span class="badge" style="margin-left:6px;vertical-align:middle">${inc.length}</span></h2><div class="list">${inc.map(x=>person(x,`<button class="btn b-navy" data-facc="${x.request_id}" style="${sbtn}">Accept</button><button class="btn b-ghost" data-fdec="${x.request_id}" style="${sbtn}">Decline</button>`)).join('')}</div></section>`:''}
  <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">My friends</h2><span class="small muted">${mine.length}</span></div>
-  ${mine.length?`<div class="list">${mine.map(x=>person(x,`<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="${sbtn}">Remove</button>`)).join('')}</div>`:`<p class="small muted">No friends yet. Tap <strong>Search</strong> to find a classmate by username, or <strong>Invite friends</strong> to send them a link.</p>`}
+  ${mine.length?`<div class="list">${mine.map(x=>person(x,`${st.ch.ok!==false?`<a class="btn b-navy" href="#chat-${esc(x.username)}" aria-label="Message ${esc(x.name||x.username)}" title="Message" style="min-height:40px;padding:0 11px">${ic('chat',18)}</a>`:''}<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="${sbtn}">Remove</button>`)).join('')}</div>`:`<p class="small muted">No friends yet. Tap <strong>Search</strong> to find a classmate by username, or <strong>Invite friends</strong> to send them a link.</p>`}
   ${out.length?`<h3 style="font-size:15px;margin:16px 0 8px">Requests you sent</h3><div class="list">${out.map(x=>person(x,`<span class="tiny muted">Waiting</span><button class="btn b-ghost" data-fdel="${esc(x.username)}" style="${sbtn}">Cancel</button>`)).join('')}</div>`:''}
-  <p class="tiny muted" style="margin-top:12px">${ic('chat',14)} Chat and study together are coming soon.</p></section>
+  ${live&&st.ch.ok!==false?'':`<p class="tiny muted" style="margin-top:12px">${ic('chat',14)} Chat with friends is switching on soon.</p>`}</section>
+ ${live&&st.ch.blocks.length?`<section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Blocked</h2><span class="small muted">${st.ch.blocks.length}</span></div><p class="small muted" style="margin-bottom:10px">Blocked students can't message you, find you or send you requests.</p><div class="list">${st.ch.blocks.map(x=>person(x,`<button class="btn b-ghost" data-unblock="${esc(x.username)}" style="${sbtn}">Unblock</button>`)).join('')}</div></section>`:''}
  <section class="card" style="background:var(--off)"><h2 style="font-size:18px;margin-bottom:6px">Stay safe</h2><p class="small muted">Only add people you know from school or class. Never share your phone number, address or passwords.</p></section>`);
 }
 async function frCall(fn,args,ok){if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}
  const {data,error}=await sb.rpc(fn,args);if(error){if(frMissing(error)){st.fr.ok=false;rerender();toast('Friends is switching on soon.')}else toast(niceErr(error));return}
  ok&&ok(data);await frLoad(true);rerender()}
 function chat(id){
- const f=fr(id);
- if(!f) return friends();
- const msgs=st.chats[id]||[];
+ const f=chFriend(id);
+ if(!f){if(chLive()&&!st.fr.at){frLoad(true).then(()=>{if(location.hash==='#chat-'+id)rerender()});return shell('friends',`${backLink('friends','Friends')}<section class="card"><p class="small muted">Opening chat…</p></section>`)}
+  return shell('friends',`${backLink('friends','Friends')}<section class="card"><h2 style="font-size:20px;margin-bottom:6px">Chat not available</h2><p class="small muted">You can only message students who are your friends.</p></section>`)}
+ if(f.live&&st.ch.u!==id){st.ch.rows=[];st.ch.sel=null;st.ch.rep=null;st.ch.sig=''}
+ if(f.live)setTimeout(()=>chPoll(id),0);
  return shell('friends',`${backLink('friends','Friends')}
  <section class="card chatcard" style="display:flex;flex-direction:column;gap:14px">
-  <div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:12px"><span class="row" style="flex-wrap:nowrap">${av(f,1)}<span><strong style="font-size:17px">${esc(f.name)}</strong><span class="small muted" style="display:block">${f.on?'Online':'Offline'}</span></span></span>
-   <span class="row" style="gap:6px"><a class="btn b-navy" href="#study-${id}" style="min-height:40px;padding:0 14px">${ic('timer',18)} Study together</a><button class="btn b-ghost" data-block="${id}" style="min-height:40px;padding:0 12px">Block</button><button class="btn b-ghost" data-report="${id}" style="min-height:40px;padding:0 12px">Report</button></span></div>
-  <div class="chatbox" id="cb">${msgs.length?msgs.map(m=>m.sys?`<span class="sysmsg">${esc(m.t)}</span>`:`<div class="msg ${m.f}">${m.note?`<span>${m.f==='me'?'You shared notes':'Shared notes'}</span><a class="ncard" href="#${m.note.href}"><strong>${esc(m.note.title)}</strong><span class="tiny muted" style="display:block">Tap to open</span></a>`:esc(m.t)}<span class="tm">${clock(m.at)}</span></div>`).join(''):`<span class="sysmsg">Say hi to ${esc(f.name)}!</span>`}</div>
+  <div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:12px"><span class="row" style="flex-wrap:nowrap;min-width:0">${av(f,1)}<span style="min-width:0"><strong style="font-size:17px">${esc(f.name)}</strong><span class="small muted" style="display:block">${f.live?'@'+esc(f.username):f.on?'Online':'Offline'}</span></span></span>
+   <span class="row" style="gap:6px">${f.live?'':`<a class="btn b-navy" href="#study-${id}" style="min-height:40px;padding:0 14px">${ic('timer',18)} Study together</a>`}<button class="btn b-ghost" data-block="${esc(id)}" data-sure="0" style="min-height:40px;padding:0 12px">Block</button><button class="btn b-ghost" data-report="${esc(id)}" style="min-height:40px;padding:0 12px">Report</button></span></div>
+  ${repBox(id,f.name)}
+  <div class="chatbox" id="cb">${chBox(id,f.name)}</div>
+  <p class="tiny muted" style="text-align:center;margin:-6px 0 0">Tap a message to delete or report it.</p>
   <div id="sharebox" hidden class="card" style="padding:14px;background:var(--off)"><div class="row between" style="margin-bottom:8px"><strong>Share notes</strong><button class="btn b-ghost" data-shareclose style="min-height:36px;padding:0 10px">Close</button></div>
    <div class="list">${NOTE_SHARE.map(([k,t,l],i)=>`<button class="li" data-sharenote="${i}" style="background:var(--card);width:100%;text-align:left"><span><strong>${SUB[k].name}</strong> · ${l}<span class="tiny muted" style="display:block">${SUB[k].chapters[0]}</span></span><span class="tiny">Share ›</span></button>`).join('')}</div></div>
-  <form id="msgf" class="row" style="flex-wrap:nowrap" novalidate data-id="${id}"><button type="button" class="btn b-ghost" data-shareopen aria-label="Share notes" style="padding:0 12px">${ic('share',20)}</button><input class="in" id="msgi" placeholder="Type a message…" autocomplete="off" style="flex:1" aria-label="Message"><button class="btn b-navy" aria-label="Send" style="padding:0 14px">${ic('send',20)}</button></form>
+  <form id="msgf" class="row" style="flex-wrap:nowrap" novalidate data-id="${esc(id)}"><button type="button" class="btn b-ghost" data-shareopen aria-label="Share notes" style="padding:0 12px">${ic('share',20)}</button><input class="in" id="msgi" placeholder="Type a message…" autocomplete="off" maxlength="1000" style="flex:1" aria-label="Message"><button class="btn b-navy" aria-label="Send" style="padding:0 14px">${ic('send',20)}</button></form>
  </section>`);
 }
 function study(id){
@@ -1193,12 +1246,17 @@ function study(id){
 }
 let tick=null;
 function runTimer(){clearInterval(tick);if(!st.room?.run)return;tick=setInterval(()=>{const r=st.room;if(!r||!r.run){clearInterval(tick);return}r.left--;const el=document.getElementById('tmr');if(r.left<=0){r.run=false;r.left=0;clearInterval(tick);logAct('study','Finished a 25-minute study session with '+fr(r.id).name);toast('Session done! Take a 5-minute break.');if(location.hash==='#study-'+r.id)rerender();return}if(el)el.textContent=String(Math.floor(r.left/60)).padStart(2,'0')+':'+String(r.left%60).padStart(2,'0')},1000)}
-function sendMsg(id,m){(st.chats[id]=st.chats[id]||[]).push({...m,f:'me',at:Date.now()});saveFr();rerender()}
+async function sendMsg(id,m){
+ if(chLive()&&chFriend(id)?.live){const {data,error}=await sb.rpc('send_message',{p_username:id,p_body:m.t||'',p_note:m.note||null});
+  if(error){if(frMissing(error)){st.ch.ok=false;rerender();toast('Chat is switching on soon.')}else toast(niceErr(error));return false}
+  if(data!=='sent'){toast({blocked:'You can no longer message this student.',not_friends:'You can only message your friends.',limit:'Slow down a little, then try again.',empty:'Type a message first.'}[data]||'Could not send.');return false}
+  st.ch.stick=true;if(await chLoad(id)){st.ch.sig=st.ch.rows.map(m=>m.id+(m.del?'x':'')).join();chPaint()}chLoadMeta();return true}
+ (st.chats[id]=st.chats[id]||[]).push({...m,f:'me',at:Date.now()});saveFr();rerender();return true}
 
 const notifCount=()=>st.reqs.length;
 function notifications(){
  const ago2=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':(Math.round(m/1440)===1?'1 day ago':Math.round(m/1440)+' days ago')};
- const msgs=st.friends.map(f=>({f,m:(st.chats[f.id]||[]).filter(x=>x.f==='them').slice(-1)[0]})).filter(x=>x.m).sort((a,b)=>b.m.at-a.m.at);
+ const msgs=chLive()&&st.ch.ok?st.ch.recent.filter(c=>!c.mine&&!c.deleted&&st.fr.list.some(x=>x.link==='friends'&&x.username===c.username)).slice(0,10).map(c=>({f:{id:c.username,name:c.name||c.username,hue:hueOf(c.username)},m:{t:c.body||(c.has_note?'Shared notes':''),at:Date.parse(c.created_at)}})):st.friends.map(f=>({f,m:(st.chats[f.id]||[]).filter(x=>x.f==='them').slice(-1)[0]})).filter(x=>x.m).sort((a,b)=>b.m.at-a.m.at);
  return shell('notifications',`<div class="top"><div><span class="muted small">Stay updated</span><h1>Notifications</h1></div></div>
  ${st.reqs.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests ${st.reqs.length?`<span class="badge" style="margin-left:6px;vertical-align:middle">${st.reqs.length}</span>`:''}</h2>
   ${st.reqs.length?`<div class="list">${st.reqs.map(r=>`<div class="li"><span class="row" style="flex-wrap:nowrap;flex:1">${av(r)}<span><strong>${esc(r.name)}</strong><span class="small muted" style="display:block">${esc(r.note)}</span></span></span><span class="row" style="flex:none;gap:6px"><button class="btn b-navy" data-accept="${r.id}" style="min-height:40px;padding:0 14px">Accept</button><button class="btn b-ghost" data-decline="${r.id}" style="min-height:40px;padding:0 12px">Decline</button></span></div>`).join('')}</div>`:''}</section>`:''}
@@ -1680,6 +1738,7 @@ function refreshMini(){const first=REELS[0].id;for(let i=REELS.length-1;i>0;i--)
  buildBox();initReels();const box=RBOX;if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
 document.addEventListener('click',e=>{
  {const dl=e.target.closest('[data-offline]');if(dl)saveOffline(dl.dataset.offline)}
+ {const mb=e.target.closest('.msg[data-mid]');if(mb&&!e.target.closest('a')){st.ch.sel=st.ch.sel===mb.dataset.mid?null:mb.dataset.mid;chPaint();return}}
  const t=e.target.closest('button,a,input');if(!t)return;
  if(t.matches('a[href="#mini"]')&&location.hash==='#mini'){e.preventDefault();const now=Date.now();if(now-miniTap<450){miniTap=0;refreshMini()}else miniTap=now;return}
  if(t.dataset.tt!==undefined){const d=!isDark();setTheme(d?'dark':'light');rerender();toast(d?'Dark mode on':'Dark mode off');return}
@@ -1722,7 +1781,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.quick!==undefined){const rem=store.get('rem-s',null);if(!rem)return;st.user=rem;store.set('user',rem);go('home');toast('Welcome back, '+rem.name+'!');return}
  if(t.dataset.otheracc!==undefined){st.otherAcc=true;rerender();return}
  if(t.dataset.forget!==undefined){store.set('rem-s',null);toast('Account removed from this device.');rerender();return}
- if(t.dataset.google!==undefined&&sb){if(!GOOGLE_ON){toast('Google sign-in is coming soon. Please use email for now.');return}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE()}});return}
+ if(t.dataset.google!==undefined&&sb){googleGo(t);return}
  if(t.dataset.google!==undefined){const b=$('#gbox');b.hidden=!b.hidden;if(!b.hidden)$('#gnm').focus();return}
  if(t.dataset.gogo!==undefined){st.otherAcc=false;const n=$('#gnm').value.trim(),e=$('#gem').value.trim(),er=$('#ger');if(!n){er.textContent='Please enter your name.';return}if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
   if(!store.get('joined',null))store.set('joined',Date.now());st.user={name:n,email:e,google:true};store.set('user',st.user);go('home');toast('Signed in with Google.');return}
@@ -1749,7 +1808,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.rmphoto!==undefined){const P=prof();P.photo='';saveProf(P);rerender();return}
  if(t.dataset.daily){const P=prof();P.daily=+t.dataset.daily;saveProf(P);rerender();return}
  if(t.dataset.style){const P=prof();P.style=t.dataset.style;saveProf(P);rerender();toast('Saved. We\'ll show '+t.dataset.style+' first.');return}
- if(t.dataset.unblock){const id=t.dataset.unblock,b=st.blocked.map(x=>typeof x==='string'?FR0.find(f=>f.id===x)||{id:x,name:x,hue:'#6B7280'}:x).find(x=>x.id===id);st.blocked=st.blocked.filter(x=>(x.id||x)!==id);if(b&&!fr(id))st.friends.push({note:'Class 10',on:false,...b});saveFr();toast(b?b.name+' is unblocked.':'Unblocked.');rerender();return}
+ if(t.dataset.unblock&&st.blocked.some(x=>(x.id||x)===t.dataset.unblock)){const id=t.dataset.unblock,b=st.blocked.map(x=>typeof x==='string'?FR0.find(f=>f.id===x)||{id:x,name:x,hue:'#6B7280'}:x).find(x=>x.id===id);st.blocked=st.blocked.filter(x=>(x.id||x)!==id);if(b&&!fr(id))st.friends.push({note:'Class 10',on:false,...b});saveFr();toast(b?b.name+' is unblocked.':'Unblocked.');rerender();return}
  if(t.dataset.delask!==undefined){$('#delbox').hidden=false;return}
  if(t.dataset.delno!==undefined){$('#delbox').hidden=true;return}
  if(t.dataset.delyes!==undefined&&sb){(async()=>{await sb.from('user_data').delete().eq('user_id',sbUid);await sb.auth.signOut();try{Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>localStorage.removeItem(k))}catch(_){}history.replaceState(null,'',SITE()+'#top');location.reload()})();return}
@@ -1760,17 +1819,30 @@ document.addEventListener('click',e=>{
  if(t.dataset.fsearch!==undefined){st.frSearch=!st.frSearch;st.fr.found=null;rerender();if(st.frSearch)setTimeout(()=>$('#fsq')?.focus(),0);return}
  if(t.dataset.editun!==undefined){st.editOpen=true;return}
  if(t.dataset.copyun!==undefined){const v='@'+prof().username;try{navigator.clipboard.writeText(v).then(()=>toast('Copied '+v),()=>toast(v))}catch(_){toast(v)}return}
- if(t.dataset.fadd){const u=t.dataset.fadd;t.disabled=true;frCall('send_friend_request',{p_username:u},r=>{const m={sent:'Request sent to @'+u+'.',accepted:'You are now friends with @'+u+'.',exists:'You are already connected with @'+u+'.',not_found:'No student has that username.',self:'That is your own username.',limit:'You have sent a lot of requests today. Try again tomorrow.'};toast(m[r]||'Done.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link=r==='accepted'?'friends':r==='sent'?'sent':st.fr.found.link;if(r==='accepted')logAct('friend','Became friends with @'+u)});return}
+ if(t.dataset.fadd){const u=t.dataset.fadd;t.disabled=true;frCall('send_friend_request',{p_username:u},r=>{const m={sent:'Request sent to @'+u+'.',accepted:'You are now friends with @'+u+'.',exists:'You are already connected with @'+u+'.',not_found:'No student has that username.',self:'That is your own username.',blocked:'You blocked @'+u+'. Unblock them first.',limit:'You have sent a lot of requests today. Try again tomorrow.'};toast(m[r]||'Done.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link=r==='accepted'?'friends':r==='sent'?'sent':st.fr.found.link;if(r==='accepted')logAct('friend','Became friends with @'+u)});return}
  if(t.dataset.fdel){if(t.dataset.sure==='0'){t.dataset.sure='1';t.textContent='Tap again to remove';return}const u=t.dataset.fdel;t.disabled=true;frCall('remove_friend',{p_username:u},()=>{toast('Removed @'+u+'.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link='none'});return}
  if(t.dataset.facc||t.dataset.fdec){const id=t.dataset.facc||t.dataset.fdec,yes=!!t.dataset.facc;t.disabled=true;frCall('respond_friend_request',{p_id:id,p_accept:yes},r=>{toast(r==='accepted'?'You are now friends.':r==='declined'?'Request declined.':'That request is no longer there.');if(r==='accepted')logAct('friend','Accepted a friend request')});return}
  if(t.dataset.accept){const r=st.reqs.find(x=>x.id===t.dataset.accept);if(r&&r.rid){t.disabled=true;frCall('respond_friend_request',{p_id:r.rid,p_accept:true},()=>{toast(r.name+' is now your friend.');logAct('friend','Became friends with '+r.name)});return}
   st.reqs=st.reqs.filter(x=>x!==r);saveFr();rerender();return}
  if(t.dataset.decline){const r=st.reqs.find(x=>x.id===t.dataset.decline);if(r&&r.rid){t.disabled=true;frCall('respond_friend_request',{p_id:r.rid,p_accept:false},()=>toast('Request declined.'));return}st.reqs=st.reqs.filter(x=>x.id!==t.dataset.decline);saveFr();rerender();return}
- if(t.dataset.block){const f=fr(t.dataset.block);st.friends=st.friends.filter(x=>x!==f);st.blocked.push({id:f.id,name:f.name,hue:f.hue,note:f.note,on:f.on});delete st.chats[f.id];saveFr();toast(f.name+' is blocked.');go('friends');return}
- if(t.dataset.report){toast('Thanks. Our team will review this chat. (Prototype)');return}
+ if(t.dataset.block){const u=t.dataset.block,f=chFriend(u);if(!f)return;
+  if(t.dataset.sure==='0'){t.dataset.sure='1';t.textContent='Tap again to block';t.style.color='#C2402A';toast('Blocking ends your friendship. '+f.name+" won't be able to message or find you.");return}
+  if(!f.live){blockLocal(u);return}
+  t.disabled=true;frCall('block_user',{p_username:u},r=>{toast(r==='blocked'?f.name+' is blocked.':'Could not block. Please try again.');if(r==='blocked'){st.ch.u=null;st.ch.rows=[];go('friends')}});return}
+ if(t.dataset.report){st.ch.rep={mid:null};st.ch.sel=null;rerender();setTimeout(()=>document.getElementById('repf')?.scrollIntoView({block:'nearest'}),0);return}
+ if(t.dataset.mrep){st.ch.rep={mid:t.dataset.mrep};st.ch.sel=null;rerender();setTimeout(()=>document.getElementById('repf')?.scrollIntoView({block:'nearest'}),0);return}
+ if(t.dataset.repclose!==undefined){st.ch.rep=null;rerender();return}
+ if(t.dataset.mclose!==undefined){st.ch.sel=null;chPaint();return}
+ if(t.dataset.mdel){if(t.dataset.sure==='0'){t.dataset.sure='1';t.lastChild.textContent=' Tap again to delete';return}
+  const mid=t.dataset.mdel,u=location.hash.slice(6);st.ch.sel=null;
+  if(mid.startsWith('l')){const a=st.chats[u]||[];a.splice(+mid.slice(1),1);saveFr();chPaint();toast('Message deleted.');return}
+  t.disabled=true;(async()=>{const {data,error}=await sb.rpc('delete_message',{p_id:mid});if(error){toast(niceErr(error));chPaint();return}
+   toast(data==='deleted_all'?'Deleted for everyone.':data==='deleted_me'?'Deleted for you.':'That message is already gone.');
+   if(await chLoad(u)){st.ch.sig=st.ch.rows.map(m=>m.id+(m.del?'x':'')).join()}chPaint();chLoadMeta()})();return}
+ if(t.dataset.unblock){const u=t.dataset.unblock;t.disabled=true;frCall('unblock_user',{p_username:u},()=>{toast('@'+u+' is unblocked. Send a friend request to chat again.');if(st.fr.found&&st.fr.found.username===u)st.fr.found.link='none'});return}
  if(t.dataset.shareopen!==undefined){$('#sharebox').hidden=false;return}
  if(t.dataset.shareclose!==undefined){$('#sharebox').hidden=true;return}
- if(t.dataset.sharenote!==undefined){const [k,tb,l]=NOTE_SHARE[+t.dataset.sharenote],id=location.hash.slice(6);sendMsg(id,{note:{title:SUB[k].name+' · '+l+': '+SUB[k].chapters[0],href:k+'-'+tb}});logAct('share','Shared '+SUB[k].name+' '+l.toLowerCase()+' with '+fr(id).name);return}
+ if(t.dataset.sharenote!==undefined){const [k,tb,l]=NOTE_SHARE[+t.dataset.sharenote],id=location.hash.slice(6);sendMsg(id,{note:{title:SUB[k].name+' · '+l+': '+SUB[k].chapters[0],href:k+'-'+tb}});$('#sharebox').hidden=true;logAct('share','Shared '+SUB[k].name+' '+l.toLowerCase()+' with '+(chFriend(id)?.name||'a friend'));return}
  if(t.dataset.goal!==undefined){st.room.goals[+t.dataset.goal][1]=t.checked;rerender();return}
  if(t.dataset.tmr!==undefined){st.room.run=!st.room.run;if(st.room.run&&st.room.left===25*60)logAct('study','Started studying together with '+fr(st.room.id).name);runTimer();t.textContent=st.room.run?'Pause':'Start';return}
  if(t.dataset.tmrreset!==undefined){st.room.run=false;st.room.left=25*60;runTimer();rerender();return}
@@ -1779,7 +1851,7 @@ function filterFr(q){q=q.trim().toLowerCase();let n=0;document.querySelectorAll(
 let unT=0;
 document.addEventListener('input',e=>{if(e.target.id==='e-user'){clearTimeout(unT);const v=e.target.value.trim().replace(/^@/,'').toLowerCase(),h=$('#e-uhint');if(!h)return;if(!/^[a-z0-9_]{3,20}$/.test(v)){h.textContent='3–20 small letters, numbers or _';h.style.color='';return}if(v===prof().username){h.textContent='This is your username';h.style.color='';return}if(!sb||!sbUid||st.fr.ok===false){h.textContent='';return}h.textContent='Checking…';unT=setTimeout(()=>sb.rpc('username_available',{p_username:v}).then(({data,error})=>{if(error||$('#e-user')?.value.trim().replace(/^@/,'').toLowerCase()!==v)return;h.textContent=data?'✓ @'+v+' is free':'✗ @'+v+' is already taken';h.style.color=data?'var(--sci)':'var(--soc)'}),400)}
  if(e.target.id==='fq')filterFr(e.target.value);if(e.target.id==='sq')runSearch(e.target.value)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='sq'){const b=$('#ssearch');if(b){b.hidden=true;e.target.value='';runSearch('')}}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.msg[data-mid]')){e.preventDefault();e.target.click();return}if(e.key==='Escape'&&e.target.id==='sq'){const b=$('#ssearch');if(b){b.hidden=true;e.target.value='';runSearch('')}}});
 document.addEventListener('input',e=>{if(e.target.id==='tg'){const v=$('#tgv');if(v)v.textContent=e.target.value+'%'}});
 document.addEventListener('change',e=>{const t=e.target,P=prof(),set=(k,v,msg)=>{P[k]=v;saveProf(P);rerender();if(msg)toast(msg)};
  if(t.id==='tg')return set('target',+t.value,'Target saved.');
@@ -1817,7 +1889,16 @@ document.addEventListener('submit',e=>{
  if(f.id==='npf'){const v=$('#np').value;if(v.length<6){$('#npe').textContent='Password needs at least 6 characters.';return}
   sb.auth.updateUser({password:v}).then(({error})=>{if(error){$('#npe').textContent=niceErr(error);return}toast('New password saved.');go('home')});return}
  if(f.id==='ff'){const v=$('#fe').value.trim();if(!v){$('#fer').textContent='Enter your email or phone.';return}toast('In the real app, a reset link would be sent.');go('signin')}
- if(f.id==='msgf'){const v=$('#msgi').value.trim();if(!v)return;sendMsg(f.dataset.id,{t:v});setTimeout(()=>$('#msgi')?.focus(),0);return}
+ if(f.id==='msgf'){const i=$('#msgi'),v=i.value.trim();if(!v||f.dataset.busy)return;f.dataset.busy='1';i.value='';sendMsg(f.dataset.id,{t:v}).then(ok=>{delete f.dataset.busy;if(!ok&&!i.value)i.value=v;$('#msgi')?.focus()});return}
+ if(f.id==='repf'){const r=f.querySelector('input[name=rr]:checked'),u=f.dataset.u;if(!r){$('#rre').textContent='Please choose a reason.';return}
+  const also=$('#rrb').checked,det=$('#rrd').value.trim(),mid=st.ch.rep?.mid||null,b=f.querySelector('button:not([type])');b.disabled=true;
+  if(!chLive()||!chFriend(u)?.live){st.ch.rep=null;toast('Thanks. Our team will review this chat.');if(also)blockLocal(u);else rerender();return}
+  (async()=>{const {data,error}=await sb.rpc('report_user',{p_username:u,p_reason:r.value,p_details:det,p_message_id:mid&&!String(mid).startsWith('l')?mid:null});
+   if(error){b.disabled=false;$('#rre').textContent=frMissing(error)?'Reporting is switching on soon.':niceErr(error);return}
+   if(data==='limit'){b.disabled=false;$('#rre').textContent='You have sent many reports today. Please try again tomorrow.';return}
+   st.ch.rep=null;st.ch.sel=null;
+   if(also){await sb.rpc('block_user',{p_username:u});toast('Thanks for reporting. @'+u+' is blocked.');await frLoad(true);go('friends');return}
+   toast('Thanks for reporting. Our team will review it.');rerender()})();return}
  if(f.id==='fsf'){const q=$('#fsq').value.trim().replace(/^@/,'').toLowerCase();const er=$('#fse');
   if(!/^[a-z0-9_]{3,20}$/.test(q)){er.textContent='Usernames have 3–20 letters, numbers or _.';return}
   if(!sb||!sbUid||st.fr.ok===false){er.textContent='Friend search is switching on soon.';return}
