@@ -204,3 +204,28 @@ LABS[7]=box=>{const P={A:[-3,-2],B:[5,4]};let pick='A';
   P[pick]=[Math.max(-8,Math.min(8,x)),Math.max(-8,Math.min(8,y))];draw()});
  LB.segw('csel',i=>{pick=i?'B':'A'});LB.wire(['cm','cn'],draw);
 };
+
+/* Ch 9: height of a tower from an angle of elevation */
+LABS[9]=box=>{
+ box.innerHTML=LB.shell('<svg id="tw" viewBox="0 0 340 260" role="img" aria-label="Observer looking up at a tower"></svg>',
+  LB.sl('te','Angle of elevation θ',10,75,30)+'<div class="row" id="pre9"><button data-a="30">30°</button><button data-a="45">45°</button><button data-a="60">60°</button></div>'+LB.sl('td','Distance from tower d (m)',10,60,30)+LB.sl('th','Eye height (m)',0,2,0,0.1),
+  '<div><div class="note">Height of the tower</div><div class="big" id="tH"></div></div><div id="tr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs9"></span></div>');
+ const g=LB.g,f=LB.f,RAD=Math.PI/180;
+ const draw=()=>{const t=+g('te').value,d=+g('td').value,e=+g('th').value,tn=Math.tan(t*RAD),h=d*tn+e;
+  g('tev').textContent=t+'°';g('tdv').textContent=d+' m';g('thv').textContent=f(e,1)+' m';
+  const S=Math.min(250/d,200/h),gy=235,tx=300,ox=tx-d*S,ey=gy-e*S,ty=gy-h*S;
+  g('tw').innerHTML=`<rect x="0" y="${gy}" width="340" height="25" fill="var(--paper)"/><line x1="0" y1="${gy}" x2="340" y2="${gy}" stroke="var(--mute)" stroke-width="2"/>
+   <rect x="${tx}" y="${ty}" width="18" height="${gy-ty}" fill="var(--opp)" opacity=".85" rx="2"/>
+   <line x1="${ox}" y1="${ey}" x2="${tx+9}" y2="${ey}" stroke="var(--adj)" stroke-width="3"/>
+   <line x1="${ox}" y1="${ey}" x2="${tx+9}" y2="${ty}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>
+   <path d="M${ox+30} ${ey} A30 30 0 0 0 ${ox+30*Math.cos(Math.atan2(ey-ty,tx+9-ox))} ${ey-30*Math.sin(Math.atan2(ey-ty,tx+9-ox))}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>
+   <text x="${ox+36}" y="${ey-8}" font-size="13" font-weight="700" fill="var(--gold)">θ</text>
+   <circle cx="${ox}" cy="${ey-4}" r="5" fill="var(--ink)"/><line x1="${ox}" y1="${ey}" x2="${ox}" y2="${gy}" stroke="var(--ink)" stroke-width="3"/>
+   <text x="${(ox+tx)/2}" y="${ey+16}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--adj)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">d = ${d} m</text>
+   <text x="${tx-6}" y="${(ty+gy)/2}" text-anchor="end" font-size="12" font-weight="600" fill="var(--opp)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">h = ${f(h,1)} m</text>`;
+  g('tH').textContent=f(h,2)+' m';
+  g('tr').innerHTML=LB.r('tan θ',`<span class="note">tan ${t}°</span>`,f(tn,3))+LB.r('d × tan θ',`<span class="note">${d} × ${f(tn,3)}</span>`,f(d*tn,2)+' m')+(e?LB.r('+ eye height','',f(e,1)+' m'):'');
+  g('obs9').textContent=t===45?'At 45° the tower is exactly as tall (above your eyes) as your distance from it, because tan 45° = 1.':t===60?'At 60°, h = d × √3, so the tower is about 1.73 times your distance.':t===30?'At 30°, h = d/√3: the tower is only about 0.58 times your distance.':'Walk closer (smaller d) and the angle you need gets bigger for the same tower.'};
+ LB.wire(['te','td','th'],draw);
+ g('pre9').addEventListener('click',e=>{const b=e.target.closest('button');if(b){g('te').value=b.dataset.a;draw()}});
+};
