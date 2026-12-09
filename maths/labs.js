@@ -179,3 +179,28 @@ LABS[6]=box=>{
   g('obs6').textContent=Math.abs(t-.5)<.03?'D and E are mid-points now, so both ratios are 1 and DE is exactly half of BC.':'The two ratios stay equal for every position and every triangle shape. Also, △ADE ~ △ABC, so DE/BC equals AD/AB.'};
  LB.wire(['bt','bx','by'],draw);
 };
+
+/* Ch 7: distance and section formula on a tappable grid */
+LABS[7]=box=>{const P={A:[-3,-2],B:[5,4]};let pick='A';
+ box.innerHTML=LB.shell('<svg id="cg" viewBox="0 0 300 300" role="img" aria-label="Coordinate grid with points A and B" style="touch-action:manipulation;cursor:crosshair"></svg>',
+  LB.seg('csel',['Tap to place A','Tap to place B'])+LB.sl('cm','m',1,5,1)+LB.sl('cn','n',1,5,1),
+  '<div id="cr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs7"></span></div>');
+ const g=LB.g,f=LB.f,X0=150,Y0=150,U=18,sx=x=>X0+x*U,sy=y=>Y0-y*U;
+ const draw=()=>{const [x1,y1]=P.A,[x2,y2]=P.B,m=+g('cm').value,n=+g('cn').value;g('cmv').textContent=m;g('cnv').textContent=n;
+  const px=(m*x2+n*x1)/(m+n),py=(m*y2+n*y1)/(m+n),d=Math.hypot(x2-x1,y2-y1);
+  let s=LB.grid(300,300,X0,Y0,U,-8,8,-8,8);
+  s+=`<path d="M${sx(x1)} ${sy(y1)} H${sx(x2)} V${sy(y2)}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  s+=`<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="var(--ink)" stroke-width="3"/>`;
+  s+=`<text x="${(sx(x1)+sx(x2))/2}" y="${sy(y1)+(y2>=y1?16:-6)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--mute)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">Δx = ${x2-x1}</text>`;
+  s+=`<text x="${sx(x2)+(x2>=x1?6:-6)}" y="${(sy(y1)+sy(y2))/2}" text-anchor="${x2>=x1?'start':'end'}" font-size="12" font-weight="600" fill="var(--mute)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">Δy = ${y2-y1}</text>`;
+  const dot=(x,y,c,l)=>`<circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="${c}" stroke="var(--bg)" stroke-width="2"/><text x="${sx(x)+9}" y="${sy(y)-9}" font-family="Poppins" font-weight="700" font-size="14" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${l}</text>`;
+  s+=dot(x1,y1,'var(--adj)','A')+dot(x2,y2,'var(--opp)','B')+`<circle cx="${sx(px)}" cy="${sy(py)}" r="6" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/><text x="${sx(px)-9}" y="${sy(py)+18}" font-family="Poppins" font-weight="700" font-size="14" fill="var(--gold)" text-anchor="end" paint-order="stroke" stroke="var(--bg)" stroke-width="3">P</text>`;
+  g('cg').innerHTML=s;
+  g('cr').innerHTML=LB.r('<span class="a">A</span>','',`(${x1}, ${y1})`)+LB.r('<span class="o">B</span>','',`(${x2}, ${y2})`)+
+   LB.r('AB',`<span class="note">√(${x2-x1}² + ${y2-y1}²) = √${(x2-x1)**2+(y2-y1)**2}</span>`,f(d))+
+   LB.r('<span class="g">P</span>',`<span class="note">divides AB in ${m} : ${n}</span>`,`(${f(px)}, ${f(py)})`);
+  g('obs7').textContent=m===n?'With m = n, P is the mid-point: just the average of the coordinates.':m>n?'m is bigger than n, so P is closer to B.':'n is bigger than m, so P is closer to A.'};
+ g('cg').addEventListener('click',e=>{const r=g('cg').getBoundingClientRect(),x=Math.round(((e.clientX-r.left)/r.width*300-X0)/U),y=Math.round((Y0-(e.clientY-r.top)/r.height*300)/U);
+  P[pick]=[Math.max(-8,Math.min(8,x)),Math.max(-8,Math.min(8,y))];draw()});
+ LB.segw('csel',i=>{pick=i?'B':'A'});LB.wire(['cm','cn'],draw);
+};
