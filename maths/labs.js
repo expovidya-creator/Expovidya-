@@ -42,3 +42,78 @@ LABS[8]=box=>{let view='A';
  g('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){g('ang').value=b.dataset.a;draw()}});
  LB.segw('vw',i=>{view=i?'C':'A';draw()});
 };
+
+/* Ch 1: factor trees, HCF and LCM */
+LABS[1]=box=>{
+ box.innerHTML=`<div class="lab"><div class="card"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">First number<input id="na" type="number" min="2" max="9999" value="96"></label><label style="flex:1">Second number<input id="nb" type="number" min="2" max="9999" value="404"></label></div>
+ <div class="row" id="pre1" style="margin-top:10px"><button data-p="12,18">12, 18</button><button data-p="26,91">26, 91</button><button data-p="336,54">336, 54</button><button data-p="17,23">17, 23</button></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;align-items:start"><svg id="ta"></svg><svg id="tb"></svg></div></div>
+ <div class="read"><div class="scroll card" style="padding:0"><table id="pt"></table></div><div id="hl"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs1"></span></div></div></div>`;
+ const g=LB.g,fac=n=>{const f=[];for(let p=2;p*p<=n;p++)while(n%p===0){f.push(p);n/=p}if(n>1)f.push(n);return f};
+ const tree=(el,n,col)=>{const f=fac(n),k=f.length,W=150,H=Math.max(1,k)*44+30;el.setAttribute('viewBox',`0 0 ${W} ${H}`);let s='',cur=n,x=95,y=18;
+  if(k===1){el.innerHTML=`<text x="75" y="30" text-anchor="middle" font-family="Poppins" font-weight="700" fill="${col}">${n}</text><text x="75" y="52" text-anchor="middle" font-size="11" fill="var(--mute)">prime</text>`;return f}
+  for(let i=0;i<k-1;i++){const p=f[i],r=cur/p,nx=x+(i%2?-0:0),y2=y+44;
+   s+=`<line x1="${x}" y1="${y+6}" x2="${x-34}" y2="${y2-12}" stroke="var(--line)" stroke-width="2"/><line x1="${x}" y1="${y+6}" x2="${x}" y2="${y2-12}" stroke="var(--line)" stroke-width="2"/>`;
+   s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="14" fill="var(--ink)">${cur}</text>`;
+   s+=`<circle cx="${x-34}" cy="${y2-4}" r="13" fill="${col}"/><text x="${x-34}" y="${y2+1}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${p}</text>`;
+   cur=r;y=y2}
+  s+=`<circle cx="${x}" cy="${y-4}" r="13" fill="${col}"/><text x="${x}" y="${y+1}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${cur}</text>`;
+  el.innerHTML=s;return f};
+ const pw=(p,e)=>e?(e>1?p+'<sup>'+e+'</sup>':String(p)):'–';
+ const run=()=>{let a=Math.round(+g('na').value),b=Math.round(+g('nb').value);if(!(a>=2&&a<=9999&&b>=2&&b<=9999)){g('hl').innerHTML='<p class="note">Type whole numbers from 2 to 9999.</p>';return}
+  const fa=tree(g('ta'),a,'var(--adj)'),fb=tree(g('tb'),b,'var(--opp)'),ps=[...new Set(fa.concat(fb))].sort((x,y)=>x-y),cnt=(f,p)=>f.filter(x=>x===p).length;
+  let H=1,L=1;const rows=ps.map(p=>{const ea=cnt(fa,p),eb=cnt(fb,p),mn=Math.min(ea,eb),mx=Math.max(ea,eb);H*=p**mn;L*=p**mx;return `<tr><td><b>${p}</b></td><td>${pw(p,ea)}</td><td>${pw(p,eb)}</td><td class="a">${pw(p,mn)}</td><td class="o">${pw(p,mx)}</td></tr>`}).join('');
+  g('pt').innerHTML=`<thead><tr><th>Prime</th><th>${a}</th><th>${b}</th><th>HCF (smaller)</th><th>LCM (bigger)</th></tr></thead><tbody>${rows}</tbody>`;
+  g('hl').innerHTML=LB.r('HCF','<span class="note">smallest powers of shared primes</span>','<span class="a">'+H+'</span>')+LB.r('LCM','<span class="note">greatest powers of all primes</span>','<span class="o">'+L+'</span>')+`<div class="note" style="padding:4px 2px">Check: HCF × LCM = ${H} × ${L} = ${H*L} and ${a} × ${b} = ${a*b} ✓</div>`;
+  g('obs1').textContent=H===1?'These numbers share no prime, so the HCF is 1 (they are co-prime) and the LCM is just their product.':a%b===0||b%a===0?'One number divides the other, so the HCF is the smaller number and the LCM is the bigger one.':'A prime with "–" in one column is not shared, so it goes into the LCM but not the HCF.'};
+ g('na').addEventListener('input',run);g('nb').addEventListener('input',run);
+ g('pre1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [x,y]=b.dataset.p.split(',');g('na').value=x;g('nb').value=y;run()});run();
+};
+
+/* Ch 2: parabola y = ax² + bx + c with its zeroes */
+LABS[2]=box=>{
+ box.innerHTML=LB.shell('<svg id="pg" viewBox="0 0 280 340" role="img" aria-label="Graph of a quadratic polynomial"></svg>',
+  LB.sl('qa','a',-3,3,1,0.5)+LB.sl('qb','b',-8,8,-2)+LB.sl('qc','c',-10,10,-8)+'<div class="row" id="pre2"><button data-p="1,-2,-8">x² − 2x − 8</button><button data-p="1,-4,4">x² − 4x + 4</button><button data-p="1,0,4">x² + 4</button><button data-p="-1,2,3">−x² + 2x + 3</button></div>',
+  '<div><div class="note">Your polynomial</div><div class="big" id="pe" style="font-size:clamp(26px,5vw,38px)"></div></div><div id="pr" class="read"></div><div class="card" style="padding:14px"><b>Notice:</b> <span id="obs2"></span></div>');
+ const g=LB.g,f=LB.f,X0=140,Y0=170,U=16;
+ const term=(k,s,first)=>{if(!k)return '';const sg=k<0?' − ':first?'':' + ',m=Math.abs(k);return (first&&k<0?'−':sg)+(m===1&&s?'':f(m))+s};
+ const draw=()=>{let a=+g('qa').value;if(a===0){a=0.5;g('qa').value=0.5}const b=+g('qb').value,c=+g('qc').value;
+  g('qav').textContent=f(a);g('qbv').textContent=b;g('qcv').textContent=c;
+  g('pe').textContent='y = '+(term(a,'x²',true)+term(b,'x',false)+term(c,'',false));
+  let d='';for(let px=0;px<=280;px+=2){const x=(px-X0)/U,y=a*x*x+b*x+c,py=Y0-y*U;d+=(px?'L':'M')+px+' '+Math.max(-50,Math.min(390,py)).toFixed(1)}
+  const D=b*b-4*a*c,z=D<0?[]:D===0?[-b/(2*a)]:[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)];
+  g('pg').innerHTML=LB.grid(280,340,X0,Y0,U,-8,8,-10,10)+`<path d="${d}" fill="none" stroke="var(--adj)" stroke-width="3"/>`+z.map(x=>`<circle cx="${X0+x*U}" cy="${Y0}" r="6" fill="var(--opp)" stroke="var(--bg)" stroke-width="2"/><text x="${X0+x*U}" y="${Y0+20}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--opp)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${f(x)}</text>`).join('');
+  const zs=z.length===1?[z[0],z[0]]:z;
+  g('pr').innerHTML=LB.r('Zeroes',z.length?'<span class="note">where the curve meets the x-axis</span>':'<span class="note">the curve never meets the x-axis</span>','<span class="o">'+(z.length?z.map(x=>f(x)).join(', '):'none')+'</span>')+
+   (zs.length?LB.r('α + β',`<span class="note">= −b/a = ${f(-b/a)}</span>`,f(zs[0]+zs[1]))+LB.r('αβ',`<span class="note">= c/a = ${f(c/a)}</span>`,f(zs[0]*zs[1])):'');
+  g('obs2').textContent=!z.length?'b² − 4ac is negative here, so there are no real zeroes. The whole curve stays on one side of the x-axis.':z.length===1?'The curve just touches the x-axis: both zeroes are the same number.':a<0?'With a negative a the parabola opens downwards (∩), but the sum and product rules still work.':'Change b and c: the zeroes move, yet the sum is always −b/a and the product always c/a.'};
+ LB.wire(['qa','qb','qc'],draw);
+ g('pre2').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const [a,b,c]=t.dataset.p.split(',');g('qa').value=a;g('qb').value=b;g('qc').value=c;draw()});
+};
+
+/* Ch 3: two lines ax + by = c */
+LABS[3]=box=>{const Ls=[[1,1,5],[1,-1,1]];let cur=0;
+ box.innerHTML=LB.shell('<svg id="lg" viewBox="0 0 300 300" role="img" aria-label="Graph of two straight lines"></svg>',
+  LB.seg('lsel',['Edit line 1','Edit line 2'])+LB.sl('la','a',-6,6,1)+LB.sl('lb','b',-6,6,1)+LB.sl('lc','c',-12,12,5)+'<div class="row" id="pre3"><button data-p="1,1,5,1,-1,1">Intersect</button><button data-p="1,1,5,2,2,4">Parallel</button><button data-p="1,1,5,2,2,10">Coincident</button></div>',
+  '<div id="leq" class="read"></div><div id="lr" class="read"></div><div class="card" style="padding:14px"><b>Result:</b> <span id="obs3"></span></div>');
+ const g=LB.g,f=LB.f,X0=150,Y0=150,U=17;
+ const eq=([a,b,c])=>{let s='';if(a)s+=(a===1?'':a===-1?'−':f(a))+'x';if(b)s+=(s?(b<0?' − ':' + '):(b<0?'−':''))+(Math.abs(b)===1?'':Math.abs(b))+'y';return (s||'0')+' = '+f(c)};
+ const seg=([a,b,c])=>{if(b){const y=x=>(c-a*x)/b;return [[-9,y(-9)],[9,y(9)]]}return [[c/a,-9],[c/a,9]]};
+ const fr=(p,q)=>q===0?(p===0?'0/0':'∞'):f(p/q);
+ const draw=()=>{Ls[cur]=[+g('la').value,+g('lb').value,+g('lc').value];if(!Ls[cur][0]&&!Ls[cur][1]){Ls[cur][1]=1;g('lb').value=1}
+  ['la','lb','lc'].forEach((id,i)=>g(id+'v').textContent=Ls[cur][i]);
+  const P=(x,y)=>`${X0+x*U},${Y0-y*U}`,col=['var(--adj)','var(--opp)'];
+  let s=LB.grid(300,300,X0,Y0,U,-8,8,-8,8);
+  Ls.forEach((L,i)=>{const [p,q]=seg(L);s+=`<polyline points="${P(...p)} ${P(...q)}" stroke="${col[i]}" stroke-width="${i?3:6}" stroke-opacity="${i?1:.55}" fill="none" stroke-linecap="round"/>`});
+  const [a1,b1,c1]=Ls[0],[a2,b2,c2]=Ls[1],D=a1*b2-a2*b1;let res,kind;
+  if(D!==0){const x=(c1*b2-c2*b1)/D,y=(a1*c2-a2*c1)/D;kind='Intersecting';res=`The lines cross at (${f(x)}, ${f(y)}). Exactly one solution: consistent.`;if(Math.abs(x)<9&&Math.abs(y)<9)s+=`<circle cx="${X0+x*U}" cy="${Y0-y*U}" r="7" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`}
+  else if(a1*c2===a2*c1&&b1*c2===b2*c1){kind='Coincident';res='The lines lie on top of each other. Infinitely many solutions: consistent.'}
+  else{kind='Parallel';res='The lines never meet. No solution: inconsistent.'}
+  g('lg').innerHTML=s;
+  g('leq').innerHTML=LB.r('<span class="a">Line 1</span>','',eq(Ls[0]))+LB.r('<span class="o">Line 2</span>','',eq(Ls[1]));
+  g('lr').innerHTML=LB.r('a₁/a₂','',fr(a1,a2))+LB.r('b₁/b₂','',fr(b1,b2))+LB.r('c₁/c₂','',fr(c1,c2));
+  g('obs3').innerHTML='<b>'+kind+'.</b> '+res};
+ const load=()=>{['la','lb','lc'].forEach((id,i)=>g(id).value=Ls[cur][i]);draw()};
+ LB.wire(['la','lb','lc'],draw);LB.segw('lsel',i=>{cur=i;load()});
+ g('pre3').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const v=t.dataset.p.split(',').map(Number);Ls[0]=v.slice(0,3);Ls[1]=v.slice(3);load()});
+};
