@@ -55,10 +55,17 @@ button{cursor:pointer}
 .askq{min-height:46px;padding:0 18px;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;flex:none}.askq-w{background:#fff;color:#111215;margin-top:16px}
 /* Friend search rows + pop-up profile card */
 .srow{width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;gap:10px;text-align:left}.srow:hover{background:var(--soft)}
-.pc-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pcbg .22s ease both}
-.pc-bg{perspective:1100px}.pc-bg.out{animation:pcbgo .28s ease both}.pc-bg.out .pcard2{animation:pcout .28s ease-in both}
-.pcard2{position:relative;width:min(100%,340px);max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;background:#1C1C1E;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);animation:pcflip .8s cubic-bezier(.25,.9,.3,1) both;transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
-.pc-ph{position:relative;aspect-ratio:1/1.02;background:#2A2A2D;border-radius:30px 30px 0 0;overflow:hidden}.pc-img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:20px 14px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pcbg .25s ease both;overflow:hidden}
+@media(min-width:700px){.pc-bg{place-items:center}}
+.pc-bg.out{animation:pcbgo .3s ease both}.pc-bg.out .pcard2{animation:pcdown .3s cubic-bezier(.4,0,.8,.4) both}
+.pcard2{position:relative;width:min(100%,340px);max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;background:#1C1C1E;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);animation:pcup .62s cubic-bezier(.2,.9,.25,1.12) both,pcfloat 4.5s ease-in-out .9s infinite;will-change:transform;touch-action:pan-y}
+.pcard2.drag{animation:none;transition:none}
+.pcard2.rp .pc-ph>img,.pcard2.rp .pc-ph>.pc-letter,.pcard2.rp .pc-body>*{animation:none}
+.pc-ph{position:relative;aspect-ratio:1/1.02;background:#2A2A2D;border-radius:30px 30px 0 0;overflow:hidden}
+.pc-ph>img,.pc-ph>.pc-letter{animation:pcfill .7s cubic-bezier(.3,.8,.3,1) .18s both}
+.pc-body>*{animation:pcrise .45s ease-out both}.pc-body>:nth-child(2){animation-delay:.32s}.pc-body>:nth-child(3){animation-delay:.38s}.pc-body>:nth-child(4){animation-delay:.44s}.pc-body>:nth-child(1){animation-delay:.26s}
+.pc-grab{position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:rgba(255,255,255,.55);z-index:2}
+.pc-fr{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600}.pc-img{width:100%;height:100%;object-fit:cover;display:block}
 .pc-letter{width:100%;height:100%;display:grid;place-items:center;font:700 120px/1 Poppins,Inter,sans-serif;color:#fff}
 .pc-fade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to bottom,rgba(28,28,30,0),rgba(28,28,30,.78) 60%,#1C1C1E);pointer-events:none}
 .pc-body{position:relative;margin-top:-92px;padding:0 22px 22px}
@@ -70,14 +77,23 @@ button{cursor:pointer}
 .pc-btn:active{transform:scale(.96)}.pc-btn[disabled]{opacity:.6}.pc-done{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;cursor:default}
 .pc-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer;backdrop-filter:blur(6px)}
 .pc-skel{display:block;width:96px;height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.25),rgba(255,255,255,.1));background-size:200% 100%;animation:pcsk 1s linear infinite}
-@keyframes pcflip{0%{opacity:0;transform:rotateY(-95deg) rotateX(10deg) scale(.6)}45%{opacity:1;transform:rotateY(16deg) rotateX(-3deg) scale(1.03)}70%{transform:rotateY(-6deg) scale(.995)}86%{transform:rotateY(2deg)}100%{opacity:1;transform:none}}
-@keyframes pcout{to{opacity:0;transform:rotateY(80deg) scale(.75)}}
-.pc-fx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:0}.pcard2{z-index:2}
-.pc-fx i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:var(--c);opacity:0;animation:pcdot 1.5s cubic-bezier(.2,.8,.3,1) var(--d) both}
-.pc-fx i.x{background:none;border-radius:0}.pc-fx i.x::before,.pc-fx i.x::after{content:"";position:absolute;left:50%;top:0;width:28%;height:100%;margin-left:-14%;border-radius:4px;background:var(--c);transform:rotate(45deg)}.pc-fx i.x::after{transform:rotate(-45deg)}
-@keyframes pcdot{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}70%{opacity:1;transform:translate(var(--x),var(--y)) scale(1) rotate(90deg)}100%{opacity:0;transform:translate(calc(var(--x)*1.08),calc(var(--y)*1.08 - 14px)) scale(.8) rotate(120deg)}}
+@keyframes pcup{0%{opacity:0;transform:translateY(105vh) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes pcdown{to{opacity:0;transform:translateY(80vh) scale(.96)}}
+@keyframes pcfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pcfill{0%{clip-path:inset(100% 0 0 0 round 30px);transform:scale(1.12)}100%{clip-path:inset(0 0 0 0 round 0);transform:none}}
+@keyframes pcrise{from{opacity:0;transform:translateY(14px)}}
+.pc-fx{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}.pcard2{z-index:2}
+.pc-fx i{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:pcbub var(--t) cubic-bezier(.3,.6,.4,1) var(--d) both}
+@keyframes pcbub{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--w),calc(-1 * var(--h))) scale(1)}}
 @keyframes pcbg{from{opacity:0}}@keyframes pcbgo{to{opacity:0}}@keyframes pcsk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.pcard2,.pc-bg,.pc-bg.out,.pc-bg.out .pcard2{animation-duration:.01s}.pc-fx{display:none}}
+@media (prefers-reduced-motion:reduce){.pcard2,.pc-bg,.pc-bg.out,.pc-bg.out .pcard2,.pc-ph>img,.pc-ph>.pc-letter,.pc-body>*{animation:none!important}.pc-fx{display:none}}
+.pdfhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pdfv{display:flex;flex-direction:column;align-items:center;gap:12px;overflow-x:auto;padding:2px 0 20px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pdfp{max-width:none;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;overflow:hidden;flex:none}
+.pdfp canvas{display:block}
+.kbtn.kon{background:#7B5EA7;color:#fff;border-color:#7B5EA7}
+.terms ul.tlist{margin:4px 0 10px 18px;line-height:1.65;display:grid;gap:4px}
+.svrow{display:flex;align-items:center;gap:12px}.svrow .sva{flex:1;min-width:0;display:flex;gap:12px;align-items:center;border:0;padding:0;min-height:0;text-decoration:none;color:inherit}
 .thm{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:none}
 .b-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .b-ghost-d{background:transparent;border:1px solid #3A4A72;color:#fff}
@@ -222,6 +238,9 @@ body[data-page^="chat-"]{overflow:hidden}body[data-page^="chat-"] .main{height:1
 @media(max-width:600px){.cert{box-shadow:0 0 0 4px #FFFDF6,0 0 0 6px #E8D9A6,0 16px 30px rgba(0,0,0,.15)}}
 .pcard{border-radius:24px;padding:clamp(20px,3vw,30px);color:#fff;background:linear-gradient(120deg,#7B5EA7 0%,#1F9D7A 55%,#E5A823 100%);display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
 .pcard::after{content:"";position:absolute;right:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+.pavb{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;flex:none}.pavb:active{transform:scale(.96)}
+.tcount{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--soft);font-size:12px;line-height:20px;text-align:center}
+.frlink:hover{background:var(--soft)}
 .pchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px;font-weight:600;position:relative;z-index:1}
 .avpick{width:46px;height:46px;border-radius:50%;border:3px solid transparent;color:#fff;font:600 18px Poppins}.avpick.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card) inset}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}
@@ -430,7 +449,7 @@ function logo(onDark=false,size=30,word=true){
 }
 
 /* ---------- Icons ---------- */
-const I={plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v4M10 15h4"/>',chat:'<path d="M5 18l-1.5 3L8 19.5c1.2.3 2.6.5 4 .5 4.97 0 9-3.36 9-7.5S16.97 5 12 5 3 8.36 3 12.5c0 2.1 1 4 2.7 5.4z"/>',download:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+const I={plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v4M10 15h4"/>',chat:'<path d="M5 18l-1.5 3L8 19.5c1.2.3 2.6.5 4 .5 4.97 0 9-3.36 9-7.5S16.97 5 12 5 3 8.36 3 12.5c0 2.1 1 4 2.7 5.4z"/>',save:'<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',saved:'<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="currentColor"/>',download:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
  book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-5a3 3 0 0 0-3 3"/><path d="M20 4v14h-6"/>',
  game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M17.5 13.5h.01"/>',
@@ -586,14 +605,14 @@ function landing(){
   <details><summary>Which board does it follow?</summary><p>We are starting with the Class 10 syllabus for Science, Maths and Social Science. Chapters are listed inside each subject.</p></details>
   <details><summary>Can I study with my friends?</summary><p>Yes. Invite classmates, chat, share notes and start a study session together. Only people you accept can message you, and you can block or report anyone.</p></details>
   <details><summary>What about PUC and degree students?</summary><p>They're coming next. Class 10 is first so we can get it right.</p></details>
-  <details><summary>How do I contact you?</summary><p>Use the Help page inside the app, or email hello@expovidya.com.</p></details>
+  <details><summary>How do I contact you?</summary><p>Use the Help page inside the app, or email <a href="mailto:supportexpovidya@gmail.com">supportexpovidya@gmail.com</a>.</p></details>
  </div></section>
 
  <section class="band" style="text-align:center"><h2>Ready to start?</h2><p class="muted" style="margin:8px 0 22px">Free to start. Takes less than a minute.</p><a class="btn b-amber" href="#signup">Create free account</a></section>
  <footer><div class="wrap row between" style="gap:20px;align-items:flex-start">
   <div>${logo(true,28)}<p class="tiny" style="margin-top:10px">Learning made clear for Class 10.</p></div>
-  <div class="row" style="gap:18px"><a href="#features">Features</a><a href="#faq">FAQ</a><a href="#signin">Sign in</a><a href="#help">Help</a></div>
-  <p class="tiny" style="width:100%">© 2026 ExpoVidya · Terms and Privacy pages coming soon · hello@expovidya.com</p>
+  <div class="row" style="gap:18px"><a href="#features">Features</a><a href="#faq">FAQ</a><a href="#signin">Sign in</a><a href="#help">Help</a><a href="#terms">Terms</a></div>
+  <p class="tiny" style="width:100%">© 2026 ExpoVidya. All rights reserved. · <a href="#terms">Terms, privacy and copyright</a> · <a href="mailto:supportexpovidya@gmail.com">supportexpovidya@gmail.com</a></p>
  </div></footer>`;
 }
 
@@ -760,18 +779,38 @@ function matView(ch,sol){const src=`maths/lesson.html?ch=${ch+1}${sol?'&v=sol':'
 matView.h={};
 const sciPdf=id=>'downloads/science/ExpoVidya-Science-'+SCI.pdf[id]+'.pdf';
 const socPdf=id=>'downloads/social/ExpoVidya-Social-'+SOC.pdf[id]+'.pdf';
-const socDl=(id,label='Download',cls='b-ghost',compact=false)=>`<a class="btn ${cls}${compact?' dlb':''}" href="${socPdf(id)}" download data-offline="soc:${id}" aria-label="${label} PDF" style="min-height:40px;padding:0 12px;font-size:13px">${ic('download',16)}<span class="dlt"> ${label}</span></a>`;
-const sciDl=(id,label='Download',cls='b-ghost',compact=false)=>`<a class="btn ${cls}${compact?' dlb':''}" href="${sciPdf(id)}" download data-offline="${id}" aria-label="${label} PDF" style="min-height:40px;padding:0 12px;font-size:13px">${ic('download',16)}<span class="dlt"> ${label}</span></a>`;
+/* No downloads to the phone: everything is saved inside ExpoVidya (Profile → Saved) and PDFs open in the in-app reader (#read-…). */
+st.saved=(()=>{const v=store.get('saved',[]);return Array.isArray(v)?v.filter(x=>x&&typeof x.k==='string'):[]})();
+const isSaved=k=>st.saved.some(x=>x.k===k);
+const saveBtn=(k,label='Save',cls='b-ghost',compact=false)=>{const on=isSaved(k);return `<button type="button" class="btn ${on?'b-navy':cls}${compact?' dlb':''}" data-save="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Saved — tap to remove':label}" style="min-height:40px;padding:0 12px;font-size:13px">${ic(on?'saved':'save',16)}<span class="dlt"> ${on?'Saved':label}</span></button>`};
+const readBtn=(k,label='Read PDF',cls='b-ghost')=>`<a class="btn ${cls}" href="#read-${k}" style="min-height:40px;padding:0 12px;font-size:13px">${ic('notes',16)} ${label}</a>`;
+const socDl=(id,label='Save',cls='b-ghost',compact=false)=>saveBtn('soc-'+id,label,cls,compact);
+const sciDl=(id,label='Save',cls='b-ghost',compact=false)=>saveBtn('sci-'+id,label,cls,compact);
+const SCI_PART={full:'Science Part 1 — all notes',full2:'Science Part 2 — all notes',revision:'Science Part 1 — revision sheet',revision2:'Science Part 2 — revision sheet'},SOC_PART={full:'Social Science Part 1 — all notes',revision:'Social Science Part 1 — revision sheet'};
+/* What a saved key (or a reader key) points at: title, line under it, PDF url, in-app page. */
+function savedInfo(k){const i=k.indexOf('-'),ty=k.slice(0,i),id=k.slice(i+1);
+ const chIdx=(ids,x)=>{const e=Object.entries(ids).find(([,v])=>v===x);return e?+e[0]:-1};
+ if(ty==='sci'&&SCI.pdf[id]){const c=chIdx(SCI.ids,id);return c>=0?{t:SUB.science.chapters[c],s:'Science · Chapter '+(c+1),pdf:sciPdf(id),k:'science',c,col:SCOL('science'),back:'science'}:{t:SCI_PART[id]||'Science notes',s:'Science · PDF',pdf:sciPdf(id),col:SCOL('science'),back:'science'}}
+ if(ty==='soc'&&SOC.pdf[id]){const c=chIdx(SOC.ids,id);return c>=0?{t:SUB.social.chapters[c],s:'Social Science · Chapter '+(c+1),pdf:socPdf(id),k:'social',c,col:SCOL('social'),back:'social'}:{t:SOC_PART[id]||'Social Science notes',s:'Social Science · PDF',pdf:socPdf(id),col:SCOL('social'),back:'social'}}
+ if(ty==='paper'){const p=PAPERS.find(p=>p.f===id);if(p)return{t:p.s+' · Version '+p.v,s:'SSLC '+p.y+' Exam 1 question paper · '+p.m+' marks',pdf:p.url,col:SCOL(p.k),back:'papers'}}
+ if(ty==='kan'){const l=KAN.find(l=>l.id===id);if(l)return{t:l.title,s:'Kannada audio · '+l.en,href:'#kannada-'+l.id,col:'#7B5EA7',back:'kannada',kn:1}}
+ return null}
+function toggleSave(b){const k=b.dataset.save,I=savedInfo(k);if(!I)return;
+ if(isSaved(k)){st.saved=st.saved.filter(x=>x.k!==k);store.set('saved',st.saved);toast('Removed from Saved');rerender();return}
+ st.saved.unshift({k,at:Date.now()});if(st.saved.length>200)st.saved.length=200;store.set('saved',st.saved);rerender();
+ const t=k.slice(0,4);if(t==='sci-'||t==='soc-')saveOffline((t==='soc-'?'soc:':'')+k.slice(4),1);else if(I.pdf)saveFiles([I.pdf],1);
+ toast('Saved to your Profile → Saved')}
+function saveFiles(fs,quiet){if(!('caches' in window))return;caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')})}
 function loadEvn(){document.querySelectorAll('[data-evn]').forEach(el=>{const v=el.dataset.evn,f='content/'+(v.includes('/')?v:'science/'+v)+'.html';
  if(loadEvn.c[f]){el.innerHTML=loadEvn.c[f];return}
- fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected)el.innerHTML=t}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or downloaded before also work offline.</p>'})})}
+ fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected)el.innerHTML=t}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or saved before also work offline.</p>'})})}
 loadEvn.c={};
-function saveOffline(id){if(!('caches' in window))return;if(id.startsWith('soc:')){id=id.slice(4);const fs=[socPdf(id)];(id==='full'?Object.values(SOC.ids):SOC.pdf[id]&&id.startsWith('ch')?[id]:[]).forEach(c=>fs.push('content/social/'+c+'-chapter.html','content/social/'+c+'-notes.html'));
-  caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/social\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>toast('Saved — you can open this offline too'));return}
+function saveOffline(id,quiet){if(!('caches' in window))return;if(id.startsWith('soc:')){id=id.slice(4);const fs=[socPdf(id)];(id==='full'?Object.values(SOC.ids):SOC.pdf[id]&&id.startsWith('ch')?[id]:[]).forEach(c=>fs.push('content/social/'+c+'-chapter.html','content/social/'+c+'-notes.html'));
+  caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/social\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')});return}
  const files=[sciPdf(id)];
  const ids=id==='full'?SCI.part1:id==='full2'?SCI.part2:SCI.ids&&Object.values(SCI.ids).includes(id)?[id]:[];
  ids.forEach(c=>files.push('content/science/'+c+'-chapter.html','content/science/'+c+'-notes.html'));
- caches.open('ev-offline').then(c=>Promise.all(files.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/science\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>toast('Saved — you can open this offline too'))}
+ caches.open('ev-offline').then(c=>Promise.all(files.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/science\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')})}
 function subject(k){
  const s=SUB[k];
  return shell('subjects',`${backLink('subjects','My subjects')}
@@ -780,7 +819,7 @@ function subject(k){
  <a class="btn askq askq-w" href="#help" ${HSUB.some(x=>x[0]===k)?`data-asks="${k}"`:''}>${ic('help',20)} Ask question</a></section>
  <h2 style="font-size:20px">Start learning</h2>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${OPTS.map(o=>optFor(k,o)).map(o=>`<a class="opt" href="#${k}-${o[0]}"><span class="ic" style="background:color-mix(in srgb,${s.color} 14%,transparent);color:${s.color}">${ic(o[3],24)}</span><span><strong style="display:block;font-size:17px">${o[1]}</strong><span class="small muted">${o[2]}</span></span></a>`).join('')}</div>
- <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Chapters</h2><div class="list">${s.chapters.map((c,i)=>{const id=k+'-'+i,d=st.done[id];return `<div class="li"><a href="#${k}-notes" data-ch="${i}" style="border:0;padding:0;min-height:0;flex:1;justify-content:flex-start;gap:12px"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span>${c}</span></a><div class="row" style="gap:8px;flex:none">${k==='social'&&i>=16?`<span class="pill" style="background:var(--soft)">Part 2 · Coming soon</span>`:''}${TCFG[k]&&TCFG[k].ids()[i]&&sqHist(TCFG[k].ids()[i],k).length?`<a href="#${k}-tests" title="Last test grade" style="border:0;padding:0;min-height:0">${sqPill(sqPct(sqHist(TCFG[k].ids()[i],k).slice(-1)[0]))}</a>`:''}${k==='science'&&SCI.ids[i]?sciDl(SCI.ids[i],'Download','b-ghost',true):''}${k==='social'&&SOC.ids[i]?socDl(SOC.ids[i],'Download','b-ghost',true):''}${k==='social'&&i>=16?'':`<button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" style="min-height:40px;padding:0 12px;font-size:13px" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button>`}</div></div>`}).join('')}</div>${k==='science'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${sciDl('full','All Part 1 notes','b-navy')}${sciDl('full2','All Part 2 notes','b-navy')}${sciDl('revision','Part 1 revision sheet')}${sciDl('revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with diagrams and memory tricks. Downloaded chapters also open here without internet.</p>`:''}${k==='social'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${socDl('full','All Part 1 notes','b-navy')}${socDl('revision','Part 1 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with notes, exercise answers and memory tricks. Downloaded chapters also open here without internet.</p>`:''}</section>`);
+ <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Chapters</h2><div class="list">${s.chapters.map((c,i)=>{const id=k+'-'+i,d=st.done[id];return `<div class="li"><a href="#${k}-notes" data-ch="${i}" style="border:0;padding:0;min-height:0;flex:1;justify-content:flex-start;gap:12px"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span>${c}</span></a><div class="row" style="gap:8px;flex:none">${k==='social'&&i>=16?`<span class="pill" style="background:var(--soft)">Part 2 · Coming soon</span>`:''}${TCFG[k]&&TCFG[k].ids()[i]&&sqHist(TCFG[k].ids()[i],k).length?`<a href="#${k}-tests" title="Last test grade" style="border:0;padding:0;min-height:0">${sqPill(sqPct(sqHist(TCFG[k].ids()[i],k).slice(-1)[0]))}</a>`:''}${k==='science'&&SCI.ids[i]?sciDl(SCI.ids[i],'Download','b-ghost',true):''}${k==='social'&&SOC.ids[i]?socDl(SOC.ids[i],'Download','b-ghost',true):''}${k==='social'&&i>=16?'':`<button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" style="min-height:40px;padding:0 12px;font-size:13px" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button>`}</div></div>`}).join('')}</div>${k==='science'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('sci-full','All Part 1 notes','b-navy')}${readBtn('sci-full2','All Part 2 notes','b-navy')}${readBtn('sci-revision','Part 1 revision sheet')}${readBtn('sci-revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with diagrams and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}${k==='social'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('soc-full','All Part 1 notes','b-navy')}${readBtn('soc-revision','Part 1 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with notes, exercise answers and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}</section>`);
 }
 function learn(k,tab){
  const s=SUB[k],ch=st.ch?.[k]??0;
@@ -789,10 +828,10 @@ function learn(k,tab){
  let body='';
  const ready=ch===0;
  if(k==='science'&&(tab==='notes'||tab==='summary')){const id=SCI.ids[ch];
-  body=id?`<article class="card"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted">Chapter ${ch+1} · ${tab==='notes'?'Exercise questions and answers':'Chapter notes, diagrams and memory tricks'}</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[ch]}</h2></div>${sciDl(id,'Download PDF')}</div><div class="evn" data-evn="${id}-${tab==='notes'?'notes':'chapter'}"><p class="muted small">Loading…</p></div></article>`
+  body=id?`<article class="card"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted">Chapter ${ch+1} · ${tab==='notes'?'Exercise questions and answers':'Chapter notes, diagrams and memory tricks'}</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[ch]}</h2></div><div class="row" style="gap:8px">${readBtn('sci-'+id)}${sciDl(id,'Save')}</div></div><div class="evn" data-evn="${id}-${tab==='notes'?'notes':'chapter'}"><p class="muted small">Loading…</p></div></article>`
   :`<div class="card" style="text-align:center;padding:40px 20px"><h3 style="font-size:20px">Coming soon</h3><p class="muted small" style="margin:8px 0 16px">This chapter is being prepared.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`}
  if(k==='social'&&(tab==='notes'||tab==='summary')&&SOC.ids[ch]){const id=SOC.ids[ch],nt=tab==='notes',vid=SOC.vids.some(v=>v.ch===ch);
-  body=`<article class="card"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted"><span style="color:var(--soc);font-weight:600">${SOC.subj[ch]}</span> · Chapter ${ch+1} · ${nt?'Exercise questions and answers':'Lesson with easy memory points'}</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[ch]}</h2></div>${socDl(id,'Download PDF')}</div><div class="evn soc" data-evn="social/${id}-${nt?'notes':'chapter'}"><p class="muted small">Loading…</p></div></article><div class="row" style="flex-wrap:wrap">${nt?`<a class="btn b-ghost" href="#social-summary">Read the lesson</a>`:`<a class="btn b-ghost" href="#social-notes">Exercise answers ›</a>`}${vid?`<a class="btn b-ghost" href="#social-videos">Watch the video</a>`:''}<a class="btn b-navy" href="#social-tests">Take the test ›</a></div>`}
+  body=`<article class="card"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted"><span style="color:var(--soc);font-weight:600">${SOC.subj[ch]}</span> · Chapter ${ch+1} · ${nt?'Exercise questions and answers':'Lesson with easy memory points'}</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[ch]}</h2></div><div class="row" style="gap:8px">${readBtn('soc-'+id)}${socDl(id,'Save')}</div></div><div class="evn soc" data-evn="social/${id}-${nt?'notes':'chapter'}"><p class="muted small">Loading…</p></div></article><div class="row" style="flex-wrap:wrap">${nt?`<a class="btn b-ghost" href="#social-summary">Read the lesson</a>`:`<a class="btn b-ghost" href="#social-notes">Exercise answers ›</a>`}${vid?`<a class="btn b-ghost" href="#social-videos">Watch the video</a>`:''}<a class="btn b-navy" href="#social-tests">Take the test ›</a></div>`}
  if(k==='maths'&&(tab==='notes'||tab==='summary')) body=matView(ch,tab==='summary');
  if(k==='social'&&ch>=16&&!body&&tab!=='tests'&&tab!=='games'&&tab!=='videos') body=`<div class="card" style="text-align:center;padding:40px 20px"><span class="pill" style="background:var(--soft)">Part 2</span><h3 style="font-size:20px;margin-top:10px">${esc(s.chapters[ch])} – coming soon</h3><p class="muted small" style="margin:8px 0 16px">Part 2 chapters are being prepared. All 16 Part 1 chapters are ready now.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`;
  const soon=`<div class="card" style="text-align:center;padding:40px 20px"><h3 style="font-size:20px">This chapter is being prepared</h3><p class="muted small" style="margin:8px 0 16px">Chapter 1 is ready to try now.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`;
@@ -935,7 +974,7 @@ function kanPlayer(id){
     <button class="kbtn" id="kb10" aria-label="Back 10 seconds">−10</button>
     <button class="kbtn kplay" id="kpp" aria-label="Play">${ic('play',30)}</button>
     <button class="kbtn" id="kf10" aria-label="Forward 10 seconds">+10</button>
-    <a class="kbtn" href="${l.src}" download="ExpoVidya-${l.en.replace(/\s+/g,'-')}.m4a" aria-label="Download audio">${ic('download',20)}</a>
+    <button class="kbtn${isSaved('kan-'+l.id)?' kon':''}" data-save="kan-${l.id}" aria-pressed="${isSaved('kan-'+l.id)}" aria-label="${isSaved('kan-'+l.id)?'Saved — tap to remove':'Save to Profile'}">${ic(isSaved('kan-'+l.id)?'saved':'save',20)}</button>
    </div>
    <p class="tiny muted" style="text-align:center">Keeps playing with the screen locked · picture shows on your lock screen</p>
   </div>
@@ -970,8 +1009,8 @@ function papers(){
  const subs=[...new Set(PAPERS.map(p=>p.s))];
  const pb='min-height:40px;padding:0 12px;font-size:13px';
  return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board · SSLC</span><h1>Previous year papers</h1></div></div>
- <section class="card"><h2 style="font-size:18px;margin-bottom:4px">2025 · Exam 1 (March/April)</h2><p class="muted small" style="margin-bottom:14px">Real board question papers. <strong>Version A</strong> is for fresh students, <strong>B</strong> for repeaters. Open one to practise. Step-by-step solutions are coming soon.</p>
- ${subs.map(sb=>{const ps=PAPERS.filter(p=>p.s===sb);return `<div style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="dotc" style="background:${SCOL(ps[0].k)};flex:none"></span>${esc(sb)} <span class="tiny muted" style="font-weight:500">Code ${ps[0].c}</span></h3><div class="list">${ps.map(p=>`<div class="li" style="background:var(--card)"><span style="min-width:0"><strong>Version ${p.v}</strong> · ${p.who}<span class="tiny muted" style="display:block">${p.d} · ${p.m} marks</span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="${p.url}" target="_blank" rel="noopener" style="${pb}">Open paper</a></span></div>`).join('')}</div></div>`}).join('')}
+ <section class="card"><h2 style="font-size:18px;margin-bottom:4px">2025 · Exam 1 (March/April)</h2><p class="muted small" style="margin-bottom:14px">Real board question papers. <strong>Version A</strong> is for fresh students, <strong>B</strong> for repeaters. Open one to practise, or Save it to find it in Profile → Saved. Step-by-step solutions are coming soon.</p>
+ ${subs.map(sb=>{const ps=PAPERS.filter(p=>p.s===sb);return `<div style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="dotc" style="background:${SCOL(ps[0].k)};flex:none"></span>${esc(sb)} <span class="tiny muted" style="font-weight:500">Code ${ps[0].c}</span></h3><div class="list">${ps.map(p=>`<div class="li" style="background:var(--card)"><span style="min-width:0"><strong>Version ${p.v}</strong> · ${p.who}<span class="tiny muted" style="display:block">${p.d} · ${p.m} marks</span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="#read-paper-${p.f}" style="${pb}">Open paper</a>${saveBtn('paper-'+p.f,'Save','b-ghost',true)}</span></div>`).join('')}</div></div>`}).join('')}
  <p class="tiny muted">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC 2025 Exam 1.</p></section>`);
 }
 function stream(){
@@ -984,6 +1023,57 @@ function stream(){
   <div class="row" style="justify-content:center"><a class="btn b-navy" href="#subjects">Go to My subjects</a><a class="btn b-ghost" href="#home">Home</a></div>
  </section>`);
 }
+/* ---------- In-app PDF reader (pdf.js 6, vendor/pdfjs, Apache-2.0). Pages draw on canvases; nothing is downloaded to the phone. ---------- */
+let PDFV={doc:null,key:'',zoom:1,obs:null};
+function pdfPage(key){const I=savedInfo(key);
+ if(!I||!I.pdf)return shell('subjects',`${backLink('subjects','My subjects')}<section class="card"><h2 style="font-size:20px">Not found</h2><p class="small muted">This PDF is not available.</p></section>`);
+ const act=I.back==='papers'?'papers':'subjects';
+ return shell(act,`${backLink(I.back,I.back==='papers'?'Previous papers':SUB[I.back]?.name||'Back')}
+ <section class="card pdfhead"><div style="min-width:0"><span class="tiny" style="color:${I.col};font-weight:600">${esc(I.s)}</span><h1 style="font-size:clamp(20px,2.6vw,26px);margin-top:2px">${esc(I.t)}</h1></div>
+  <div class="row" style="gap:6px;flex:none"><button class="btn b-ghost" data-pz="-1" aria-label="Zoom out" style="min-height:40px;padding:0 12px">−</button><button class="btn b-ghost" data-pz="1" aria-label="Zoom in" style="min-height:40px;padding:0 12px">+</button>${saveBtn(key)}</div></section>
+ <div class="pdfv" id="pdfv" data-k="${esc(key)}" data-url="${esc(I.pdf)}" oncontextmenu="return false"><p class="small muted" style="padding:18px">Opening…</p></div>`)}
+async function initPdf(){const box=document.getElementById('pdfv');
+ if(!box){if(PDFV.doc){try{PDFV.doc.destroy()}catch(_){}PDFV.doc=null;PDFV.key=''}return}
+ const key=box.dataset.k,url=box.dataset.url;
+ try{
+  if(!initPdf.lib){initPdf.lib=import('./vendor/pdfjs/pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.js',location.href).href;return m})}
+  const lib=await initPdf.lib;
+  if(PDFV.key!==key||!PDFV.doc){if(PDFV.doc){try{PDFV.doc.destroy()}catch(_){}}PDFV.doc=null;PDFV.key=key;PDFV.zoom=1;
+   PDFV.doc=await lib.getDocument({url,disableRange:true,disableStream:true,isEvalSupported:false}).promise}
+  if(!box.isConnected||PDFV.key!==key)return;
+  pdfDraw(box)}
+ catch(e){if(box.isConnected)box.innerHTML=`<p class="small muted" style="padding:18px">This PDF could not open. Check your internet — saved PDFs also open offline.</p>`}}
+async function pdfDraw(box){const doc=PDFV.doc;if(!doc)return;
+ const first=await doc.getPage(1),v1=first.getViewport({scale:1}),W=Math.max(260,box.clientWidth-2)*PDFV.zoom;
+ box.innerHTML=Array.from({length:doc.numPages},(_,i)=>`<div class="pdfp" data-p="${i+1}" style="width:${Math.round(W)}px;aspect-ratio:${v1.width}/${v1.height}"><span class="tiny muted">Page ${i+1}</span></div>`).join('');
+ if(PDFV.obs)PDFV.obs.disconnect();
+ PDFV.obs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!en.target.dataset.done){en.target.dataset.done=1;pdfPaint(en.target,W)}}),{root:null,rootMargin:'600px 0px'});
+ box.querySelectorAll('.pdfp').forEach(el=>PDFV.obs.observe(el))}
+async function pdfPaint(el,W){const doc=PDFV.doc;if(!doc)return;try{
+ const pg=await doc.getPage(+el.dataset.p),v0=pg.getViewport({scale:1}),dpr=Math.min(2,window.devicePixelRatio||1),vp=pg.getViewport({scale:W/v0.width*dpr});
+ const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width='100%';c.style.height='auto';
+ await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;if(el.isConnected){el.innerHTML='';el.appendChild(c)}}catch(_){el.dataset.done=''}}
+/* ---------- Contact + Terms, privacy and copyright (9 Dec 2026) ---------- */
+const SUPPORT='supportexpovidya@gmail.com';
+const contactCard=()=>`<section class="card"><h3 style="font-size:17px;margin-bottom:4px">Contact us</h3><p class="small muted" style="margin-bottom:10px">Problem with the app, a wrong answer in the notes, or a report about another student? Write to us.</p>
+ <a class="btn b-navy" href="mailto:${SUPPORT}?subject=${encodeURIComponent('ExpoVidya help')}">${ic('chat',18)} ${SUPPORT}</a>
+ <p class="tiny muted" style="margin-top:12px">© 2026 ExpoVidya. All rights reserved. · <a href="#terms">Terms, privacy and copyright</a></p></section>`;
+const TERMS_UPD='9 December 2026';
+function termsBody(){const h=(t)=>`<h2 style="font-size:19px;margin:22px 0 6px">${t}</h2>`,p=t=>`<p class="small" style="margin-bottom:8px;line-height:1.65">${t}</p>`,ul=a=>`<ul class="small tlist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ return `<span class="tiny muted">Last updated ${TERMS_UPD}</span><h1 style="margin:6px 0 10px">Terms and conditions</h1>
+ ${p('Welcome to ExpoVidya. By creating an account or using the app you agree to these terms. If you are under 18, please read them with a parent or guardian — they must agree too before you use ExpoVidya.')}
+ ${h('1. What ExpoVidya is')}${p('ExpoVidya is a study app for Class 10 (SSLC) students: notes, lessons, audio and video lessons, tests, games, previous papers and study tools, plus a friends feature for studying together. We work hard to keep the content correct, but it is a study aid. Always check with your school textbook and teachers. We do not promise any marks or results.')}
+ ${h('2. Your account')}${ul(['Give your real name and a working email. Keep your password secret. You are responsible for what happens in your account.','One account per student. Do not pretend to be someone else or use another student’s account.','Choose a username that is not rude or hurtful. We may change usernames that break these rules.','You can delete your account any time in Profile → Settings → Delete account.'])}
+ ${h('3. Friends and chat rules')}${ul(['Only add people you know from school or class.','Never share your phone number, home address, passwords or photos of other people.','No bullying, rude or scary messages, adult content, spam, selling, cheating in exams or sharing exam papers that have not been released.','Use Report or Block inside a chat if someone makes you uncomfortable. Our team reviews every report. We may remove messages and suspend or delete accounts that break these rules.'])}
+ ${h('4. Copyright')}${p('<strong>© 2026 ExpoVidya. All rights reserved.</strong> All notes, lessons, explanations, memory tricks, diagrams, drawings, videos, audio lessons, posters, tests, games, the ExpoVidya name and logo and the design of the app belong to ExpoVidya or the people who made them for us, and are protected by the Copyright Act, 1957 and other laws.')}
+ ${ul(['You may use them for your own personal study inside the app.','You may not copy, download with other tools, screenshot to share in bulk, re-upload, print to sell, translate, or share our content on other apps, websites, YouTube or social media without our written permission.','Saved notes stay inside ExpoVidya (Profile → Saved). They are for your own study on your own device.','Previous year question papers belong to the Karnataka School Examination and Assessment Board (KSEAB) and are shown for practice only. Chapter names follow the Karnataka Textbook Society (KTBS) textbooks, which belong to their owners.','Think something here uses your work without permission? Email us at '+SUPPORT+' and we will check it and remove it if needed.'])}
+ ${h('5. Privacy — what we keep')}${ul(['Your name, email, username, class, board and the profile photo you choose.','Your study progress, test scores, badges and saved items, so they sync across your devices.','Your friends list and chat messages, and any reports you make or that are made about you.','We do not sell your data. We do not show your city. Your school is hidden on your profile card unless you switch it on in Settings.','We may use analytics tools to count page visits and improve the app.','Deleting your account removes your profile, progress, friends and chats.'])}
+ ${h('6. Fair use of the app')}${p('Do not try to break, overload or hack ExpoVidya, read other students’ data, or use bots. We may update, change or stop parts of the app, and we may update these terms. If we make big changes we will tell you in the app.')}
+ ${h('7. Contact')}${p('Questions, reports or copyright requests: <a href="mailto:'+SUPPORT+'">'+SUPPORT+'</a>')}
+ <p class="tiny muted" style="margin-top:22px">© 2026 ExpoVidya. All rights reserved.</p>`}
+function terms(){
+ if(st.user)return shell('help',`${backLink('help','Help')}<article class="card terms">${termsBody()}</article>`);
+ return `<div class="wrap" style="max-width:780px;padding:28px 18px 60px"><a href="#top" style="text-decoration:none">${logo(true,28)}</a><div style="margin-top:18px">${backLink('top','Back')}</div><article class="card terms" style="margin-top:12px">${termsBody()}</article></div>`}
 /* ---------- Help: Academic questions (instant answers from our notes) + Student helpline ---------- */
 const HSUB=[['science','Science'],['maths','Maths'],['social','Social Science']];
 st.hsub=store.get('hsub','science');st.hqa=[];
@@ -1007,7 +1097,9 @@ function help(tab='academic'){
  <details><summary>How do I mark a chapter done?</summary><p>Open a subject and tap "Mark done" next to the chapter.</p></details>
  <details><summary>Where are the videos?</summary><p>Social Science Chapter 1 (The Advent of Europeans to India) already has a full video lesson under Social Science → Videos. More videos are being made and will appear under Videos in each subject.</p></details>
  <details><summary>Can I study in Kannada?</summary><p>Kannada audio lessons have started — open Kannada in My subjects. More poems and stories are coming soon.</p></details>
- <details><summary>Where do the answers come from?</summary><p>Only from ExpoVidya's own notes and lessons. Each answer shows the chapter, the section and the page number in the downloadable PDF notes, so you can check it.</p></details></section>`);
+ <details><summary>Where do the answers come from?</summary><p>Only from ExpoVidya's own notes and lessons. Each answer shows the chapter, the section and the page number in the PDF notes, so you can check it.</p></details>
+ <details><summary>Where are my saved notes?</summary><p>Tap <strong>Save</strong> on any chapter, PDF, paper or audio lesson. Everything you save is kept in Profile → Saved and opens inside ExpoVidya, even without internet.</p></details></section>
+ ${contactCard()}`);
 }
 const HEX={science:'Why is the small intestine long?',maths:'How do you find the HCF using prime factors?',social:'Who discovered the sea route to India?'};
 const HSTOP=new Set('a an the is are was were be been being of to in on at for by with from and or as it its this that these those what which who whom whose why how when where do does did can could should would will shall may might must explain define describe write give state name mention list tell me about i we you he she they their there here than then also any some into out up down over under between both each other such only own same so too very just not no yes please answer question meant mean called term'.split(' '));
@@ -1042,15 +1134,18 @@ function helpAsk(q){const k=st.hsub,x={k,q,wait:true};st.hqa.push(x);if(st.hqa.l
 function hscroll(){const t=document.getElementById('hthread');if(!t)return;const me=t.querySelectorAll('.hmsg.me'),q=me[me.length-1];if(q)t.scrollTop=q.offsetTop-t.offsetTop-4}
 function profile(tab='overview'){
  const u=st.user||{},P=prof(),dl=daysLeft();
- const tabs=`<nav class="ltabs" aria-label="Profile sections">${[['profile','Overview'],['profile-goals','Goals'],['profile-account','Settings']].map(([h,l])=>`<a href="#${h}" class="${(h==='profile'?'overview':h.slice(8))===tab?'on':''}">${l}</a>`).join('')}</nav>`;
- const head=`<section class="pcard"><div class="row" style="flex-wrap:nowrap;gap:16px;align-items:center">${bigAvatar(P,84)}
+ if(sb&&sbUid&&st.fr.ok!==false)frLoad();const nf=myFriends().length;
+ const tabs=`<nav class="ltabs" aria-label="Profile sections">${[['profile','Overview'],['profile-friends','Friends <span class="tcount">'+nf+'</span>'],['profile-saved','Saved'+(st.saved.length?' <span class="tcount">'+st.saved.length+'</span>':'')],['profile-goals','Goals'],['profile-account','Settings']].map(([h,l])=>`<a href="#${h}" class="${(h==='profile'?'overview':h.slice(8))===tab?'on':''}">${l}</a>`).join('')}</nav>`;
+ const head=`<section class="pcard"><div class="row" style="flex-wrap:nowrap;gap:16px;align-items:center"><button type="button" class="pavb" data-pcard="${esc(P.username)}" aria-label="Show my profile card">${bigAvatar(P,84)}</button>
   <div style="min-width:0"><h1 style="font-size:clamp(24px,3vw,32px)">${esc(u.name||'Student')}</h1><p class="small" style="opacity:.9">@${esc(P.username)} · Class 10 · ${esc(P.board)}</p>
   <p class="small" style="opacity:.9">${P.school||P.city?esc([P.school,P.city].filter(Boolean).join(', '))+' · ':''}Learning since ${dmy(store.get('joined',Date.now()))}</p></div></div>
-  <div class="row" style="gap:10px"><span class="pchip">${starRow(cardStars().s,16)} ${cardStars().s} of 5 stars</span><span class="pchip">${ic('timer',16,'#fff')} ${streak(st.log)}-day streak</span><span class="pchip">${ic('test',16,'#fff')} ${certs(myData()).length} certificate${certs(myData()).length===1?'':'s'}</span>${dl!==null&&dl>=0?`<span class="pchip">${dl} days to exam</span>`:''}</div></section>`;
+  <div class="row" style="gap:10px"><a class="pchip" href="#profile-friends" style="text-decoration:none;color:#fff">${ic('users',16,'#fff')} ${nf} friend${nf===1?'':'s'}</a><span class="pchip">${starRow(cardStars().s,16)} ${cardStars().s} of 5 stars</span><span class="pchip">${ic('timer',16,'#fff')} ${streak(st.log)}-day streak</span><span class="pchip">${ic('test',16,'#fff')} ${certs(myData()).length} certificate${certs(myData()).length===1?'':'s'}</span>${dl!==null&&dl>=0?`<span class="pchip">${dl} days to exam</span>`:''}</div></section>`;
  let body='';
  if(tab==='overview')body=profOverview(P);
  if(tab==='goals')body=profGoals(P);
  if(tab==='account')body=profAccount(P,u);
+ if(tab==='friends')body=profFriends();
+ if(tab==='saved')body=profSaved();
  return shell('profile',head+tabs+body);
 }
 const PDEF={avatar:0,photo:'',board:'State board',school:'',city:'',username:'',target:90,daily:30,fav:'science',weak:'maths',style:'videos',remind:'18:00',remindOn:true,reqs:'everyone',showSchool:false};
@@ -1102,6 +1197,19 @@ function openAch(i){
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-closesheet]'))o.remove()});
  const esck=e=>{if(e.key==='Escape'){o.remove();document.removeEventListener('keydown',esck)}};document.addEventListener('keydown',esck);
 }
+function profFriends(){const live=!!(sb&&sbUid)&&st.fr.ok!==false,mine=myFriends().slice().sort((a,b)=>String(a.name||a.username).localeCompare(String(b.name||b.username)));
+ if(!live)return `<section class="card"><p class="small muted">Friends is switching on soon.</p></section>`;
+ return `<section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">My friends</h2><span class="pill" style="background:var(--soft)">${mine.length}</span></div>
+ ${mine.length?`<div class="list">${mine.map(x=>`<div class="li" style="gap:10px"><button type="button" class="srow row" data-pcard="${esc(x.username)}" style="flex-wrap:nowrap;flex:1;min-width:0;padding:0;min-height:0" aria-label="Open ${esc(x.name||x.username)}'s profile card">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></button><span class="row" style="flex:none;gap:6px">${st.ch.ok!==false?`<a class="btn b-ghost" href="#chat-${esc(x.username)}" aria-label="Message ${esc(x.name||x.username)}" style="min-height:40px;padding:0 11px">${ic('chat',18)}</a>`:''}<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="min-height:40px;padding:0 12px;font-size:13px">Remove</button></span></div>`).join('')}</div>`
+ :`<p class="small muted">No friends yet. Go to <a href="#friends">Friends</a>, search a classmate's name and tap Add friend.</p>`}
+ <p class="tiny muted" style="margin-top:12px">Tap a name to see their profile card.</p></section>`}
+function profSaved(){const L=st.saved.map(x=>({...x,I:savedInfo(x.k)})).filter(x=>x.I);
+ const groups=[['Notes and chapters',x=>/^(sci|soc)-/.test(x.k)],['Question papers',x=>/^paper-/.test(x.k)],['Audio lessons',x=>/^kan-/.test(x.k)]];
+ const row=x=>{const I=x.I,open=I.href?`<a class="sva" href="${I.href}">`:I.k?`<a class="sva" href="#${I.k}-notes" data-chk="${I.k}" data-chi="${I.c}">`:`<a class="sva" href="#read-${esc(x.k)}">`;
+  return `<div class="li svrow">${open}<span class="dotc" style="background:${I.col};flex:none"></span><span style="min-width:0"><strong class="${I.kn?'kn':''}" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(I.t)}</strong><span class="tiny muted">${esc(I.s)}</span></span></a><span class="row" style="flex:none;gap:6px">${I.k?`<a class="btn b-ghost" href="#read-${esc(x.k)}" style="min-height:38px;padding:0 10px;font-size:13px">PDF</a>`:''}<button class="btn b-ghost" data-save="${esc(x.k)}" aria-label="Remove from Saved" style="min-height:38px;padding:0 11px">✕</button></span></div>`};
+ return `<section class="card"><div class="row between" style="margin-bottom:6px"><h2 style="font-size:20px">Saved</h2><span class="pill" style="background:var(--soft)">${L.length}</span></div>
+ <p class="small muted" style="margin-bottom:12px">Everything you save stays here inside ExpoVidya and opens even without internet once you have opened it.</p>
+ ${L.length?groups.map(([g,f])=>{const a=L.filter(f);return a.length?`<h3 style="font-size:15px;margin:14px 0 8px">${g}</h3><div class="list">${a.map(row).join('')}</div>`:''}).join(''):`<p class="small muted">Nothing saved yet. Tap ${ic('save',14)} <strong>Save</strong> on a chapter, a PDF, a question paper or a Kannada audio lesson.</p>`}</section>`}
 function profOverview(P){
  const d=myData(),cf=certs(d),av=avgTest(d),taken=Object.values(st.tests).reduce((a,r)=>a+r.taken,0);
  const stat=(v,l,col,icn)=>`<div class="pstat" style="--c:${col}"><span class="pic">${ic(icn,22,'#fff')}</span><div><div class="pv">${v}</div><div class="small">${l}</div></div></div>`;
@@ -1159,11 +1267,11 @@ function profAccount(P,u){
  ${sec('Friends and privacy',`<label class="fl" style="margin:8px 0 6px">Who can send me friend requests<select class="in" id="s-reqs">${[['everyone','Everyone on ExpoVidya'],['link','Only people with my invite link'],['none','No one']].map(([v,l])=>`<option value="${v}" ${P.reqs===v?'selected':''}>${l}</option>`).join('')}</select></label>
   ${tg('s-school','Show my school on my profile card','Students who find you can see your school name. Off is safer. Your city is never shown.',P.showSchool)}
   <p class="small" style="font-weight:500;margin:12px 0 8px">Blocked</p>${blocked.length?`<div class="list">${blocked.map(b=>`<div class="li"><span class="row">${av(b)}<strong>${esc(b.name)}</strong></span><button class="btn b-ghost" data-unblock="${esc(b.id)}" style="min-height:40px;padding:0 12px">Unblock</button></div>`).join('')}</div>`:`<p class="small muted">You haven't blocked anyone.</p>`}`)}
- ${sec('Help and support',`<div class="list" style="margin-top:6px"><a href="#help"><span class="row">${ic('help',20)} Ask a doubt or report a problem</span><span class="muted">›</span></a><a href="#help"><span class="row">${ic('notes',20)} Common questions</span><span class="muted">›</span></a><a href="#stream"><span class="row">${ic('compass',20)} Stream guide</span><span class="muted">›</span></a></div><p class="small muted" style="margin-top:10px">Email: hello@expovidya.com</p>`)}
+ ${sec('Help and support',`<div class="list" style="margin-top:6px"><a href="#help"><span class="row">${ic('help',20)} Ask a doubt or report a problem</span><span class="muted">›</span></a><a href="#help"><span class="row">${ic('notes',20)} Common questions</span><span class="muted">›</span></a><a href="#stream"><span class="row">${ic('compass',20)} Stream guide</span><span class="muted">›</span></a></div><p class="small muted" style="margin-top:10px">Email: <a href="mailto:supportexpovidya@gmail.com">supportexpovidya@gmail.com</a></p>`)}
  ${sec('Account',`<form id="acf" class="f" style="width:100%" novalidate><label class="fl">Email or phone<input class="in" id="a-em" value="${esc(u.email||'')}"></label><button class="btn b-ghost">Update</button></form>
   <details style="margin-top:8px"><summary>Change password</summary><form id="pwf" class="f" style="width:100%;margin-top:10px" novalidate><label class="fl">Current password<input class="in" type="password" id="pw-o" autocomplete="current-password"></label><label class="fl">New password<input class="in" type="password" id="pw-n" autocomplete="new-password" placeholder="At least 6 characters"></label><div class="err" id="pw-e" role="alert"></div><button class="btn b-navy">Change password</button></form></details>
   <div class="toggle"><span><strong style="display:block">Dark mode</strong><span class="small muted">Easier on the eyes at night.</span></span><input type="checkbox" class="sw" data-tt ${isDark()?'checked':''} aria-label="Dark mode"></div>
-  <p class="small muted" style="margin:6px 0 14px">Terms of use and Privacy policy · coming soon</p>
+  <p class="small muted" style="margin:6px 0 14px"><a href="#terms">Terms and conditions, privacy and copyright</a> · © 2026 ExpoVidya</p>
   <a href="#logout" class="btn b-ghost" style="width:100%">${ic('out',18)} Log out</a>
   <button class="btn" data-delask style="width:100%;margin-top:10px;background:transparent;color:#C2402A;border:1px solid #C2402A">Delete account</button>
   <div id="delbox" hidden class="key" style="margin-top:12px;background:color-mix(in srgb,#C2402A 10%,var(--card));color:var(--ink)"><strong>Delete your account?</strong><p class="small" style="margin:6px 0 12px">Your progress, certificates, friends and chats on this device will be removed. This can't be undone.</p><div class="row"><button class="btn" data-delyes style="background:#C2402A;color:#fff">Yes, delete</button><button class="btn b-ghost" data-delno>Cancel</button></div></div>`)}
@@ -1184,7 +1292,7 @@ async function frLoad(force){if(!sb||!sbUid||st.fr.busy||st.fr.ok===false)return
  try{const {data,error}=await sb.rpc('my_friends');st.fr.at=Date.now();if(error){if(frMissing(error))st.fr.ok=false;return}
   st.fr.ok=true;st.fr.list=data||[];await chLoadMeta();
   st.reqs=st.fr.list.filter(x=>x.link==='received').map(x=>({id:'r'+x.request_id,rid:x.request_id,name:x.name||x.username,username:x.username,hue:hueOf(x.username),note:'@'+x.username}));
-  const nc=notifCount(),busy=/^#chat-/.test(location.hash)||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(/^#(friends|notifications)$/.test(location.hash)&&!busy)rerender();else if(nc!==st.lastNc&&!busy)rerender();st.lastNc=nc}
+  const nc=notifCount(),busy=/^#chat-/.test(location.hash)||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(/^#(friends|notifications|profile|profile-friends)$/.test(location.hash)&&!busy&&!document.querySelector('.pc-bg'))rerender();else if(nc!==st.lastNc&&!busy)rerender();st.lastNc=nc}
  finally{st.fr.busy=false}}
 /* Every account gets a unique username in the database. An account without one claims its current one, or a free variant. */
 async function ensureUsername(){if(!sb||!sbUid)return;
@@ -1237,29 +1345,26 @@ function repBox(id,name){const r=st.ch.rep;if(!r)return '';
   <textarea class="in" id="rrd" maxlength="500" rows="2" placeholder="Tell us more (optional)" style="width:100%;margin-top:10px;min-height:70px;padding-top:12px"></textarea>
   <label class="row" style="gap:8px;margin-top:10px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="rrb" checked style="width:20px;height:20px;accent-color:#111215;flex:none"><span class="small">Also block ${esc(name)}</span></label>
   <p class="err" id="rre" role="alert"></p><button class="btn b-navy" style="width:100%">Send report</button></form>`}
+const myFriends=()=>st.fr.list.filter(x=>x.link==='friends');
 function friends(){
- const live=!!(sb&&sbUid)&&st.fr.ok!==false,me=prof().username,L=st.fr.list;
+ const live=!!(sb&&sbUid)&&st.fr.ok!==false,L=st.fr.list;
  if(live)frLoad();
- const mine=L.filter(x=>x.link==='friends'),recent=st.ch.recent.filter(c=>mine.some(x=>x.username===c.username)),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
- const person=(x,btns)=>`<div class="li" style="gap:10px"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
+ const mine=myFriends(),recent=st.ch.recent.filter(c=>mine.some(x=>x.username===c.username)),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
+ const person=(x,btns)=>`<div class="li" style="gap:10px"><button type="button" class="srow row" data-pcard="${esc(x.username)}" style="flex-wrap:nowrap;flex:1;min-width:0;padding:0;min-height:0" aria-label="Open ${esc(x.name||x.username)}'s profile card">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></button><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
  const sbtn='min-height:40px;padding:0 12px';
- const result=frResHTML();
+ const empty=!(live&&recent.length)&&!inc.length&&!out.length;
  return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div>
- <div class="row" style="gap:8px"><button class="btn b-ghost" data-fsearch aria-expanded="${!!st.frSearch}">${ic('search',18)} Search</button><button class="btn b-navy" data-invite>${ic('share',18)} Invite friends</button></div></div>
- ${st.frSearch?`<section class="card"><h2 style="font-size:18px;margin-bottom:4px">Find a friend</h2><p class="small muted" style="margin-bottom:10px">Type your friend's name or username. Tap a name to see their profile card.</p>
-  <form id="fsf" class="row" style="flex-wrap:nowrap;gap:8px" novalidate><label style="flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:50px">${ic('search',18)}<input id="fsq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Name or username" aria-label="Friend's name or username" maxlength="40" value="${esc(st.fr.q||'')}" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;min-width:0"></label><button class="btn b-navy" style="flex:none">Find</button></form>
-  <p class="err" id="fse" role="alert"></p><div id="fsr">${result}</div></section>`:''}
+ <div class="row" style="gap:8px"><button class="btn ${st.frSearch?'b-navy':'b-ghost'}" data-fsearch aria-expanded="${!!st.frSearch}" aria-label="Search students">${ic('search',18)}<span class="dlt"> Search</span></button><button class="btn b-ghost" data-invite aria-label="Invite friends">${ic('share',18)}<span class="dlt"> Invite</span></button></div></div>
+ ${st.frSearch?`<section class="card fsc"><form id="fsf" class="row" style="flex-wrap:nowrap;gap:8px" novalidate><label style="flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:50px">${ic('search',18)}<input id="fsq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search name or username" aria-label="Search a student by name or username" maxlength="40" value="${esc(st.fr.q||'')}" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;min-width:0"></label><button type="button" class="btn b-ghost" data-fsearch aria-label="Close search" style="flex:none;padding:0 14px">✕</button></form>
+  <p class="err" id="fse" role="alert"></p><div id="fsr">${result()}</div></section>`:''}
  ${st.push==='off'||st.push==='ios'?pushCard():''}
- <section class="card row between" style="gap:12px"><span style="min-width:0"><span class="small muted" style="display:block">Your username</span><strong style="font-size:20px">@${esc(me)}</strong><span class="tiny muted" style="display:block">${live?'Only you have this name. ':''}Friends find you with it.</span></span><span class="row" style="gap:6px;flex:none"><button class="btn b-ghost" data-copyun style="min-height:40px;padding:0 12px">Copy</button><a class="btn b-ghost" href="#profile" data-editun style="min-height:40px;padding:0 12px">Change</a></span></section>
  ${!live?`<section class="card" style="background:var(--off)"><p class="small"><strong>Friend search is switching on soon.</strong> You can already invite your classmates with the Invite button.</p></section>`:''}
- ${live&&recent.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2><div class="list">${recent.slice(0,20).map(c=>`<a href="#chat-${esc(c.username)}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:c.name||c.username,hue:hueOf(c.username)})}<span style="min-width:0"><strong style="display:block">${esc(c.name||c.username)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.mine?'You: ':''}${c.deleted?'<em>Message deleted</em>':esc(c.body||(c.has_note?'Shared notes':''))}</span></span></span><span class="tiny muted" style="flex:none">${dayClock(Date.parse(c.created_at))}</span></a>`).join('')}</div></section>`:''}
  ${inc.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests <span class="badge" style="margin-left:6px;vertical-align:middle">${inc.length}</span></h2><div class="list">${inc.map(x=>person(x,`<button class="btn b-navy" data-facc="${x.request_id}" style="${sbtn}">Accept</button><button class="btn b-ghost" data-fdec="${x.request_id}" style="${sbtn}">Decline</button>`)).join('')}</div></section>`:''}
- <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">My friends</h2><span class="small muted">${mine.length}</span></div>
-  ${mine.length?`<div class="list">${mine.map(x=>person(x,`${st.ch.ok!==false?`<a class="btn b-navy" href="#chat-${esc(x.username)}" aria-label="Message ${esc(x.name||x.username)}" title="Message" style="min-height:40px;padding:0 11px">${ic('chat',18)}</a>`:''}<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="${sbtn}">Remove</button>`)).join('')}</div>`:`<p class="small muted">No friends yet. Tap <strong>Search</strong> to find a classmate by username, or <strong>Invite friends</strong> to send them a link.</p>`}
-  ${out.length?`<h3 style="font-size:15px;margin:16px 0 8px">Requests you sent</h3><div class="list">${out.map(x=>person(x,`<span class="tiny muted">Waiting</span><button class="btn b-ghost" data-fdel="${esc(x.username)}" style="${sbtn}">Cancel</button>`)).join('')}</div>`:''}
-  ${live&&st.ch.ok!==false?'':`<p class="tiny muted" style="margin-top:12px">${ic('chat',14)} Chat with friends is switching on soon.</p>`}</section>
- ${live&&st.ch.blocks.length?`<section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Blocked</h2><span class="small muted">${st.ch.blocks.length}</span></div><p class="small muted" style="margin-bottom:10px">Blocked students can't message you, find you or send you requests.</p><div class="list">${st.ch.blocks.map(x=>person(x,`<button class="btn b-ghost" data-unblock="${esc(x.username)}" style="${sbtn}">Unblock</button>`)).join('')}</div></section>`:''}
- <section class="card" style="background:var(--off)"><h2 style="font-size:18px;margin-bottom:6px">Stay safe</h2><p class="small muted">Only add people you know from school or class. Never share your phone number, address or passwords.</p></section>`);
+ ${live&&recent.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2><div class="list">${recent.slice(0,20).map(c=>`<a href="#chat-${esc(c.username)}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:c.name||c.username,hue:hueOf(c.username)})}<span style="min-width:0"><strong style="display:block">${esc(c.name||c.username)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.mine?'You: ':''}${c.deleted?'<em>Message deleted</em>':esc(c.body||(c.has_note?'Shared notes':''))}</span></span></span><span class="tiny muted" style="flex:none">${dayClock(Date.parse(c.created_at))}</span></a>`).join('')}</div></section>`:''}
+ ${out.length?`<section class="card"><h2 style="font-size:17px;margin-bottom:10px">Requests you sent</h2><div class="list">${out.map(x=>person(x,`<button class="btn b-ghost" data-fdel="${esc(x.username)}" style="${sbtn}">Cancel</button>`)).join('')}</div></section>`:''}
+ ${empty&&live?`<section class="card" style="text-align:center;padding:30px 20px"><div style="display:inline-flex;width:56px;height:56px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:10px">${ic('users',26)}</div><h2 style="font-size:19px;margin-bottom:6px">Find your classmates</h2><p class="small muted" style="max-width:40ch;margin:0 auto 14px">Search a name, open their card and tap Add friend — or Message if you are already friends.</p><button class="btn b-navy" data-fsearch>${ic('search',18)} Search</button></section>`:''}
+ ${live?`<a class="card row between frlink" href="#profile-friends" style="text-decoration:none;color:inherit"><span class="row" style="gap:10px">${ic('users',20)}<span><strong>My friends</strong><span class="small muted" style="display:block">See the list in your Profile</span></span></span><span class="row" style="gap:8px"><span class="pill" style="background:var(--soft)">${mine.length}</span><span class="muted">›</span></span></a>`:''}`);
+ function result(){return frResHTML()}
 }
 /* ---------- Find friends by name or username + pop-up profile card (9 Dec 2026) ----------
    Uses supabase/migrations/20261209150000_student_search_and_card.sql (search_students, student_card).
@@ -1292,36 +1397,44 @@ const starRow=(n,sz=18)=>`<span class="pstars" role="img" aria-label="${n} of 5 
 function pcHTML(c){
  const n=String(c.name||c.username||'?'),lt=`<span class="pc-letter" style="background:${AVC[Math.min(+c.avatar||0,AVC.length-1)]}">${esc(n[0].toUpperCase())}</span>`,ph=c.photo?`<img src="${esc(c.photo)}" alt="" class="pc-img" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${lt}</template>`:lt;
  const cls=c.class?(/^\d+$/.test(String(c.class))?'Class '+c.class:String(c.class)):'Class 10';
- const L=c.link,act=L==='self'?`<a class="pc-btn" href="#profile" data-pcclose>My profile</a>`:
+ const L=c.link,act=L==='self'?(location.hash==='#profile'||/^#profile-/.test(location.hash)?`<a class="pc-btn" href="#profile-friends" data-pcclose>${ic('users',18,'#111215')} My friends</a>`:`<a class="pc-btn" href="#profile" data-pcclose>My profile</a>`):
   L==='friends'?`<a class="pc-btn" href="#chat-${esc(c.username)}" data-pcclose>${ic('chat',18,'#111215')} Message</a>`:
   L==='sent'?`<span class="pc-btn pc-done">Request sent ✓</span>`:
   L==='blocked'?`<span class="pc-btn pc-done">Blocked</span>`:
   `<button class="pc-btn" data-pcadd="${esc(c.username)}">${L==='received'?'Accept':'Add friend'} ${ic('plus',18,'#111215')}</button>`;
- return `<button class="pc-x" data-pcclose aria-label="Close">✕</button>
+ const nf=c.friends==null?null:+c.friends||0;
+ return `<span class="pc-grab" aria-hidden="true"></span><button class="pc-x" data-pcclose aria-label="Close">✕</button>
   <div class="pc-ph">${ph}<span class="pc-fade"></span></div>
   <div class="pc-body"><h2 class="pc-name">${esc(n)}</h2><p class="pc-un">@${esc(c.username)}</p>
-   <p class="pc-sub">${esc(cls)}${c.school?' · '+esc(c.school):''}</p>
+   <p class="pc-sub">${esc(cls)}${c.school?' · '+esc(c.school):''}</p>${nf===null?'':`<span class="pc-fr">${ic('users',16,'#fff')} ${nf} friend${nf===1?'':'s'}</span>`}
    <div class="pc-foot"><span class="pc-st">${c.loading?'<span class="pc-skel"></span>':starRow(+c.stars||0)}<span class="tiny">${c.loading?'':(+c.badges||0)+' badge'+((+c.badges||0)===1?'':'s')}</span></span>${act}</div></div>`}
-function pcPaint(){const d=document.querySelector('.pcard2');if(d&&st.fr.card)d.innerHTML=pcHTML(st.fr.card)}
-function pcClose(){const o=document.querySelector('.pc-bg');if(!o||o.classList.contains('out'))return;o.classList.add('out');st.fr.card=null;document.removeEventListener('keydown',pcEsc);setTimeout(()=>o.remove(),220);const back=document.querySelector(`[data-pcard="${CSS.escape(o.dataset.u||'')}"]`);if(back)back.focus()}
+function pcPaint(){const d=document.querySelector('.pcard2');if(!d||!st.fr.card)return;const w=760-(Date.now()-(st.fr.card.t0||0));if(w>0){clearTimeout(pcPaint.t);pcPaint.t=setTimeout(pcPaint,w);return}d.classList.add('rp');d.innerHTML=pcHTML(st.fr.card)}
+function pcClose(){const o=document.querySelector('.pc-bg');if(!o||o.classList.contains('out'))return;o.classList.add('out');st.fr.card=null;document.removeEventListener('keydown',pcEsc);setTimeout(()=>o.remove(),300);const back=document.querySelector(`[data-pcard="${CSS.escape(o.dataset.u||'')}"]`);if(back)back.focus()}
 function pcEsc(e){if(e.key==='Escape')pcClose()}
-/* Little burst of dots and crosses around the card as it flips in (like a card reveal). */
-function pcFx(){const C=['#E8762D','#E8762D','#F2A93B','#A9B8AE','#1F9D7A'],out=[];
- for(let i=0;i<12;i++){const a=(i/12)*Math.PI*2+Math.random()*.4,rx=Math.min(innerWidth/2-12,200)+Math.random()*10,ry=285+Math.random()*40,x=Math.round(Math.cos(a)*rx),y=Math.round(Math.sin(a)*ry),s=i%5===2?16:7+Math.round(Math.random()*9);
-  out.push(`<i class="${i%5===2?'x':''}" style="--x:${x}px;--y:${y}px;--s:${s}px;--c:${C[i%C.length]};--d:${(.18+Math.random()*.2).toFixed(2)}s"></i>`)}
+/* Bubbles that float up from the bottom as the card rises. */
+function pcFx(){const C=['#E8762D','#F2A93B','#A9B8AE','#1F9D7A','#7B5EA7'],out=[];
+ for(let i=0;i<14;i++){const x=Math.round(4+Math.random()*92),s=6+Math.round(Math.random()*12);
+  out.push(`<i style="--x:${x}%;--s:${s}px;--c:${C[i%C.length]};--d:${(Math.random()*.5).toFixed(2)}s;--t:${(1.4+Math.random()*1.2).toFixed(2)}s;--h:${Math.round(innerHeight*(.45+Math.random()*.5))}px;--w:${Math.round(Math.random()*60-30)}px"></i>`)}
  return `<span class="pc-fx" aria-hidden="true">${out.join('')}</span>`}
+/* Drag the card down to close it (phones). */
+function pcDrag(card){let y0=null,dy=0;
+ card.addEventListener('touchstart',e=>{if(card.scrollTop>0||e.touches.length>1)return;y0=e.touches[0].clientY;dy=0},{passive:true});
+ card.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){card.classList.add('drag');card.style.transform=`translateY(${dy}px)`}},{passive:true});
+ card.addEventListener('touchend',()=>{if(y0===null)return;y0=null;if(dy>110){card.style.transform='';card.classList.remove('drag');pcClose()}else{card.style.transition='transform .25s ease';card.style.transform='';setTimeout(()=>{card.style.transition='';card.classList.remove('drag')},260)}})}
 async function openPCard(u){
  document.querySelector('.pc-bg')?.remove();
  const seed=(Array.isArray(st.fr.res)&&st.fr.res.find(x=>x.username===u))||st.fr.list.find(x=>x.username===u)||{username:u};
- st.fr.card={username:u,name:seed.name,link:seed.link||'none',loading:1};
+ const me=prof().username,self=u===me;
+ st.fr.card=self?{username:u,name:st.user?.name||u,link:'self',loading:1,photo:prof().photo||'',avatar:prof().avatar,stars:cardStars().s,badges:cardStars().b,friends:myFriends().length}:{username:u,name:seed.name,link:seed.link||'none',loading:1};
+ st.fr.card.t0=Date.now();
  const o=document.createElement('div');o.className='pc-bg';o.dataset.u=u;
  o.innerHTML=pcFx()+`<div class="pcard2" role="dialog" aria-modal="true" aria-label="Profile card of ${esc(seed.name||u)}">${pcHTML(st.fr.card)}</div>`;
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-pcclose]'))pcClose()});
- document.body.appendChild(o);document.addEventListener('keydown',pcEsc);setTimeout(()=>o.querySelector('.pc-x')?.focus({preventScroll:true}),30);
+ document.body.appendChild(o);pcDrag(o.querySelector('.pcard2'));document.addEventListener('keydown',pcEsc);setTimeout(()=>o.querySelector('.pc-x')?.focus({preventScroll:true}),30);
  if(!sb||!sbUid){st.fr.card.loading=0;pcPaint();return}
  const {data,error}=await sb.rpc('student_card',{p_username:u});
  if(!st.fr.card||st.fr.card.username!==u)return;
- if(!error&&data)Object.assign(st.fr.card,data);
+ if(!error&&data){Object.assign(st.fr.card,data);if(self)st.fr.card.friends=data.friends??myFriends().length}
  st.fr.card.loading=0;pcPaint()}
 async function pcAdd(b){const u=b.dataset.pcadd;if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}b.disabled=true;
  const {data,error}=await sb.rpc('send_friend_request',{p_username:u});
@@ -1888,7 +2001,7 @@ function render(){
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
  if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
- const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help)-/.test(h);
+ const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read)-/.test(h);
  if(needAuth&&!st.user){history.replaceState(null,'','#signin');h='signin'}
  if(h==='games'){history.replaceState(null,'','#science-games');h='science-games'}
  let html,scrollTop=true;
@@ -1898,16 +2011,18 @@ function render(){
  else if(SUB[h])html=subject(h);
  else if(/^(science|maths|social)-/.test(h)){const [k,t]=h.split('-');html=learn(k,t)}
  else if(/^cert-(science|maths|social)$/.test(h)){const k=h.slice(5),t=st.tests[k];html=shell('profile',t&&t.best>=4?certView(st.user?.name||'Student',k,t.best,t.bestAt||Date.now(),['profile','Profile']):`${backLink('profile','Profile')}<section class="card"><h2 style="font-size:20px">Not earned yet</h2><p class="muted small">Score 4 or 5 in the ${SUB[k].name} test to earn this certificate.</p><a class="btn b-navy" href="#${k}-tests" style="margin-top:12px">Take the test</a></section>`)}
- else if(/^profile-(goals|account)$/.test(h))html=profile(h.slice(8));
+ else if(/^profile-(goals|account|friends|saved)$/.test(h))html=profile(h.slice(8));
  else if(/^kannada-/.test(h))html=kanPlayer(h.slice(8));
  else if(h==='help-line')html=help('line');
+ else if(h==='terms')html=terms();
+ else if(/^read-/.test(h))html=pdfPage(h.slice(5));
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq"].includes(h)}
  stopReels();kanStop();document.body.dataset.page=h;
  $('#app').innerHTML=html;
- initShelf();initReels();loadEvn();initKan();
+ initShelf();initReels();loadEvn();initKan();initPdf();
  if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
  document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h.replace('-',' ')));
  if(scrollTop&&!render.keep)window.scrollTo(0,0);
@@ -1928,10 +2043,13 @@ function refreshMini(){MIX=null;const first=REELS[0].id;for(let i=REELS.length-1
  buildBox();initReels();const box=RBOX;if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
 document.addEventListener('click',e=>{
  {const ak=e.target.closest('[data-asks]');if(ak){st.hsub=ak.dataset.asks;store.set('hsub',st.hsub)}}
- {const dl=e.target.closest('[data-offline]');if(dl)saveOffline(dl.dataset.offline)}
+ 
  {const mb=e.target.closest('.msg[data-mid]');if(mb&&!e.target.closest('a')){st.ch.sel=st.ch.sel===mb.dataset.mid?null:mb.dataset.mid;chPaint();return}}
  const t=e.target.closest('button,a,input');if(!t)return;
  if(t.dataset.pcard){openPCard(t.dataset.pcard);return}
+ if(t.dataset.save){toggleSave(t);return}
+ if(t.dataset.pz){const z=Math.max(1,Math.min(3,PDFV.zoom+(+t.dataset.pz)*.5));if(z!==PDFV.zoom){PDFV.zoom=z;const b=document.getElementById('pdfv');if(b)pdfDraw(b)}return}
+ if(t.dataset.chk){st.ch={...st.ch,[t.dataset.chk]:+t.dataset.chi}}
  if(t.dataset.pushon!==undefined){pushOn(t);return}
  if(t.dataset.pushoff!==undefined){pushOff();return}
  if(t.dataset.pcadd){pcAdd(t);return}
