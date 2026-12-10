@@ -62,7 +62,6 @@ button{cursor:pointer}
 .pcard2.drag{animation:none;transition:none}
 .pcard2.rp .pc-ph>img,.pcard2.rp .pc-ph>.pc-letter,.pcard2.rp .pc-body>*{animation:none}
 .pc-ph{position:relative;aspect-ratio:1/1.02;background:#2A2A2D;border-radius:30px 30px 0 0;overflow:hidden}
-.pc-ph>img,.pc-ph>.pc-letter{animation:pcfill .7s cubic-bezier(.3,.8,.3,1) .8s both}
 .pc-body>*{animation:pcrise .45s ease-out both}.pc-body>:nth-child(2){animation-delay:.96s}.pc-body>:nth-child(3){animation-delay:1.02s}.pc-body>:nth-child(4){animation-delay:1.08s}.pc-body>:nth-child(1){animation-delay:.9s}
 /* 10 Dec: card flip like the reference — the back (logo side) shows first, then the card turns over */
 .pc-3d{position:relative;z-index:2;width:min(100%,340px);transform-style:preserve-3d;animation:pcflip 1.15s cubic-bezier(.3,.7,.3,1) both,pcfloat 4.5s ease-in-out 1.4s infinite;will-change:transform}
@@ -1469,7 +1468,7 @@ async function openPCard(u){
  document.querySelector('.pc-bg')?.remove();
  const seed=(Array.isArray(st.fr.res)&&st.fr.res.find(x=>x.username===u))||st.fr.list.find(x=>x.username===u)||{username:u};
  const me=prof().username,self=u===me;
- st.fr.card=self?{username:u,name:st.user?.name||u,link:'self',loading:1,photo:prof().photo||'',avatar:prof().avatar,stars:cardStars().s,badges:cardStars().b,friends:myFriends().length}:{username:u,name:seed.name,link:seed.link||'none',loading:1};
+ st.fr.card=self?{username:u,name:st.user?.name||u,link:'self',loading:1,photo:prof().photo||'',avatar:prof().avatar,stars:cardStars().s,badges:cardStars().b,friends:myFriends().length}:{username:u,name:seed.name,link:seed.link||'none',loading:1,photo:PH[u]||''};
  st.fr.card.t0=Date.now();
  const o=document.createElement('div');o.className='pc-bg';o.dataset.u=u;
  o.innerHTML=pcFx()+`<div class="pc-3d"><div class="pc-back" aria-hidden="true"><span class="pc-bl">${logo(true,64,false)}</span><span class="pc-bw">Expo<span>Vidya</span></span><span class="pc-bs"></span><span class="pc-bt">Student card</span></div><div class="pcard2" role="dialog" aria-modal="true" aria-label="Profile card of ${esc(seed.name||u)}">${pcHTML(st.fr.card)}</div></div>`;
@@ -1478,7 +1477,7 @@ async function openPCard(u){
  if(!sb||!sbUid){st.fr.card.loading=0;pcPaint();return}
  const {data,error}=await sb.rpc('student_card',{p_username:u});
  if(!st.fr.card||st.fr.card.username!==u)return;
- if(!error&&data){Object.assign(st.fr.card,data);phSet(u,data.photo||'');if(self)st.fr.card.friends=data.friends??myFriends().length}
+ if(!error&&data){Object.assign(st.fr.card,data);phSet(u,data.photo||'');const ph=document.querySelector('.pcard2 .pc-ph');if(data.photo&&ph&&!ph.querySelector('img'))ph.querySelector('.pc-letter')?.replaceWith(Object.assign(document.createElement('img'),{src:data.photo,alt:'',className:'pc-img'}));if(self)st.fr.card.friends=data.friends??myFriends().length}
  st.fr.card.loading=0;pcPaint()}
 async function pcAdd(b){const u=b.dataset.pcadd;if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}b.disabled=true;
  const {data,error}=await sb.rpc('send_friend_request',{p_username:u});
