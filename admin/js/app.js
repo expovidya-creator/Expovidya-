@@ -3,6 +3,8 @@ import { auth, db, getSession, currentAal } from './api.js';
 import { h, clear, fill, toast, busy, badge } from './ui.js';
 import { contentPage } from './content.js';
 import { overviewPage, doubtsPage, studentsPage, adminsPage, logsPage } from './people.js';
+import { plannedPage } from './planned.js';
+import { icon } from './icons.js';
 
 const app = document.getElementById('app');
 const IDLE_MINUTES = 30;
@@ -20,9 +22,15 @@ const NAV = [
   { group: 'Students', roles: ['owner', 'support'] },
   { id: 'doubts',   label: 'Doubts',            roles: ['owner', 'support'], show: r => doubtsPage(r) },
   { id: 'students', label: 'Students',          roles: ['owner'], show: r => studentsPage(r) },
+  { id: 'safety',   label: 'Chat safety',       roles: ['owner'], soon: true, show: r => plannedPage(r, 'safety') },
+  { group: 'Grow', roles: ['owner'] },
+  { id: 'reports',  label: 'Reports',           roles: ['owner'], soon: true, show: r => plannedPage(r, 'reports') },
+  { id: 'announce', label: 'Announcements',     roles: ['owner'], soon: true, show: r => plannedPage(r, 'announce') },
+  { id: 'payments', label: 'Payments',          roles: ['owner'], soon: true, show: r => plannedPage(r, 'payments') },
   { group: 'Security', roles: ['owner', 'editor', 'support', 'viewer'] },
   { id: 'admins',   label: 'Admins & roles',    roles: ['owner'], show: r => adminsPage(r) },
   { id: 'activity', label: 'Activity log',      roles: ['owner', 'editor', 'support', 'viewer'], show: r => logsPage(r, role) },
+  { id: 'settings', label: 'Settings',          roles: ['owner'], soon: true, show: r => plannedPage(r, 'settings') },
 ];
 
 // ------------------------------------------------------------------ screens
@@ -150,7 +158,7 @@ function startShell() {
   const nav = h('nav', { class: 'side', 'aria-label': 'Sections' },
     NAV.filter(n => n.roles.includes(role)).map(n => n.group
       ? h('div', { class: 'nav-group', text: n.group })
-      : h('a', { href: `#${n.id}`, dataset: { id: n.id }, text: n.label })));
+      : h('a', { href: `#${n.id}`, dataset: { id: n.id }, class: n.soon ? 'soon' : null, title: n.soon ? 'Coming soon' : null }, icon(n.id), n.label)));
   fill(app, 
     h('header', { class: 'top' },
       h('div', { class: 'brand' }, h('img', { src: 'img/logo.svg', alt: '', width: 28, height: 28 }), h('span', {}, 'ExpoVidya ', h('b', { text: 'Admin' }))),

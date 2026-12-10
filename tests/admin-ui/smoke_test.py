@@ -416,6 +416,12 @@ def main():
         page.locator('details summary').first.click()
         page.screenshot(path=f'{OUT}/04-activity.png', full_page=True)
 
+        # ---------- planned sections (not connected yet)
+        for lab in ['Chat safety', 'Reports', 'Announcements', 'Payments', 'Settings']:
+            nav(lab); page.wait_for_selector('.planned')
+        check('planned sections open and say they are not connected', page.is_visible('text=Nothing here is connected yet'))
+        page.screenshot(path=f'{OUT}/06-planned.png', full_page=True)
+
         # ---------- phone layout
         page.set_viewport_size({'width': 390, 'height': 844}); nav('Chapters'); page.wait_for_selector('table.grid')
         page.screenshot(path=f'{OUT}/05-phone.png', full_page=True)

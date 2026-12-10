@@ -6,7 +6,9 @@ Plain HTML + JavaScript modules, no build step, no third-party code.
 - `js/api.js` — minimal Supabase client (Auth incl. TOTP MFA, data, storage)
 - `js/app.js` — sign-in, authenticator setup/verify, menu by role, idle sign-out
 - `js/content.js` — subjects, chapters, lessons & notes, question papers, videos, files
-- `js/people.js` — overview, doubts, students, admins, activity log
+- `js/people.js` — overview (with "Needs your attention"), doubts, students, admins, activity log
+- `js/planned.js` — Chat safety, Reports, Announcements, Payments, Settings: shown as "Soon", not connected to any data yet
+- `js/icons.js` — side-menu icons
 - `_headers` — Cloudflare Pages security headers; `robots.txt` — no indexing
 
 Deploy (only after approval): Cloudflare Pages, root directory `admin`, no build command;

@@ -22,7 +22,8 @@ export async function overviewPage(root, role) {
   const card = (label, value, sub) => h('div', { class: 'stat' }, h('div', { class: 'stat-num', text: String(value ?? 0) }), h('div', { class: 'stat-label', text: label }), sub ? h('div', { class: 'muted small', text: sub }) : null);
   const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}% of students` : '');
   fill(root, 
-    h('div', { class: 'page-head' }, h('h1', { text: 'Overview' })),
+    h('div', { class: 'page-head' }, h('div', {}, h('h1', { text: 'Overview' }), h('p', { class: 'muted', text: 'Today at a glance' }))),
+    attention(s, role),
     h('h2', { text: 'Students' }),
     h('div', { class: 'stats' },
       card('Students', s.total_students),
@@ -35,6 +36,17 @@ export async function overviewPage(root, role) {
       card('Question papers', s.total_papers), card('Videos', s.total_videos)),
     h('p', { class: 'muted small', text: 'Students = accounts that are not admins. Active = signed in or saved progress in the last 7 days. Totals include drafts.' }),
     role === 'owner' || role === 'editor' ? await contentHealth() : null);
+}
+
+// "Needs your attention" list: only things that need an action.
+function attention(s, role) {
+  const items = [];
+  if (s.doubts_pending && (role === 'owner' || role === 'support')) items.push([`${s.doubts_pending} student doubt${s.doubts_pending === 1 ? '' : 's'} waiting`, 'Reply in Doubts', '#doubts']);
+  const drafts = ['total_chapters', 'total_materials', 'total_papers', 'total_videos'].some(k => s[k] === 0);
+  if (drafts && (role === 'owner' || role === 'editor')) items.push(['Some content types are still empty', 'Add chapters, notes, papers or videos', '#chapters']);
+  if (!items.length) return h('div', { class: 'card attn calm' }, h('strong', { text: 'All clear' }), h('span', { class: 'muted small', text: ' — nothing needs your action right now.' }));
+  return h('div', { class: 'card attn' }, h('h2', { text: 'Needs your attention' }),
+    items.map(([t, sub, href]) => h('div', { class: 'attn-row' }, h('div', {}, h('div', { class: 'strong', text: t }), h('div', { class: 'muted small', text: sub })), h('a', { class: 'btn small', href, text: 'Open' }))));
 }
 
 // Per-subject breakdown for Owner/Editor (they can read drafts).
