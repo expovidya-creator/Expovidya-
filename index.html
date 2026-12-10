@@ -55,15 +55,25 @@ button{cursor:pointer}
 .askq{min-height:46px;padding:0 18px;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;flex:none}.askq-w{background:#fff;color:#111215;margin-top:16px}
 /* Friend search rows + pop-up profile card */
 .srow{width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;gap:10px;text-align:left}.srow:hover{background:var(--soft)}
-.pc-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:20px 14px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pcbg .25s ease both;overflow:hidden}
+.pc-bg{perspective:1200px;position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:20px 14px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pcbg .25s ease both;overflow:hidden}
 @media(min-width:700px){.pc-bg{place-items:center}}
-.pc-bg.out{animation:pcbgo .3s ease both}.pc-bg.out .pcard2{animation:pcdown .3s cubic-bezier(.4,0,.8,.4) both}
-.pcard2{position:relative;width:min(100%,340px);max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;background:#1C1C1E;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);animation:pcup .62s cubic-bezier(.2,.9,.25,1.12) both,pcfloat 4.5s ease-in-out .9s infinite;will-change:transform;touch-action:pan-y}
+.pc-bg.out{animation:pcbgo .55s ease both}
+.pcard2{position:relative;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;background:#1C1C1E;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);touch-action:pan-y}
 .pcard2.drag{animation:none;transition:none}
 .pcard2.rp .pc-ph>img,.pcard2.rp .pc-ph>.pc-letter,.pcard2.rp .pc-body>*{animation:none}
 .pc-ph{position:relative;aspect-ratio:1/1.02;background:#2A2A2D;border-radius:30px 30px 0 0;overflow:hidden}
-.pc-ph>img,.pc-ph>.pc-letter{animation:pcfill .7s cubic-bezier(.3,.8,.3,1) .18s both}
-.pc-body>*{animation:pcrise .45s ease-out both}.pc-body>:nth-child(2){animation-delay:.32s}.pc-body>:nth-child(3){animation-delay:.38s}.pc-body>:nth-child(4){animation-delay:.44s}.pc-body>:nth-child(1){animation-delay:.26s}
+.pc-ph>img,.pc-ph>.pc-letter{animation:pcfill .7s cubic-bezier(.3,.8,.3,1) .8s both}
+.pc-body>*{animation:pcrise .45s ease-out both}.pc-body>:nth-child(2){animation-delay:.96s}.pc-body>:nth-child(3){animation-delay:1.02s}.pc-body>:nth-child(4){animation-delay:1.08s}.pc-body>:nth-child(1){animation-delay:.9s}
+/* 10 Dec: card flip like the reference — the back (logo side) shows first, then the card turns over */
+.pc-3d{position:relative;z-index:2;width:min(100%,340px);transform-style:preserve-3d;animation:pcflip 1.15s cubic-bezier(.3,.7,.3,1) both,pcfloat 4.5s ease-in-out 1.4s infinite;will-change:transform}
+.pc-bg.out .pc-3d{animation:pcflipout .55s cubic-bezier(.4,0,.8,.4) both}
+.pc-back{position:absolute;inset:0;border-radius:30px;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(120% 80% at 30% 15%,#2E3238,#1C1C1E 60%);color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);--lg:#C9CED6;--lgw:#C9CED6;--ink:#fff}
+.pc-bl{display:flex}.pc-bw{font:600 28px Poppins,Inter,sans-serif;letter-spacing:.2px}.pc-bw>span{font-weight:500;color:#C9CED6}
+.pc-bs{position:absolute;left:0;right:0;bottom:22%;height:30px;background:linear-gradient(90deg,#E8762D,#F2A93B 40%,#1F9D7A 75%,#7B5EA7)}
+.pc-bt{position:absolute;bottom:9%;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.65)}
+/* no opacity in these: an opacity animation makes Chrome flatten the 3D card, so both faces would show the front */
+@keyframes pcflip{0%{transform:translateY(70vh) rotateY(180deg) rotateZ(-8deg) scale(.9)}22%{transform:translateY(0) rotateY(180deg) rotateZ(-3deg) scale(1)}38%{transform:rotateY(172deg) rotateZ(2deg)}74%{transform:rotateY(-14deg) rotateZ(-2deg)}87%{transform:rotateY(6deg) rotateZ(1deg)}100%{transform:none}}
+@keyframes pcflipout{0%{transform:none}45%{transform:rotateY(180deg) rotateZ(-3deg)}100%{transform:translateY(110vh) rotateY(180deg) rotateZ(-8deg) scale(.94)}}
 .pc-grab{position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:rgba(255,255,255,.55);z-index:2}
 .pc-fr{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600}.pc-img{width:100%;height:100%;object-fit:cover;display:block}
 .pc-letter{width:100%;height:100%;display:grid;place-items:center;font:700 120px/1 Poppins,Inter,sans-serif;color:#fff}
@@ -86,7 +96,14 @@ button{cursor:pointer}
 .pc-fx i{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:pcbub var(--t) cubic-bezier(.3,.6,.4,1) var(--d) both}
 @keyframes pcbub{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--w),calc(-1 * var(--h))) scale(1)}}
 @keyframes pcbg{from{opacity:0}}@keyframes pcbgo{to{opacity:0}}@keyframes pcsk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.pcard2,.pc-bg,.pc-bg.out,.pc-bg.out .pcard2,.pc-ph>img,.pc-ph>.pc-letter,.pc-body>*{animation:none!important}.pc-fx{display:none}}
+@media (prefers-reduced-motion:reduce){.pcard2,.pc-3d,.pc-bg.out .pc-3d,.pc-bg,.pc-bg.out,.pc-ph>img,.pc-ph>.pc-letter,.pc-body>*{animation:none!important}.pc-fx{display:none}}
+.av>img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.chwho{flex-wrap:nowrap;min-width:0;gap:10px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:12px}
+.soon{display:inline-block;font:600 11px/1.6 Inter,sans-serif;padding:0 7px;border-radius:999px;background:var(--soft);color:var(--muted,#6b7280);vertical-align:middle;margin-left:4px}
+.soonc{text-align:center;padding:36px 20px}.soonc>.ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin:0 auto 12px}
+.ntg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;text-decoration:none;flex:none}
+.ntg-t{position:relative;width:36px;height:22px;border-radius:999px;background:var(--line);transition:background .2s}.ntg-t>span{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.ntg.on .ntg-t{background:#1F9D7A}.ntg.on .ntg-t>span{transform:translateX(14px)}.ntg[disabled]{opacity:.6}
 .pdfhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .pdfv{display:flex;flex-direction:column;align-items:center;gap:12px;overflow-x:auto;padding:2px 0 20px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pdfp{max-width:none;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;overflow:hidden;flex:none}
@@ -167,7 +184,6 @@ textarea.in{height:120px;padding:12px 14px;resize:vertical}
 .untap{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;display:inline-block}
 .untap.fx{animation:unfx .42s cubic-bezier(.3,.7,.4,1)}
 @keyframes unfx{0%{transform:none;filter:blur(0)}20%{transform:translateX(-4px) rotate(-2.5deg);filter:blur(1.6px)}45%{transform:translateX(4px) rotate(2deg);filter:blur(1.2px)}70%{transform:translateX(-2px) rotate(-1deg);filter:blur(.5px)}100%{transform:none;filter:blur(0)}}
-.pc-bg.spin .pcard2{animation:pcspin .6s cubic-bezier(.2,.9,.25,1.1) both,pcfloat 4.5s ease-in-out .9s infinite}
 @keyframes pcspin{0%{opacity:0;transform:translateY(40vh) rotate(-8deg) scale(.86)}60%{opacity:1;transform:translateY(-6px) rotate(1.5deg) scale(1.01)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.untap.fx,.pc-bg.spin .pcard2{animation:none!important}.tagl,.pbody,.plt .chev{transition:none}}
 .opt{display:flex;flex-direction:column;gap:12px;align-items:flex-start;text-decoration:none;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-height:84px}
@@ -559,7 +575,15 @@ const FR0=[],SAMPLE_FR=['ananya','rohit','kavya','imran'];
 const saveFr=()=>{store.set('friends',st.friends);store.set('reqs',st.reqs);store.set('chats',st.chats);store.set('blocked',st.blocked)};
 if(st.frClean&&!sb){st.frClean=false;saveFr()}
 const fr=id=>st.friends.find(f=>f.id===id);
-const av=(f,on)=>`<span class="av" style="background:${f.hue}" aria-hidden="true">${esc(f.name[0])}${on&&f.on?'<span class="dot"></span>':''}</span>`;
+/* Avatars show the student's profile photo when they have one (fetched once per page load, see phNeed). */
+const PH={};
+const av=(f,on)=>{const u=f.username||'',p=u?PH[u]:'';if(u&&p===undefined)phNeed(u);return `<span class="av" ${u?`data-avu="${esc(u)}"`:''} style="background:${f.hue}" aria-hidden="true">${p?`<img src="${esc(p)}" alt="">`:esc(f.name[0])}${on&&f.on?'<span class="dot"></span>':''}</span>`};
+let phQ=new Set(),phT=null;
+function phNeed(u){if(typeof sb==='undefined'||!sb||!sbUid){return}phQ.add(u);clearTimeout(phT);phT=setTimeout(phRun,60)}
+async function phRun(){const L=[...phQ];phQ.clear();
+ for(const u of L){if(PH[u]!==undefined)continue;PH[u]='';
+  try{const {data,error}=await sb.rpc('student_card',{p_username:u});phSet(u,!error&&data&&data.photo||'')}catch(_){}}}
+function phSet(u,p){PH[u]=p||'';if(!p)return;document.querySelectorAll(`.av[data-avu="${CSS.escape(u)}"]`).forEach(el=>{if(el.querySelector('img'))return;const d=el.querySelector('.dot');el.innerHTML=`<img src="${esc(p)}" alt="">`+(d?d.outerHTML:'')})}
 const clock=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
 function logAct(type,text){st.log.unshift({type,text,at:Date.now()});st.log=st.log.slice(0,200);store.set('log',st.log)}
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
@@ -581,7 +605,7 @@ function landing(){
  <nav class="links" id="ln"><a href="#features">Features</a><a href="#how">How it works</a><a href="#available">Subjects</a><a href="#faq">FAQ</a><a href="#signin">Sign in</a><a class="btn b-amber" href="#signup">Start free</a></nav>${thmBtn()}</header>
  <section class="hero" id="top"><div>
   <span class="pill" style="background:var(--cream);color:var(--creamink)">Now open for Class 10</span>
-  <h1 style="margin-top:16px">Understand it once. Remember it for the exam.</h1>
+  <h1 style="margin-top:16px">See it. Learn it. Remember it.</h1>
   <p>ExpoVidya explains Class 10 Science, Maths and Social Science with 3D lessons, small games and solved previous papers — in simple English. Free to start.</p>
   <div class="row"><a class="btn b-amber" href="#signup">Start learning free</a><a class="btn b-ghost" href="#signin">I already have an account</a></div>
  </div>
@@ -774,6 +798,7 @@ const optFor=(k,o)=>{if(k==='social'){
   if(o[0]==='notes')return ['notes','Lessons','Interactive lab, easy notes, tricks, solved steps and a quiz',o[3]];
   if(o[0]==='summary')return ['summary','Solutions','Every textbook exercise solved step by step',o[3]];
   if(o[0]==='tests')return ['tests','Tests','15 fresh MCQs per chapter with a report',o[3]];
+  if(o[0]==='videos')return ['videos','Videos','Coming soon',o[3],1];
   return o}
  if(k!=='science')return o;
  if(o[0]==='notes')return ['notes','Notes','Exercise questions and answers for every chapter',o[3]];
@@ -837,12 +862,12 @@ function subject(k){
  <div class="bar" style="margin-top:16px;background:rgba(255,255,255,.4);max-width:420px"><i style="width:${prog(k)}%;background:#fff"></i></div><p class="tiny" style="margin-top:6px">${prog(k)}% of chapters done</p>
  <a class="btn askq askq-w" href="#help" ${HSUB.some(x=>x[0]===k)?`data-asks="${k}"`:''}>${ic('help',20)} Ask question</a></section>
  <h2 style="font-size:20px">Start learning</h2>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${OPTS.map(o=>optFor(k,o)).map(o=>`<a class="opt" href="#${k}-${o[0]}"><span class="ic" style="background:color-mix(in srgb,${s.color} 14%,transparent);color:${s.color}">${ic(o[3],24)}</span><span><strong style="display:block;font-size:17px">${o[1]}</strong><span class="small muted">${o[2]}</span></span></a>`).join('')}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${OPTS.map(o=>optFor(k,o)).map(o=>`<a class="opt" href="#${k}-${o[0]}"><span class="ic" style="background:color-mix(in srgb,${s.color} 14%,transparent);color:${s.color}">${ic(o[3],24)}</span><span><strong style="display:block;font-size:17px">${o[1]}${o[4]?' <span class="soon">Soon</span>':''}</strong><span class="small muted">${o[2]}</span></span></a>`).join('')}</div>
  <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Chapters</h2><div class="list">${s.chapters.map((c,i)=>{const id=k+'-'+i,d=st.done[id];return `<div class="li"><a href="#${k}-notes" data-ch="${i}" style="border:0;padding:0;min-height:0;flex:1;justify-content:flex-start;gap:12px"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span>${c}</span></a><div class="row" style="gap:8px;flex:none">${k==='social'&&i>=16?`<span class="pill" style="background:var(--soft)">Part 2 · Coming soon</span>`:''}${TCFG[k]&&TCFG[k].ids()[i]&&sqHist(TCFG[k].ids()[i],k).length?`<a href="#${k}-tests" title="Last test grade" style="border:0;padding:0;min-height:0">${sqPill(sqPct(sqHist(TCFG[k].ids()[i],k).slice(-1)[0]))}</a>`:''}${k==='science'&&SCI.ids[i]?sciDl(SCI.ids[i],'Download','b-ghost',true):''}${k==='social'&&SOC.ids[i]?socDl(SOC.ids[i],'Download','b-ghost',true):''}${k==='social'&&i>=16?'':`<button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" style="min-height:40px;padding:0 12px;font-size:13px" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button>`}</div></div>`}).join('')}</div>${k==='science'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('sci-full','All Part 1 notes','b-navy')}${readBtn('sci-full2','All Part 2 notes','b-navy')}${readBtn('sci-revision','Part 1 revision sheet')}${readBtn('sci-revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with diagrams and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}${k==='social'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('soc-full','All Part 1 notes','b-navy')}${readBtn('soc-revision','Part 1 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with notes, exercise answers and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}</section>`);
 }
 function learn(k,tab){
  const s=SUB[k],ch=st.ch?.[k]??0;
- const tabs=`<nav class="ltabs" aria-label="${s.name} sections">${OPTS.map(o=>optFor(k,o)).map(o=>`<a href="#${k}-${o[0]}" class="${o[0]===tab?'on':''}">${o[1]}</a>`).join('')}</nav>`;
+ const tabs=`<nav class="ltabs" aria-label="${s.name} sections">${OPTS.map(o=>optFor(k,o)).map(o=>`<a href="#${k}-${o[0]}" class="${o[0]===tab?'on':''}">${o[1]}${o[4]?' <span class="soon">Soon</span>':''}</a>`).join('')}</nav>`;
  const chips=`<div class="chips" role="group" aria-label="Chapter">${s.chapters.map((c,i)=>`<button data-chip="${i}" class="${i===ch?'on':''}">${i+1}. ${c}</button>`).join('')}</div>`;
  let body='';
  const ready=ch===0;
@@ -858,6 +883,7 @@ function learn(k,tab){
  if(tab==='summary'&&!body) body=ready?`<article class="card"><span class="tiny muted">Chapter 1 · 2-minute revision</span><h2 style="font-size:24px;margin:4px 0 14px">${s.chapters[0]}</h2><ol style="padding-left:22px;display:flex;flex-direction:column;gap:10px">${s.summary.map(x=>`<li>${x}</li>`).join('')}</ol></article><div class="row"><a class="btn b-ghost" href="#${k}-notes">Read full notes</a><a class="btn b-navy" href="#${k}-tests">Test yourself ›</a></div>`:soon;
  if(tab==='videos'&&k==='science'){const mi=Math.min(st.m3||0,SCI.m3.length-1),m=SCI.m3[mi];body=`<div class="chips" role="group" aria-label="Choose a 3D model">${SCI.m3.map((x,i)=>`<button data-m3="${i}" class="${i===mi?'on':''}" aria-pressed="${i===mi}">${x[1]}</button>`).join('')}</div><section class="card" style="padding:0;overflow:hidden"><div class="row between" style="padding:14px 16px;gap:10px;flex-wrap:wrap"><div><h2 style="font-size:20px">${m[1]}</h2><p class="small muted">${m[2]} · press Play, drag to turn the model.</p></div><a class="btn b-navy" href="${m[0]}" target="_blank" rel="noopener">Open full screen ›</a></div><iframe src="${m[0]}" title="3D model: ${m[1]}" loading="lazy" style="display:block;width:100%;height:clamp(640px,88vh,1500px);border:0;border-top:1px solid var(--line,#DCDFE4)"></iframe></section>`}
  else if(tab==='videos'&&k==='social') body=SOC.vids.map(v=>`<section class="card" style="padding:0;overflow:hidden"><video class="svid" controls playsinline preload="none" poster="${v.poster}" src="${v.src}" aria-label="Video lesson: ${v.title}"></video><div class="row between" style="padding:14px 16px;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><span class="tiny muted">Chapter ${v.ch+1} · Video lesson · ${v.len}</span><h2 style="font-size:20px;margin-top:4px">${v.title}</h2><p class="small muted" style="margin-top:4px">${v.about}</p></div><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn b-ghost" href="#social-summary" data-chip-go="${v.ch}">Lesson</a><a class="btn b-navy" href="#social-notes" data-chip-go="${v.ch}">Exercise answers ›</a></div></div></section>`).join('')+`<p class="tiny muted">More chapter videos are coming. Tip: watch the video first, then read the lesson and the answers.</p>`;
+ else if(tab==='videos'&&k==='maths') body=`<section class="card soonc"><span class="ic" style="background:color-mix(in srgb,${s.color} 14%,transparent);color:${s.color}">${ic('video',30)}</span><span class="pill" style="background:${s.color};color:#fff">Coming soon</span><h2 style="font-size:22px;margin:10px 0 6px">Maths videos are on the way</h2><p class="muted small" style="max-width:42ch;margin:0 auto 16px">Short videos that show each idea step by step are being made now. Until then, the Lessons have an interactive lab, tricks and solved steps.</p><a class="btn b-navy" href="#maths-notes">Open Lessons ›</a></section>`;
  else if(tab==='videos') body=`<div class="grid g3">${s.videos.map((v,i)=>`<button class="vid" data-vid style="border:0;text-align:left;background:linear-gradient(160deg,${s.hex},#111215)"><span class="play">${ic('video',28,'#fff')}</span><span class="pill" style="background:#fff;color:#111215;align-self:flex-start;margin-bottom:8px">3D explainer · coming soon</span><strong style="font-size:17px">${v}</strong></button>`).join('')}</div><p class="tiny muted">Short vertical 3D explainers with narration and captions. Videos are being made now.</p>`;
  if(tab==='tests') body=(k==='science'||k==='social'||k==='maths')?sciTestView(k):quizView(k);
  if(tab==='games') body=k==='science'?sciGamesView():gameView(k);
@@ -1219,7 +1245,7 @@ function openAch(i){
 function profFriends(){const live=!!(sb&&sbUid)&&st.fr.ok!==false,mine=myFriends().slice().sort((a,b)=>String(a.name||a.username).localeCompare(String(b.name||b.username)));
  if(!live)return `<section class="card"><p class="small muted">Friends is switching on soon.</p></section>`;
  return `<section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">My friends</h2><span class="pill" style="background:var(--soft)">${mine.length}</span></div>
- ${mine.length?`<div class="list">${mine.map(x=>`<div class="li" style="gap:10px"><button type="button" class="srow row" data-pcard="${esc(x.username)}" style="flex-wrap:nowrap;flex:1;min-width:0;padding:0;min-height:0" aria-label="Open ${esc(x.name||x.username)}'s profile card">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></button><span class="row" style="flex:none;gap:6px">${st.ch.ok!==false?`<a class="btn b-ghost" href="#chat-${esc(x.username)}" aria-label="Message ${esc(x.name||x.username)}" style="min-height:40px;padding:0 11px">${ic('chat',18)}</a>`:''}<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="min-height:40px;padding:0 12px;font-size:13px">Remove</button></span></div>`).join('')}</div>`
+ ${mine.length?`<div class="list">${mine.map(x=>`<div class="li" style="gap:10px"><button type="button" class="srow row" data-pcard="${esc(x.username)}" style="flex-wrap:nowrap;flex:1;min-width:0;padding:0;min-height:0" aria-label="Open ${esc(x.name||x.username)}'s profile card">${av({name:x.name||x.username||'?',hue:hueOf(x.username),username:x.username})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></button><span class="row" style="flex:none;gap:6px">${st.ch.ok!==false?`<a class="btn b-ghost" href="#chat-${esc(x.username)}" aria-label="Message ${esc(x.name||x.username)}" style="min-height:40px;padding:0 11px">${ic('chat',18)}</a>`:''}<button class="btn b-ghost" data-fdel="${esc(x.username)}" data-sure="0" style="min-height:40px;padding:0 12px;font-size:13px">Remove</button></span></div>`).join('')}</div>`
  :`<p class="small muted">No friends yet. Go to <a href="#friends">Friends</a>, search a classmate's name and tap Add friend.</p>`}
  <p class="tiny muted" style="margin-top:12px">Tap a name to see their profile card.</p></section>`}
 function profSaved(){const L=st.saved.map(x=>({...x,I:savedInfo(x.k)})).filter(x=>x.I);
@@ -1369,17 +1395,16 @@ function friends(){
  const live=!!(sb&&sbUid)&&st.fr.ok!==false,L=st.fr.list;
  if(live)frLoad();
  const mine=myFriends(),recent=st.ch.recent.filter(c=>mine.some(x=>x.username===c.username)),inc=L.filter(x=>x.link==='received'),out=L.filter(x=>x.link==='sent');
- const person=(x,btns)=>`<div class="li" style="gap:10px"><button type="button" class="srow row" data-pcard="${esc(x.username)}" style="flex-wrap:nowrap;flex:1;min-width:0;padding:0;min-height:0" aria-label="Open ${esc(x.name||x.username)}'s profile card">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></button><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
+ const person=(x,btns)=>`<div class="li" style="gap:10px"><button type="button" class="srow row" data-pcard="${esc(x.username)}" style="flex-wrap:nowrap;flex:1;min-width:0;padding:0;min-height:0" aria-label="Open ${esc(x.name||x.username)}'s profile card">${av({name:x.name||x.username||'?',hue:hueOf(x.username),username:x.username})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></button><span class="row" style="flex:none;gap:6px">${btns}</span></div>`;
  const sbtn='min-height:40px;padding:0 12px';
  const empty=!(live&&recent.length)&&!inc.length&&!out.length;
  return shell('friends',`<div class="top"><div><span class="muted small">Learn together</span><h1>Friends</h1></div>
- <div class="row" style="gap:8px"><button class="btn ${st.frSearch?'b-navy':'b-ghost'}" data-fsearch aria-expanded="${!!st.frSearch}" aria-label="Search students">${ic('search',18)}<span class="dlt"> Search</span></button><button class="btn b-ghost" data-invite aria-label="Invite friends">${ic('share',18)}<span class="dlt"> Invite</span></button></div></div>
+ <div class="row" style="gap:8px">${pushTgl()}<button class="btn ${st.frSearch?'b-navy':'b-ghost'}" data-fsearch aria-expanded="${!!st.frSearch}" aria-label="Search students">${ic('search',18)}<span class="dlt"> Search</span></button><button class="btn b-ghost" data-invite aria-label="Invite friends">${ic('share',18)}<span class="dlt"> Invite</span></button></div></div>
  ${st.frSearch?`<section class="card fsc"><form id="fsf" class="row" style="flex-wrap:nowrap;gap:8px" novalidate><label style="flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:50px">${ic('search',18)}<input id="fsq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search name or username" aria-label="Search a student by name or username" maxlength="40" value="${esc(st.fr.q||'')}" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;min-width:0"></label><button type="button" class="btn b-ghost" data-fsearch aria-label="Close search" style="flex:none;padding:0 14px">✕</button></form>
   <p class="err" id="fse" role="alert"></p><div id="fsr">${result()}</div></section>`:''}
- ${st.push==='off'||st.push==='ios'?pushCard():''}
  ${!live?`<section class="card" style="background:var(--off)"><p class="small"><strong>Friend search is switching on soon.</strong> You can already invite your classmates with the Invite button.</p></section>`:''}
  ${inc.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests <span class="badge" style="margin-left:6px;vertical-align:middle">${inc.length}</span></h2><div class="list">${inc.map(x=>person(x,`<button class="btn b-navy" data-facc="${x.request_id}" style="${sbtn}">Accept</button><button class="btn b-ghost" data-fdec="${x.request_id}" style="${sbtn}">Decline</button>`)).join('')}</div></section>`:''}
- ${live&&recent.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2><div class="list">${recent.slice(0,20).map(c=>`<a href="#chat-${esc(c.username)}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:c.name||c.username,hue:hueOf(c.username)})}<span style="min-width:0"><strong style="display:block">${esc(c.name||c.username)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.mine?'You: ':''}${c.deleted?'<em>Message deleted</em>':esc(c.body||(c.has_note?'Shared notes':''))}</span></span></span><span class="tiny muted" style="flex:none">${dayClock(Date.parse(c.created_at))}</span></a>`).join('')}</div></section>`:''}
+ ${live&&recent.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Messages</h2><div class="list">${recent.slice(0,20).map(c=>`<a href="#chat-${esc(c.username)}"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:c.name||c.username,hue:hueOf(c.username),username:c.username})}<span style="min-width:0"><strong style="display:block">${esc(c.name||c.username)}</strong><span class="small muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.mine?'You: ':''}${c.deleted?'<em>Message deleted</em>':esc(c.body||(c.has_note?'Shared notes':''))}</span></span></span><span class="tiny muted" style="flex:none">${dayClock(Date.parse(c.created_at))}</span></a>`).join('')}</div></section>`:''}
  ${out.length?`<section class="card"><h2 style="font-size:17px;margin-bottom:10px">Requests you sent</h2><div class="list">${out.map(x=>person(x,`<button class="btn b-ghost" data-fdel="${esc(x.username)}" style="${sbtn}">Cancel</button>`)).join('')}</div></section>`:''}
  ${empty&&live?`<section class="card" style="text-align:center;padding:30px 20px"><div style="display:inline-flex;width:56px;height:56px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:10px">${ic('users',26)}</div><h2 style="font-size:19px;margin-bottom:6px">Find your classmates</h2><p class="small muted" style="max-width:40ch;margin:0 auto 14px">Search a name, open their card and tap Add friend — or Message if you are already friends.</p><button class="btn b-navy" data-fsearch>${ic('search',18)} Search</button></section>`:''}
  ${live?`<a class="card row between frlink" href="#profile-friends" style="text-decoration:none;color:inherit"><span class="row" style="gap:10px">${ic('users',20)}<span><strong>My friends</strong><span class="small muted" style="display:block">See the list in your Profile</span></span></span><span class="row" style="gap:8px"><span class="pill" style="background:var(--soft)">${mine.length}</span><span class="muted">›</span></span></a>`:''}`);
@@ -1395,7 +1420,7 @@ function frResHTML(){const R=st.fr.res;
  if(R==='busy')return `<p class="small muted" style="margin-top:10px">Searching…</p>`;
  if(R==='none')return `<p class="small muted" style="margin-top:10px">No student found. Check the spelling, or ask your friend for their username.</p>`;
  if(!Array.isArray(R))return '';
- return `<div class="list srows" style="margin-top:10px">${R.map(x=>`<button type="button" class="li srow" data-pcard="${esc(x.username)}" aria-label="Open ${esc(x.name||x.username)}'s profile card"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username)})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="tiny muted" style="flex:none">${frLinkTxt[x.link]||''}</span><span class="muted" aria-hidden="true">›</span></button>`).join('')}</div>`}
+ return `<div class="list srows" style="margin-top:10px">${R.map(x=>`<button type="button" class="li srow" data-pcard="${esc(x.username)}" aria-label="Open ${esc(x.name||x.username)}'s profile card"><span class="row" style="flex-wrap:nowrap;flex:1;min-width:0">${av({name:x.name||x.username||'?',hue:hueOf(x.username),username:x.username})}<span style="min-width:0;text-align:left"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name||x.username)}</strong><span class="small muted">@${esc(x.username)}</span></span></span><span class="tiny muted" style="flex:none">${frLinkTxt[x.link]||''}</span><span class="muted" aria-hidden="true">›</span></button>`).join('')}</div>`}
 function frPaintRes(){const b=document.getElementById('fsr');if(b)b.innerHTML=frResHTML()}
 async function frSearch(raw,now){const q=String(raw||'').trim().replace(/^@/,'').slice(0,40),er=$('#fse');st.fr.q=q;if(er)er.textContent='';
  if(q.length<2){st.fr.res=null;frPaintRes();if(now&&er)er.textContent='Type at least 2 letters.';return}
@@ -1427,8 +1452,8 @@ function pcHTML(c){
   <div class="pc-body"><h2 class="pc-name">${esc(n)}</h2><p class="pc-un">@${esc(c.username)}</p>
    <p class="pc-sub">${esc(cls)}${c.school?' · '+esc(c.school):''}</p>${nf===null?'':`<span class="pc-fr">${ic('users',16,'#fff')} ${nf} friend${nf===1?'':'s'}</span>`}
    <div class="pc-foot"><span class="pc-st">${c.loading?'<span class="pc-skel"></span>':starRow(+c.stars||0)}<span class="tiny">${c.loading?'':(+c.badges||0)+' badge'+((+c.badges||0)===1?'':'s')}</span></span>${act}</div></div>`}
-function pcPaint(){const d=document.querySelector('.pcard2');if(!d||!st.fr.card)return;const w=760-(Date.now()-(st.fr.card.t0||0));if(w>0){clearTimeout(pcPaint.t);pcPaint.t=setTimeout(pcPaint,w);return}d.classList.add('rp');d.innerHTML=pcHTML(st.fr.card)}
-function pcClose(){const o=document.querySelector('.pc-bg');if(!o||o.classList.contains('out'))return;o.classList.add('out');st.fr.card=null;document.removeEventListener('keydown',pcEsc);setTimeout(()=>o.remove(),300);const back=document.querySelector(`[data-pcard="${CSS.escape(o.dataset.u||'')}"]`);if(back)back.focus()}
+function pcPaint(){const d=document.querySelector('.pcard2');if(!d||!st.fr.card)return;const w=1450-(Date.now()-(st.fr.card.t0||0));if(w>0){clearTimeout(pcPaint.t);pcPaint.t=setTimeout(pcPaint,w);return}d.classList.add('rp');d.innerHTML=pcHTML(st.fr.card)}
+function pcClose(){const o=document.querySelector('.pc-bg');if(!o||o.classList.contains('out'))return;o.classList.add('out');st.fr.card=null;document.removeEventListener('keydown',pcEsc);setTimeout(()=>o.remove(),560);const back=document.querySelector(`[data-pcard="${CSS.escape(o.dataset.u||'')}"]`);if(back)back.focus()}
 function pcEsc(e){if(e.key==='Escape')pcClose()}
 /* Bubbles that float up from the bottom as the card rises. */
 function pcFx(){const C=['#E8762D','#F2A93B','#A9B8AE','#1F9D7A','#7B5EA7'],out=[];
@@ -1447,13 +1472,13 @@ async function openPCard(u){
  st.fr.card=self?{username:u,name:st.user?.name||u,link:'self',loading:1,photo:prof().photo||'',avatar:prof().avatar,stars:cardStars().s,badges:cardStars().b,friends:myFriends().length}:{username:u,name:seed.name,link:seed.link||'none',loading:1};
  st.fr.card.t0=Date.now();
  const o=document.createElement('div');o.className='pc-bg';o.dataset.u=u;
- o.innerHTML=pcFx()+`<div class="pcard2" role="dialog" aria-modal="true" aria-label="Profile card of ${esc(seed.name||u)}">${pcHTML(st.fr.card)}</div>`;
+ o.innerHTML=pcFx()+`<div class="pc-3d"><div class="pc-back" aria-hidden="true"><span class="pc-bl">${logo(true,64,false)}</span><span class="pc-bw">Expo<span>Vidya</span></span><span class="pc-bs"></span><span class="pc-bt">Student card</span></div><div class="pcard2" role="dialog" aria-modal="true" aria-label="Profile card of ${esc(seed.name||u)}">${pcHTML(st.fr.card)}</div></div>`;
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-pcclose]'))pcClose()});
  document.body.appendChild(o);pcDrag(o.querySelector('.pcard2'));document.addEventListener('keydown',pcEsc);setTimeout(()=>o.querySelector('.pc-x')?.focus({preventScroll:true}),30);
  if(!sb||!sbUid){st.fr.card.loading=0;pcPaint();return}
  const {data,error}=await sb.rpc('student_card',{p_username:u});
  if(!st.fr.card||st.fr.card.username!==u)return;
- if(!error&&data){Object.assign(st.fr.card,data);if(self)st.fr.card.friends=data.friends??myFriends().length}
+ if(!error&&data){Object.assign(st.fr.card,data);phSet(u,data.photo||'');if(self)st.fr.card.friends=data.friends??myFriends().length}
  st.fr.card.loading=0;pcPaint()}
 async function pcAdd(b){const u=b.dataset.pcadd;if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}b.disabled=true;
  const {data,error}=await sb.rpc('send_friend_request',{p_username:u});
@@ -1474,7 +1499,7 @@ function chat(id){
  if(f.live)setTimeout(()=>chPoll(id),0);
  return shell('friends',`${backLink('friends','Friends')}
  <section class="card chatcard" style="display:flex;flex-direction:column;gap:14px">
-  <div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:12px"><span class="row" style="flex-wrap:nowrap;min-width:0">${av(f,1)}<span style="min-width:0"><strong style="font-size:17px">${esc(f.name)}</strong><span class="small muted" style="display:block">${f.live?'@'+esc(f.username):f.on?'Online':'Offline'}</span></span></span>
+  <div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:12px">${f.live?`<button type="button" class="row chwho" data-pcard="${esc(f.username)}" aria-label="Open ${esc(f.name)}'s profile card">`:'<span class="row" style="flex-wrap:nowrap;min-width:0">'}${av(f,1)}<span style="min-width:0;text-align:left"><strong style="font-size:17px">${esc(f.name)}</strong><span class="small muted" style="display:block">${f.live?'@'+esc(f.username):f.on?'Online':'Offline'}</span></span>${f.live?'</button>':'</span>'}
    <span class="row" style="gap:6px">${f.live?'':`<a class="btn b-navy" href="#study-${id}" style="min-height:40px;padding:0 14px">${ic('timer',18)} Study together</a>`}<button class="btn b-ghost" data-block="${esc(id)}" data-sure="0" style="min-height:40px;padding:0 12px">Block</button><button class="btn b-ghost" data-report="${esc(id)}" style="min-height:40px;padding:0 12px">Report</button></span></div>
   ${repBox(id,f.name)}
   <div class="chatbox" id="cb">${chBox(id,f.name)}</div>
@@ -1551,6 +1576,10 @@ async function pushOn(b){if(!sb||!sbUid){toast('Please sign in first.');return}
 async function pushOff(silent){try{const reg=await pushReg(),sub=reg&&await reg.pushManager.getSubscription();
  if(sub){if(sb)await sb.rpc('delete_push_sub',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch(_){}
  pushSaved='';if(!silent){st.push='off';rerender();toast('Notifications are off for this phone.')}}
+/* Small on/off switch for phone notifications, shown beside Search on the Friends page. */
+function pushTgl(){const s=st.push;if(s==='unknown'||!sb||!sbUid)return '';
+ if(s==='on'||s==='off'){const on=s==='on';return `<button type="button" class="ntg${on?' on':''}" ${on?'data-pushoff':'data-pushon'} role="switch" aria-checked="${on}" aria-label="Phone notifications" title="Phone notifications ${on?'on':'off'}">${ic('bell',18)}<span class="ntg-t" aria-hidden="true"><span></span></span></button>`}
+ return `<a class="ntg" href="#notifications" aria-label="Phone notifications: how to turn on" title="Phone notifications">${ic('bell',18)}<span class="ntg-t" aria-hidden="true"><span></span></span></a>`}
 function pushCard(){const s=st.push;if(s==='unknown'||!sb||!sbUid)return '';
  const box=(body,btn='')=>`<section class="card pushc"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start"><span class="ic" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);flex:none">${ic('bell',22)}</span><div style="flex:1;min-width:0">${body}${btn}</div></div></section>`;
  if(s==='on')return box(`<strong>Phone notifications are on ✓</strong><p class="small muted" style="margin-top:2px">You'll get a notification for new messages and friend requests, even when ExpoVidya is closed.</p>`,`<button class="btn b-ghost" data-pushoff style="min-height:38px;padding:0 12px;margin-top:8px">Turn off</button>`);
@@ -1569,7 +1598,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 const notifCount=()=>st.reqs.length+unreadMsgs();
 function notifications(){
  const ago2=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' h ago':(Math.round(m/1440)===1?'1 day ago':Math.round(m/1440)+' days ago')};
- const msgs=chLive()&&st.ch.ok?st.ch.recent.filter(c=>!c.mine&&!c.deleted&&st.fr.list.some(x=>x.link==='friends'&&x.username===c.username)).slice(0,10).map(c=>({f:{id:c.username,name:c.name||c.username,hue:hueOf(c.username)},m:{t:c.body||(c.has_note?'Shared notes':''),at:Date.parse(c.created_at)}})):st.friends.map(f=>({f,m:(st.chats[f.id]||[]).filter(x=>x.f==='them').slice(-1)[0]})).filter(x=>x.m).sort((a,b)=>b.m.at-a.m.at);
+ const msgs=chLive()&&st.ch.ok?st.ch.recent.filter(c=>!c.mine&&!c.deleted&&st.fr.list.some(x=>x.link==='friends'&&x.username===c.username)).slice(0,10).map(c=>({f:{id:c.username,name:c.name||c.username,hue:hueOf(c.username),username:c.username},m:{t:c.body||(c.has_note?'Shared notes':''),at:Date.parse(c.created_at)}})):st.friends.map(f=>({f,m:(st.chats[f.id]||[]).filter(x=>x.f==='them').slice(-1)[0]})).filter(x=>x.m).sort((a,b)=>b.m.at-a.m.at);
  return shell('notifications',`<div class="top"><div><span class="muted small">Stay updated</span><h1>Notifications</h1></div></div>
  ${pushCard()}
  ${st.reqs.length?`<section class="card"><h2 style="font-size:20px;margin-bottom:12px">Friend requests ${st.reqs.length?`<span class="badge" style="margin-left:6px;vertical-align:middle">${st.reqs.length}</span>`:''}</h2>
