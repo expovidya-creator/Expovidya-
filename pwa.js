@@ -121,12 +121,19 @@
     syncTheme();
     if (!navigator.onLine) { root.classList.add('ev-offline'); say('You are offline — saved chapters, notes and PDFs still open.', true) }
     var s = d.getElementById('ev-splash'); if (!s) return;
-    if (!standalone()) { s.remove(); return }
-    var t0 = Date.now(), app = d.getElementById('app');
-    var done = function () { setTimeout(splashOff, Math.max(0, 700 - (Date.now() - t0))) };
+    // Motion-graphic loading screen on every open / refresh (website and installed app).
+    // Stays until the animation has played (head → scribble → spinner → bulb, ~1.9 s) and the app is drawn; tap to skip.
+    var lines = ['Getting your brain ready…', 'Untangling today’s doubts…', 'Switching on your ideas…', 'Small step today, big success tomorrow', 'Don’t study hard, study smart', 'Your marks are loading…'];
+    var tg = d.getElementById('sp-tag'); if (tg) tg.textContent = lines[Math.floor(Math.random() * lines.length)];
+    var calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var MIN = calm ? 500 : 1900;
+    var t0 = (w.performance && performance.now) ? 0 : Date.now(), now = function () { return t0 ? Date.now() - t0 : performance.now() };
+    var app = d.getElementById('app');
+    var done = function () { setTimeout(splashOff, Math.max(0, MIN - now())) };
+    s.addEventListener('click', splashOff);
     if (app && app.firstElementChild) done();
     else if (app) { try { var mo = new MutationObserver(function () { if (app.firstElementChild) { mo.disconnect(); done() } }); mo.observe(app, { childList: true }) } catch (e) { done() } }
-    setTimeout(splashOff, 3000); // never longer than 3 s, even on a slow connection
+    setTimeout(splashOff, 5000); // never longer than 5 s, even on a slow connection
   });
 
   w.evInstall = install; // for testing in the console
