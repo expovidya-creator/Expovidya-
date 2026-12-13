@@ -27,6 +27,14 @@ A working **prototype** of the ExpoVidya student web app. The whole site is one 
 - Only Chapter 1 of each subject has notes and summary; videos and solved papers are placeholders.
 - `hello@expovidya.com` and invite links are placeholders.
 
+## Install as an app (PWA)
+
+ExpoVidya installs straight from the website — no Play Store. `manifest.webmanifest` + `sw.js` + `pwa.js` make it installable in Chrome, Edge and Samsung Internet (Android and computer); iPhone/iPad use Safari → Share → Add to Home Screen.
+
+- `pwa.js` — Install app buttons (`data-install`), install steps when the browser has no prompt, launch screen in the installed app, offline bar, status-bar colour for light/dark.
+- `sw.js` — offline app shell + `offline.html` fallback. Never caches Supabase (sign-in, accounts, chat, photos), analytics, YouTube, audio/video or anything sent with an Authorization header.
+- Icons in `img/` are built by `python3 tools/make_pwa_icons.py`. When you change `sw.js` or the app shell, bump `V` in `sw.js` (e.g. `ev-v17`) so phones pick up the new version.
+
 ## Live site
 
 https://expovidya-creator.github.io/Expovidya-/ (GitHub Pages, served from the `gh-pages` branch)

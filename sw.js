@@ -1,17 +1,27 @@
-/* ExpoVidya offline support: the app, chapter notes, diagrams and saved PDFs keep working without internet. */
-const V='ev-v15';
-const CORE=['./','index.html','chemical-reactions-3d.html','chemical-reactions-3d-part2.html','lab-models-3d-part1.html','lab-models-3d-part2.html','science-games.html','maths/lesson.html','maths/labs.js'];
+/* ExpoVidya offline support: the app, chapter notes, diagrams and saved PDFs keep working without internet.
+   Privacy rules: only GET requests for the site's own files and public fonts/libraries are cached.
+   Never cached: Supabase (sign-in, accounts, progress, chat, photos), analytics, YouTube, audio/video,
+   anything sent with an Authorization header, and responses marked no-store/private.
+   Pages are cached under their plain path, so sign-in links (?code=, #access_token) never end up in the cache. */
+const V='ev-v16';
+const CORE=['./','index.html','offline.html','pwa.js','manifest.webmanifest','img/icon-96.png','img/icon-192.png','img/icon-512.png','img/icon-maskable-512.png','img/favicon-32.png','chemical-reactions-3d.html','chemical-reactions-3d-part2.html','lab-models-3d-part1.html','lab-models-3d-part2.html','science-games.html','maths/lesson.html','maths/labs.js'];
+const PUBLIC_CDN=/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/; // public fonts and libraries only
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('ev-v')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const cacheable=res=>{if(!res||!(res.ok||res.type==='opaque'))return false;const cc=(res.headers&&res.headers.get('cache-control'))||'';return !/no-store|private/i.test(cc)};
 self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;
- const u=new URL(r.url);
- if(/supabase\.co$|youtube|ytimg|google\.com$|googletagmanager\.com$|google-analytics\.com$|doubleclick\.net$/.test(u.hostname))return; // live data, videos and analytics stay online-only (never cached)
- if(/\.(m4a|mp3|ogg|wav|mp4|webm|mov)$/i.test(u.pathname))return; // audio and video lessons stream straight from the network (seeking needs range requests)
- const put=res=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res};
- if(r.mode==='navigate'||u.pathname.endsWith('/index.html')){ // newest app when online, saved copy when offline
-  e.respondWith(fetch(r).then(put).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));return}
- e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>{const net=fetch(r).then(put).catch(()=>m);return m||net}));
+ if(r.headers.has('authorization')||r.headers.has('range'))return; // private requests and media seeking go straight to the network
+ const u=new URL(r.url),same=u.origin===self.location.origin;
+ if(!same&&!PUBLIC_CDN.test(u.hostname))return; // Supabase, YouTube, analytics and every other site: online only, never cached
+ if(/\.(m4a|mp3|ogg|wav|mp4|webm|mov)$/i.test(u.pathname))return; // audio and video lessons stream straight from the network
+ if(r.mode==='navigate'||(same&&u.pathname.endsWith('/index.html'))){ // newest app when online, saved copy when offline, offline page last
+  const key=new Request(u.origin+u.pathname); // no query string: sign-in codes are never stored
+  e.respondWith(fetch(r).then(res=>{if(cacheable(res)&&res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(key,cp))}return res})
+   .catch(()=>caches.match(key,{ignoreSearch:true}).then(m=>m||caches.match('index.html')).then(m=>m||caches.match('offline.html'))));return}
+ const put=res=>{if(cacheable(res)){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res};
+ // saved copy straight away (fast on slow internet), refreshed in the background so updates arrive on the next open
+ e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>{const net=fetch(r).then(put).catch(()=>m);if(m){e.waitUntil(net.then(()=>{},()=>{}));return m}return net}));
 });
 
 /* Phone notifications (Web Push): new friend messages, friend requests, accepted requests. */
