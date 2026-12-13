@@ -55,7 +55,7 @@ button{cursor:pointer}
 .askq{min-height:46px;padding:0 18px;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;flex:none}.askq-w{background:#fff;color:#111215;margin-top:16px}
 /* Friend search rows + pop-up profile card */
 .srow{width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;gap:10px;text-align:left}.srow:hover{background:var(--soft)}
-.pc-bg{perspective:1200px;position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:20px 14px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pcbg .25s ease both;overflow:hidden}
+.pc-bg{perspective:1200px;position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:20px 14px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,12,.66);animation:pcbg .25s ease both;overflow:hidden;contain:strict}
 @media(min-width:700px){.pc-bg{place-items:center}}
 .pc-bg.out{animation:pcbgo .55s ease both}
 .pcard2{position:relative;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;background:#1C1C1E;color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);touch-action:pan-y}
@@ -64,7 +64,7 @@ button{cursor:pointer}
 .pc-ph{position:relative;aspect-ratio:1/1.02;background:#2A2A2D;border-radius:30px 30px 0 0;overflow:hidden}
 .pc-body>*{animation:pcrise .45s ease-out both}.pc-body>:nth-child(2){animation-delay:.96s}.pc-body>:nth-child(3){animation-delay:1.02s}.pc-body>:nth-child(4){animation-delay:1.08s}.pc-body>:nth-child(1){animation-delay:.9s}
 /* 10 Dec: card flip like the reference — the back (logo side) shows first, then the card turns over */
-.pc-3d{position:relative;z-index:2;width:min(100%,340px);transform-style:preserve-3d;animation:pcflip 1.15s cubic-bezier(.3,.7,.3,1) both,pcfloat 4.5s ease-in-out 1.4s infinite;will-change:transform}
+.pc-3d{position:relative;z-index:2;width:min(100%,340px);transform-style:preserve-3d;animation:pcflip 1.05s cubic-bezier(.3,.7,.3,1) both;will-change:transform;transform:translateZ(0)}
 .pc-bg.out .pc-3d{animation:pcflipout .55s cubic-bezier(.4,0,.8,.4) both}
 .pc-back{position:absolute;inset:0;border-radius:30px;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(120% 80% at 30% 15%,#2E3238,#1C1C1E 60%);color:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45);--lg:#C9CED6;--lgw:#C9CED6;--ink:#fff}
 .pc-bl{display:flex}.pc-bw{font:600 28px Poppins,Inter,sans-serif;letter-spacing:.2px}.pc-bw>span{font-weight:500;color:#C9CED6}
@@ -84,7 +84,7 @@ button{cursor:pointer}
 .pc-st{display:flex;flex-direction:column;gap:3px;color:rgba(255,255,255,.8)}.pstars{display:inline-flex;gap:1px}
 .pc-btn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#F2F2F2;color:#111215;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .pc-btn:active{transform:scale(.96)}.pc-btn[disabled]{opacity:.6}.pc-done{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;cursor:default}
-.pc-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer;backdrop-filter:blur(6px)}
+.pc-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;cursor:pointer}
 .pc-skel{display:block;width:96px;height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.25),rgba(255,255,255,.1));background-size:200% 100%;animation:pcsk 1s linear infinite}
 @keyframes pcup{0%{opacity:0;transform:translateY(105vh) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes pcdown{to{opacity:0;transform:translateY(80vh) scale(.96)}}
@@ -92,7 +92,7 @@ button{cursor:pointer}
 @keyframes pcfill{0%{clip-path:inset(100% 0 0 0 round 30px);transform:scale(1.12)}100%{clip-path:inset(0 0 0 0 round 0);transform:none}}
 @keyframes pcrise{from{opacity:0;transform:translateY(14px)}}
 .pc-fx{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}.pcard2{z-index:2}
-.pc-fx i{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:pcbub var(--t) cubic-bezier(.3,.6,.4,1) var(--d) both}
+.pc-fx i{position:absolute;bottom:-30px;will-change:transform,opacity;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:pcbub var(--t) cubic-bezier(.3,.6,.4,1) var(--d) both}
 @keyframes pcbub{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--w),calc(-1 * var(--h))) scale(1)}}
 @keyframes pcbg{from{opacity:0}}@keyframes pcbgo{to{opacity:0}}@keyframes pcsk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.pcard2,.pc-3d,.pc-bg.out .pc-3d,.pc-bg,.pc-bg.out,.pc-ph>img,.pc-ph>.pc-letter,.pc-body>*{animation:none!important}.pc-fx{display:none}}
@@ -154,6 +154,25 @@ label.fl{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15
 .in{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px}
 textarea.in{height:120px;padding:12px 14px;resize:vertical}
 .err{color:var(--bad);font-size:14px;min-height:20px}
+/* Sign-in feedback: wrong password -> the dots tumble out of the box; right password -> they melt into a green tick */
+.swbk{position:fixed;left:10px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center;color:var(--ink);z-index:70;pointer-events:none;opacity:0;transform:scale(.6)}
+.swbk.go{background:var(--ink);color:var(--bg,#fff)}.swbk svg{transition:transform .15s}
+.swpage{box-shadow:-10px 0 28px rgba(0,0,0,.14);will-change:transform}
+.pwbox{position:relative;display:block}.pwbox .in{width:100%;padding-right:48px;transition:border-color .25s,box-shadow .25s}
+.pwbox .in:focus{border-color:#6C8CD5;box-shadow:0 0 0 3px rgba(108,140,213,.22);outline:0}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;border-radius:10px;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.pweye:hover{color:var(--ink)}
+.pwbox.anim .in::placeholder{color:transparent}
+.pwbox.bad .in{border-color:var(--bad);box-shadow:0 0 0 3px rgba(194,64,42,.16)}
+.pwbox.ok .in{border-color:#2FBF71;box-shadow:0 0 0 3px rgba(47,191,113,.22)}
+.pwfx{position:fixed;left:0;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);pointer-events:none;z-index:60;will-change:transform}
+.pwtick{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#2FBF71;display:grid;place-items:center;pointer-events:none;z-index:60;transform:scale(0);transition:transform .38s cubic-bezier(.3,1.6,.5,1)}
+.pwtick.on{transform:scale(1)}.pwtick path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s .22s ease-out}.pwtick.on path{stroke-dashoffset:0}
+.btn .spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:evspin .7s linear infinite;opacity:.8}
+@keyframes evspin{to{transform:rotate(360deg)}}
+form.f.okout{transition:opacity .45s ease,filter .45s ease,transform .45s ease;opacity:0;filter:blur(8px);transform:scale(.97)}
+#er.shake{animation:ershake .32s}@keyframes ershake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.pwtick,.pwtick path,form.f.okout{transition:none}#er.shake{animation:none}}
 .tabs{display:flex;background:var(--soft);border-radius:14px;padding:4px}
 .tabs button,.tabs a{flex:1;border:0;background:transparent;border-radius:10px;min-height:42px;font-weight:600;text-decoration:none;display:grid;place-items:center;color:var(--muted)}
 .tabs .on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -448,7 +467,37 @@ async function cloudLoad(u){
  else{sbUid=u.id;Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>{const key=k.slice(3);if(!LOCAL_ONLY.includes(key)){try{pend[key]=JSON.parse(localStorage.getItem(k))}catch(_){}}});await cloudFlush()}
  localStorage.setItem('ev-owner',JSON.stringify(u.id));
 }
-async function afterLogin(u,to='home'){sbUid=u.id;await cloudLoad(u);try{sessionStorage.setItem('ev-synced',u.id)}catch(_){}
+/* ---------- Sign-in feedback animations ---------- */
+function pwDots(){const i=$('#pw');if(!i)return[];const r=i.getBoundingClientRect(),cs=getComputedStyle(i),v=i.value;if(!v)return[];
+ const cv=document.createElement('canvas').getContext('2d');cv.font=cs.fontSize+' '+cs.fontFamily;const show=i.type==='text',w=show?0:cv.measureText('\u2022').width||8;
+ let x=r.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth)-i.scrollLeft;const y=r.top+r.height/2,out=[];
+ for(const ch of v.slice(0,24)){const cw=show?cv.measureText(ch).width:w;const cx=x+cw/2;x+=cw;if(cx<r.left+6||cx>r.right-46)continue;
+  const d=document.createElement('i');d.className='pwfx';d.style.transform=`translate(${cx}px,${y}px)`;document.body.appendChild(d);out.push({el:d,x:cx,y})}
+ return out}
+function pwBad(msg){const er=$('#er'),box=$('#pwb'),i=$('#pw');if(er){er.style.color='';er.textContent=msg;er.classList.remove('shake');void er.offsetWidth;er.classList.add('shake')}
+ if(box){box.classList.remove('ok');box.classList.add('bad','anim');setTimeout(()=>box.classList.remove('bad','anim'),1500)}
+ const ds=reduceMo()?[]:pwDots();if(i){i.value='';i.focus()}if(!ds.length)return;
+ const b=document.querySelector('#af button[type=submit]'),br=b?b.getBoundingClientRect():null,H=innerHeight;
+ ds.forEach((d,k)=>{d.vx=Math.random()*50-15;d.vy=-(70+Math.random()*130);d.r=3.5;d.t0=k*26;d.roll=false});
+ let last=performance.now(),t0=last;
+ (function step(now){const dt=Math.min(.033,(now-last)/1000);last=now;let alive=0;
+  for(const d of ds){if(!d.el)continue;if(now-t0<d.t0){alive++;continue}
+   if(d.roll){d.vx=Math.min(d.vx+520*dt,300);d.x+=d.vx*dt;if(d.x>br.right+d.r){d.roll=false;d.vy=40}}
+   else{const py=d.y;d.vy+=2300*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+    if(br&&d.vy>0&&d.x>br.left&&d.x<br.right&&py+d.r<=br.top+1&&d.y+d.r>=br.top){d.y=br.top-d.r;d.vy=-d.vy*.34;if(Math.abs(d.vy)<90){d.vy=0;d.roll=true;d.vx=Math.max(d.vx,40)}}}
+   d.el.style.transform=`translate(${d.x}px,${d.y}px)`;
+   if(d.y>H+20||now-t0>2600){d.el.remove();d.el=null}else alive++}
+  if(alive)requestAnimationFrame(step)})(last)}
+function pwOk(btn){return new Promise(res=>{const box=$('#pwb'),i=$('#pw'),f=$('#af');
+ const er=$('#er');if(er)er.textContent='';if(btn)btn.innerHTML='Welcome back';if(box){box.classList.remove('bad');box.classList.add('ok','anim')}
+ if(reduceMo()||!i){if(i)i.value='';return setTimeout(res,300)}
+ const r=i.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,ds=pwDots();i.value='';
+ const tk=document.createElement('span');tk.className='pwtick';tk.style.left=cx+'px';tk.style.top=cy+'px';tk.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';document.body.appendChild(tk);
+ ds.forEach((d,k)=>{d.el.style.transition=`transform .42s cubic-bezier(.6,0,.3,1) ${k*12}ms`;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.el.style.transform=`translate(${cx}px,${cy}px) scale(${k?0.3:1.6})`}))});
+ setTimeout(()=>{ds.forEach(d=>d.el.remove());tk.classList.add('on')},ds.length?470:60);
+ setTimeout(()=>{if(f)f.classList.add('okout');tk.style.transition='opacity .45s';tk.style.opacity='0'},1250);
+ setTimeout(()=>{tk.remove();res()},1700)})}
+async function afterLogin(u,to='home',wait){sbUid=u.id;await cloudLoad(u);if(wait)await wait;try{sessionStorage.setItem('ev-synced',u.id)}catch(_){}
  if(!localStorage.getItem('ev-joined'))localStorage.setItem('ev-joined',JSON.stringify(Date.now()));
  localStorage.setItem('ev-user',JSON.stringify(sbToUser(u)));history.replaceState(null,'',SITE()+'#'+to);location.reload()}
 function niceErr(x){const m=String(x?.message||x);if(/invalid login/i.test(m))return'Wrong email or password.';if(/not confirmed/i.test(m))return'Please confirm your email first. Check your inbox for our link.';if(/rate limit|too many/i.test(m))return'Too many tries. Please wait a few minutes and try again.';if(/already registered/i.test(m))return'This email already has an account. Please sign in.';if(/failed to fetch|network/i.test(m))return'No internet connection. Please try again.';return m}
@@ -533,7 +582,7 @@ const SUB={
   videos:['Prime factor trees, built block by block','HCF and LCM as a game of matching bricks','Why √2 can never be a fraction'],
   quiz:[['What is the HCF of 12 and 18?',['3','6','12','36'],1],['What are the roots of x² − 5x + 6 = 0?',['1 and 6','2 and 3','−2 and −3','3 and 5'],1],['What is the 10th term of the AP 2, 5, 8, …?',['26','29','30','32'],1],['What is the value of sin 30°?',['1','√3/2','1/2','0'],2],['What is the probability of getting a head when tossing a fair coin once?',['1','1/4','1/2','0'],2]]},
  social:{name:'Social Science',color:'var(--soc)',hex:'#E4572E',blurb:'History, geography, civics and economics told as visual stories.',
-  chapters:['The advent of Europeans to India','The extension of the British rule','The impact of the British rule in India','Opposition to British rule in Karnataka and Wodeyars of Mysore','Social and religious reform movements','Public administration – an introduction','Challenges of India and their remedies','Social stratification','Work and economic life','India – geographical position and physical features','India – seasons','India – soils','India – forest resources','India – water resources','Economy and government','Bank transactions','The first war of Indian independence (1857)','The freedom struggle','India after independence',"World wars and India's role","World challenges and India's role",'World organisations','Collective behaviour and protests','Social challenges','India – land use and agriculture','India – mineral and power resources','India – transport and communication','India – major industries','India – natural disasters','Rural development','Public finance and budget','Entrepreneurship','Consumer education and protection'],
+  chapters:['The advent of Europeans to India','The extension of the British rule','The impact of the British rule in India','Opposition to British rule in Karnataka and Wodeyars of Mysore','Social and religious reform movements','Public administration – an introduction','Challenges of India and their remedies','Social stratification','Work and economic life','India – geographical position and physical features','India – seasons','India – soils','India – forest resources','India – water resources','Economy and government','Bank transactions','The first war of Indian independence (1857)','The freedom struggle','India after independence',"World wars and India's role","India's foreign policy and global challenges",'World organisations','Collective behaviour and protests','Social challenges','India – land use and agriculture','India – mineral and power resources','India – transport and communication','India – major industries','India – natural disasters','Rural development','Public finance and budget','Entrepreneurship','Consumer education and protection'],
   notes:`<h3>Why Europeans came to India</h3><p>Spices, cotton cloth and other Indian goods were in great demand in Europe. When the old land routes became difficult, European nations searched for a sea route to India.</p>
   <h3>The sea route</h3><p>The Portuguese sailor <strong>Vasco da Gama</strong> reached Calicut in <strong>1498</strong>, opening a direct sea route from Europe to India. After the Portuguese came the Dutch, the English and the French.</p>
   <div class="key"><strong>Remember the order:</strong> Portuguese → Dutch → English → French.</div>
@@ -658,7 +707,7 @@ function auth(mode){
  if(rem&&!st.otherAcc)return `<div class="auth"><div class="side-art"><a href="#top" style="text-decoration:none">${logo(true,32)}</a>
   <div class="big"><h1 style="font-size:40px;margin-bottom:12px">Welcome back.</h1><p class="muted" style="max-width:30em">Your account is saved on this device. One tap and you're in.</p></div><p class="tiny big muted">ExpoVidya</p></div>
  <div class="formwrap"><div class="f">
-  <a href="#top" class="row tiny muted" style="text-decoration:none">${ic('back',18)} Back to home</a>
+  <a href="#top" data-swback class="row tiny muted" style="text-decoration:none">${ic('back',18)} Back to home</a>
   <h2 style="font-size:28px">Welcome back</h2>
   <div class="card" style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding:26px 20px">
    <span class="av" style="width:72px;height:72px;font-size:30px;background:#7B5EA7">${esc((rem.name||'?')[0])}</span>
@@ -671,12 +720,12 @@ function auth(mode){
   <div class="big"><h1 style="font-size:40px;margin-bottom:12px">${up?'Start learning in a minute.':'Welcome back.'}</h1><p class="muted" style="max-width:30em">3D lessons, small games and solved papers for Class 10 Science, Maths and Social Science.</p></div>
   <p class="tiny big muted">Free to start · No payment needed</p></div>
  <div class="formwrap"><form class="f" id="af" novalidate>
-  <a href="#top" class="row tiny muted" style="text-decoration:none">${ic('back',18)} Back to home</a>
+  <a href="#top" data-swback class="row tiny muted" style="text-decoration:none">${ic('back',18)} Back to home</a>
   <h2 style="font-size:28px">${up?'Create your account':'Sign in'}</h2>
   <div class="tabs" role="tablist"><a href="#signin" class="${up?'':'on'}">Sign in</a><a href="#signup" class="${up?'on':''}">Create account</a></div>
   ${up?`<label class="fl">Your name<input class="in" id="nm" autocomplete="name" placeholder="First name"></label>`:''}
   <label class="fl">${sb?'Email':'Email or phone'}<input class="in" id="em" ${sb?'type="email"':''} autocomplete="username" value="${esc(st.prefill||'')}" placeholder="${sb?'you@example.com':'you@example.com or 98xxxxxxxx'}"></label>
-  <label class="fl">Password<input class="in" id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="At least 6 characters"></label>
+  <label class="fl">Password<span class="pwbox" id="pwb"><input class="in" id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="At least 6 characters"><button type="button" class="pweye" data-pweye aria-label="Show password" aria-pressed="false">${ic('eye',20)}</button></span></label>
   ${up?`<label class="fl">Class<select class="in" id="cl"><option>Class 10</option><option disabled>PUC — coming soon</option><option disabled>Degree — coming soon</option></select></label>`:`<a href="#forgot" class="small" style="align-self:flex-end">Forgot password?</a>`}
   <div class="err" id="er" role="alert"></div>
   <button class="btn b-navy" type="submit">${up?'Create free account':'Sign in'}</button>
@@ -694,7 +743,7 @@ function newPw(){
 }
 function forgot(){
  return `<div class="auth"><div class="side-art">${logo(true,32)}<div class="big"><h1 style="font-size:40px">It happens.</h1></div><span></span></div>
- <div class="formwrap"><form class="f" id="ff" novalidate><a href="#signin" class="row tiny muted" style="text-decoration:none">${ic('back',18)} Back to sign in</a><h2 style="font-size:28px">Reset your password</h2><p class="muted small">Enter your email or phone and we'll send a reset link.</p>
+ <div class="formwrap"><form class="f" id="ff" novalidate><a href="#signin" data-swback class="row tiny muted" style="text-decoration:none">${ic('back',18)} Back to sign in</a><h2 style="font-size:28px">Reset your password</h2><p class="muted small">Enter your email or phone and we'll send a reset link.</p>
  <label class="fl">Email or phone<input class="in" id="fe"></label><div class="err" id="fer" role="alert"></div><button class="btn b-navy">Send reset link</button></form></div></div>`;
 }
 
@@ -719,7 +768,7 @@ function examCard(){
   ${d!==null&&d>=0?`<div><span style="font:700 36px Poppins;color:var(--ink)">${d}</span> <span>days left</span></div>`:`<span class="small">Set your exam date</span>`}
   <a href="#profile-goals" class="tiny">${st.exam?'Change date':'Add exam date'}</a></div>`;
 }
-const backLink=(h,t)=>`<a href="#${h}" class="row small muted" style="text-decoration:none;gap:4px">${ic('back',18)} ${t}</a>`;
+const backLink=(h,t)=>`<a href="#${h}" data-swback class="row small muted" style="text-decoration:none;gap:4px">${ic('back',18)} ${t}</a>`;
 
 /* ---------- Rotating home tagline: changes every minute, in a shuffled order ---------- */
 const TAGS=['Easy way to learn','Less scrolling, more scoring','Don’t study hard, study smart','Small step today, big success tomorrow','Don’t compete with others, compete with yesterday’s you','Your marks are loading… keep studying'];
@@ -810,10 +859,10 @@ const optFor=(k,o)=>{if(k==='social'){
 const SCI={ids:{0:'ch1',1:'ch2',2:'ch3',3:'ch4',4:'ch5',5:'ch6',6:'ch7',7:'ch8',8:'ch9',9:'ch10',10:'ch11',11:'ch12',12:'ch13'},pdf:{ch1:'Ch01-Chemical-reactions-and-equations',ch2:'Ch02-Acids-bases-and-salts',ch3:'Ch03-Metals-and-non-metals',ch4:'Ch04-Carbon-and-its-compounds',ch5:'Ch05-Life-processes',ch6:'Ch06-Control-and-coordination',ch7:'Ch07-How-do-organisms-reproduce',ch8:'Ch08-Heredity',ch9:'Ch09-Light-reflection-and-refraction',ch10:'Ch10-Human-eye-and-colourful-world',ch11:'Ch11-Electricity',ch12:'Ch12-Magnetic-effects-of-electric-current',ch13:'Ch13-Our-environment',revision:'Revision-sheet',revision2:'Part2-Revision-sheet',full:'Part1-Full-Notes',full2:'Part2-Full-Notes'},
  part1:['ch1','ch2','ch5','ch6','ch11','ch12'],part2:['ch3','ch4','ch7','ch8','ch9','ch10','ch13'],
  m3:[['chemical-reactions-3d.html','Reactions · Part 1','Ch 1–2: watch atoms change partners'],['chemical-reactions-3d-part2.html','Reactions · Part 2','Ch 3–4: metals, ores and carbon compounds'],['lab-models-3d-part1.html','Lab models · Part 1','Mg ribbon, electrolysis, compasses, magnet and coil'],['lab-models-3d-part2.html','Lab models · Part 2','Candle flame, steam, refining, rusting, prism']]};
-/* Social Science (Karnataka SSLC Part 1): chapter index -> content id; chapter videos with cover */
-const SOC={ids:Object.fromEntries(Array.from({length:16},(_,i)=>[i,'ch'+(i+1)])),
- pdf:{ch1:'Ch01-Advent-of-Europeans',ch2:'Ch02-Extension-of-British-rule',ch3:'Ch03-Impact-of-British-rule',ch4:'Ch04-Opposition-in-Karnataka-and-Wodeyars',ch5:'Ch05-Social-and-religious-reform',ch6:'Ch06-Public-administration',ch7:'Ch07-Challenges-of-India',ch8:'Ch08-Social-stratification',ch9:'Ch09-Work-and-economic-life',ch10:'Ch10-India-position-and-physical-features',ch11:'Ch11-India-seasons',ch12:'Ch12-India-soils',ch13:'Ch13-India-forest-resources',ch14:'Ch14-India-water-resources',ch15:'Ch15-Economy-and-government',ch16:'Ch16-Bank-transactions',revision:'Part1-Revision-sheet',full:'Part1-Full-Notes'},
- subj:['History','History','History','History','History','Political Science','Political Science','Sociology','Sociology','Geography','Geography','Geography','Geography','Geography','Economics','Business Studies'],vids:[{ch:0,src:'content/social/video/ch1-advent-of-europeans.mp4',poster:'content/social/img/ch1-cover.jpg',title:'The Advent of Europeans to India',len:'9 min 32 s',about:'Spice trade, Vasco da Gama, the European companies, Marthanda Varma, the Carnatic Wars, Plassey and Buxar.'}]};
+/* Social Science (Karnataka SSLC Part 1 = chapters 1–16, Part 2 = chapters 17–33): chapter index -> content id; chapter videos with cover */
+const SOC={ids:Object.fromEntries(Array.from({length:33},(_,i)=>[i,'ch'+(i+1)])),
+ pdf:{ch1:'Ch01-Advent-of-Europeans',ch2:'Ch02-Extension-of-British-rule',ch3:'Ch03-Impact-of-British-rule',ch4:'Ch04-Opposition-in-Karnataka-and-Wodeyars',ch5:'Ch05-Social-and-religious-reform',ch6:'Ch06-Public-administration',ch7:'Ch07-Challenges-of-India',ch8:'Ch08-Social-stratification',ch9:'Ch09-Work-and-economic-life',ch10:'Ch10-India-position-and-physical-features',ch11:'Ch11-India-seasons',ch12:'Ch12-India-soils',ch13:'Ch13-India-forest-resources',ch14:'Ch14-India-water-resources',ch15:'Ch15-Economy-and-government',ch16:'Ch16-Bank-transactions',ch17:'Ch17-First-war-of-independence-1857',ch18:'Ch18-Freedom-struggle',ch19:'Ch19-India-after-independence',ch20:'Ch20-World-wars-and-India',ch21:'Ch21-Foreign-policy-and-global-challenges',ch22:'Ch22-World-organisations',ch23:'Ch23-Collective-behaviour-and-protests',ch24:'Ch24-Social-challenges',ch25:'Ch25-India-land-use-and-agriculture',ch26:'Ch26-India-minerals-and-power',ch27:'Ch27-India-transport-and-communication',ch28:'Ch28-India-major-industries',ch29:'Ch29-India-natural-disasters',ch30:'Ch30-Rural-development',ch31:'Ch31-Public-finance-and-budget',ch32:'Ch32-Entrepreneurship',ch33:'Ch33-Consumer-education-and-protection',revision:'Part1-Revision-sheet',full:'Part1-Full-Notes',revision2:'Part2-Revision-sheet',full2:'Part2-Full-Notes'},
+ subj:['History','History','History','History','History','Political Science','Political Science','Sociology','Sociology','Geography','Geography','Geography','Geography','Geography','Economics','Business Studies','History','History','History','History','Political Science','Political Science','Sociology','Sociology','Geography','Geography','Geography','Geography','Geography','Economics','Economics','Business Studies','Business Studies'],vids:[{ch:0,src:'content/social/video/ch1-advent-of-europeans.mp4',poster:'content/social/img/ch1-cover.jpg',title:'The Advent of Europeans to India',len:'9 min 32 s',about:'Spice trade, Vasco da Gama, the European companies, Marthanda Varma, the Carnatic Wars, Plassey and Buxar.'}]};
 /* Maths (Karnataka SSLC Part 1 + Part 2, 14 chapters): interactive lesson pages in maths/ (lesson.html?ch=N, solutions view with &v=sol) */
 const MAT={ids:Object.fromEntries(Array.from({length:14},(_,i)=>[i,'ch'+(i+1)]))};
 function matView(ch,sol){const src=`maths/lesson.html?ch=${ch+1}${sol?'&v=sol':''}&t=${isDark()?'dark':'light'}`;
@@ -829,7 +878,7 @@ const saveBtn=(k,label='Save',cls='b-ghost',compact=false)=>{const on=isSaved(k)
 const readBtn=(k,label='Read PDF',cls='b-ghost')=>`<a class="btn ${cls}" href="#read-${k}" style="min-height:40px;padding:0 12px;font-size:13px">${ic('notes',16)} ${label}</a>`;
 const socDl=(id,label='Save',cls='b-ghost',compact=false)=>saveBtn('soc-'+id,label,cls,compact);
 const sciDl=(id,label='Save',cls='b-ghost',compact=false)=>saveBtn('sci-'+id,label,cls,compact);
-const SCI_PART={full:'Science Part 1 — all notes',full2:'Science Part 2 — all notes',revision:'Science Part 1 — revision sheet',revision2:'Science Part 2 — revision sheet'},SOC_PART={full:'Social Science Part 1 — all notes',revision:'Social Science Part 1 — revision sheet'};
+const SCI_PART={full:'Science Part 1 — all notes',full2:'Science Part 2 — all notes',revision:'Science Part 1 — revision sheet',revision2:'Science Part 2 — revision sheet'},SOC_PART={full:'Social Science Part 1 — all notes',revision:'Social Science Part 1 — revision sheet',full2:'Social Science Part 2 — all notes',revision2:'Social Science Part 2 — revision sheet'};
 /* What a saved key (or a reader key) points at: title, line under it, PDF url, in-app page. */
 function savedInfo(k){const i=k.indexOf('-'),ty=k.slice(0,i),id=k.slice(i+1);
  const chIdx=(ids,x)=>{const e=Object.entries(ids).find(([,v])=>v===x);return e?+e[0]:-1};
@@ -848,7 +897,7 @@ function loadEvn(){document.querySelectorAll('[data-evn]').forEach(el=>{const v=
  if(loadEvn.c[f]){el.innerHTML=loadEvn.c[f];return}
  fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected)el.innerHTML=t}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or saved before also work offline.</p>'})})}
 loadEvn.c={};
-function saveOffline(id,quiet){if(!('caches' in window))return;if(id.startsWith('soc:')){id=id.slice(4);const fs=[socPdf(id)];(id==='full'?Object.values(SOC.ids):SOC.pdf[id]&&id.startsWith('ch')?[id]:[]).forEach(c=>fs.push('content/social/'+c+'-chapter.html','content/social/'+c+'-notes.html'));
+function saveOffline(id,quiet){if(!('caches' in window))return;if(id.startsWith('soc:')){id=id.slice(4);const fs=[socPdf(id)];(id==='full'?Object.values(SOC.ids).slice(0,16):id==='full2'?Object.values(SOC.ids).slice(16):SOC.pdf[id]&&id.startsWith('ch')?[id]:[]).forEach(c=>fs.push('content/social/'+c+'-chapter.html','content/social/'+c+'-notes.html'));
   caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/social\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')});return}
  const files=[sciPdf(id)];
  const ids=id==='full'?SCI.part1:id==='full2'?SCI.part2:SCI.ids&&Object.values(SCI.ids).includes(id)?[id]:[];
@@ -862,7 +911,7 @@ function subject(k){
  <a class="btn askq askq-w" href="#help" ${HSUB.some(x=>x[0]===k)?`data-asks="${k}"`:''}>${ic('help',20)} Ask question</a></section>
  <h2 style="font-size:20px">Start learning</h2>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${OPTS.map(o=>optFor(k,o)).map(o=>`<a class="opt" href="#${k}-${o[0]}"><span class="ic" style="background:color-mix(in srgb,${s.color} 14%,transparent);color:${s.color}">${ic(o[3],24)}</span><span><strong style="display:block;font-size:17px">${o[1]}${o[4]?' <span class="soon">Soon</span>':''}</strong><span class="small muted">${o[2]}</span></span></a>`).join('')}</div>
- <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Chapters</h2><div class="list">${s.chapters.map((c,i)=>{const id=k+'-'+i,d=st.done[id];return `<div class="li"><a href="#${k}-notes" data-ch="${i}" style="border:0;padding:0;min-height:0;flex:1;justify-content:flex-start;gap:12px"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span>${c}</span></a><div class="row" style="gap:8px;flex:none">${k==='social'&&i>=16?`<span class="pill" style="background:var(--soft)">Part 2 · Coming soon</span>`:''}${TCFG[k]&&TCFG[k].ids()[i]&&sqHist(TCFG[k].ids()[i],k).length?`<a href="#${k}-tests" title="Last test grade" style="border:0;padding:0;min-height:0">${sqPill(sqPct(sqHist(TCFG[k].ids()[i],k).slice(-1)[0]))}</a>`:''}${k==='science'&&SCI.ids[i]?sciDl(SCI.ids[i],'Download','b-ghost',true):''}${k==='social'&&SOC.ids[i]?socDl(SOC.ids[i],'Download','b-ghost',true):''}${k==='social'&&i>=16?'':`<button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" style="min-height:40px;padding:0 12px;font-size:13px" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button>`}</div></div>`}).join('')}</div>${k==='science'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('sci-full','All Part 1 notes','b-navy')}${readBtn('sci-full2','All Part 2 notes','b-navy')}${readBtn('sci-revision','Part 1 revision sheet')}${readBtn('sci-revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with diagrams and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}${k==='social'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('soc-full','All Part 1 notes','b-navy')}${readBtn('soc-revision','Part 1 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with notes, exercise answers and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}</section>`);
+ <section class="card"><h2 style="font-size:20px;margin-bottom:12px">Chapters</h2><div class="list">${s.chapters.map((c,i)=>{const id=k+'-'+i,d=st.done[id];return `<div class="li"><a href="#${k}-notes" data-ch="${i}" style="border:0;padding:0;min-height:0;flex:1;justify-content:flex-start;gap:12px"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span>${c}</span></a><div class="row" style="gap:8px;flex:none">${TCFG[k]&&TCFG[k].ids()[i]&&sqHist(TCFG[k].ids()[i],k).length?`<a href="#${k}-tests" title="Last test grade" style="border:0;padding:0;min-height:0">${sqPill(sqPct(sqHist(TCFG[k].ids()[i],k).slice(-1)[0]))}</a>`:''}${k==='science'&&SCI.ids[i]?sciDl(SCI.ids[i],'Download','b-ghost',true):''}${k==='social'&&SOC.ids[i]?socDl(SOC.ids[i],'Download','b-ghost',true):''}<button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" style="min-height:40px;padding:0 12px;font-size:13px" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button></div></div>`}).join('')}</div>${k==='science'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('sci-full','All Part 1 notes','b-navy')}${readBtn('sci-full2','All Part 2 notes','b-navy')}${readBtn('sci-revision','Part 1 revision sheet')}${readBtn('sci-revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with diagrams and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}${k==='social'?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${readBtn('soc-full','All Part 1 notes','b-navy')}${readBtn('soc-full2','All Part 2 notes','b-navy')}${readBtn('soc-revision','Part 1 revision sheet')}${readBtn('soc-revision2','Part 2 revision sheet')}</div><p class="tiny muted" style="margin-top:8px">PDFs with notes, exercise answers and memory tricks open right here. Tap ${ic('save',13)} Save on a chapter to keep it in Profile → Saved — it opens even without internet.</p>`:''}</section>`);
 }
 function learn(k,tab){
  const s=SUB[k],ch=st.ch?.[k]??0;
@@ -876,7 +925,6 @@ function learn(k,tab){
  if(k==='social'&&(tab==='notes'||tab==='summary')&&SOC.ids[ch]){const id=SOC.ids[ch],nt=tab==='notes',vid=SOC.vids.some(v=>v.ch===ch);
   body=`<article class="card"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted"><span style="color:var(--soc);font-weight:600">${SOC.subj[ch]}</span> · Chapter ${ch+1} · ${nt?'Exercise questions and answers':'Lesson with easy memory points'}</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[ch]}</h2></div><div class="row" style="gap:8px">${readBtn('soc-'+id)}${socDl(id,'Save')}</div></div><div class="evn soc" data-evn="social/${id}-${nt?'notes':'chapter'}"><p class="muted small">Loading…</p></div></article><div class="row" style="flex-wrap:wrap">${nt?`<a class="btn b-ghost" href="#social-summary">Read the lesson</a>`:`<a class="btn b-ghost" href="#social-notes">Exercise answers ›</a>`}${vid?`<a class="btn b-ghost" href="#social-videos">Watch the video</a>`:''}<a class="btn b-navy" href="#social-tests">Take the test ›</a></div>`}
  if(k==='maths'&&(tab==='notes'||tab==='summary')) body=matView(ch,tab==='summary');
- if(k==='social'&&ch>=16&&!body&&tab!=='tests'&&tab!=='games'&&tab!=='videos') body=`<div class="card" style="text-align:center;padding:40px 20px"><span class="pill" style="background:var(--soft)">Part 2</span><h3 style="font-size:20px;margin-top:10px">${esc(s.chapters[ch])} – coming soon</h3><p class="muted small" style="margin:8px 0 16px">Part 2 chapters are being prepared. All 16 Part 1 chapters are ready now.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`;
  const soon=`<div class="card" style="text-align:center;padding:40px 20px"><h3 style="font-size:20px">This chapter is being prepared</h3><p class="muted small" style="margin:8px 0 16px">Chapter 1 is ready to try now.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`;
  if(tab==='notes'&&!body) body=ready?`<article class="card prose"><span class="tiny muted">Chapter 1 · Notes</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[0]}</h2>${s.notes}<p class="tiny muted" style="margin-top:18px">Sample content for the prototype.</p></article><div class="row"><a class="btn b-ghost" href="#${k}-summary">Lesson summary ›</a><a class="btn b-navy" href="#${k}-tests">Take the test ›</a></div>`:soon;
  if(tab==='summary'&&!body) body=ready?`<article class="card"><span class="tiny muted">Chapter 1 · 2-minute revision</span><h2 style="font-size:24px;margin:4px 0 14px">${s.chapters[0]}</h2><ol style="padding-left:22px;display:flex;flex-direction:column;gap:10px">${s.summary.map(x=>`<li>${x}</li>`).join('')}</ol></article><div class="row"><a class="btn b-ghost" href="#${k}-notes">Read full notes</a><a class="btn b-navy" href="#${k}-tests">Test yourself ›</a></div>`:soon;
@@ -953,7 +1001,7 @@ function sciTestView(k){TK=k;
   <section class="card" style="margin-top:14px"><h2 style="font-size:20px;margin-bottom:10px">Answers and explanations</h2>${R.qs.map((q,i)=>{const ok=R.ans[i]===q.a,na=R.ans[i]===null;return `<div style="padding:12px 0;border-top:1px solid var(--line)"><p style="font-weight:600;margin:0 0 6px">${i+1}. ${esc(q.q)} <span style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✓':'✗'}</span></p>
    ${ok?'':`<p class="small" style="margin:2px 0;color:var(--bad)">Your answer: ${na?'not answered':esc(q.o[R.ans[i]])}</p>`}<p class="small" style="margin:2px 0;color:var(--ok)">Correct answer: ${esc(q.o[q.a])}</p><p class="small muted" style="margin:4px 0 0">${esc(q.e)}</p></div>`}).join('')}</section>`}
  const rows=s.chapters.map((c,i)=>{const id=TCFG[TK].ids()[i],done=st.done[TK+'-'+i],h=id?sqHist(id):[],l=h.slice(-1)[0],best=h.reduce((a,x)=>Math.max(a,sqPct(x)),0),ca=id?sqChAvg(id):null;
-  return `<div class="li" style="flex-wrap:wrap;gap:10px"><div style="flex:1 1 220px;display:flex;gap:12px;align-items:center"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span><span style="display:block">${esc(c)}</span><span class="tiny muted">${!MCQS[TK][id]?(TK==='social'&&i>=16?'Part 2 – coming soon':'Questions coming soon'):h.length?`${h.length} test${h.length>1?'s':''} · last ${sqPct(l)}% · best ${best}% · Level ${sqLevel(ca).n} ${sqLevel(ca).name}`:done?'Unlocked · '+MCQS[TK][id].length+' questions':'Locked – mark this chapter done to unlock'}</span></span></div>
+  return `<div class="li" style="flex-wrap:wrap;gap:10px"><div style="flex:1 1 220px;display:flex;gap:12px;align-items:center"><span class="pill" style="background:var(--soft);flex:none">${i+1}</span><span><span style="display:block">${esc(c)}</span><span class="tiny muted">${!MCQS[TK][id]?'Questions coming soon':h.length?`${h.length} test${h.length>1?'s':''} · last ${sqPct(l)}% · best ${best}% · Level ${sqLevel(ca).n} ${sqLevel(ca).name}`:done?'Unlocked · '+MCQS[TK][id].length+' questions':'Locked – mark this chapter done to unlock'}</span></span></div>
   <div class="row" style="gap:8px;flex:none">${l?sqPill(sqPct(l)):''}${MCQS[TK][id]?(done?`<button class="btn b-navy" data-sqgo="${i}" style="min-height:40px;padding:0 14px;font-size:13px">${h.length?'New test':'Start test'}</button>`:`<button class="btn b-ghost" data-done="${TK}-${i}" style="min-height:40px;padding:0 12px;font-size:13px">🔒 Mark done</button>`):''}</div></div>`}).join('');
  const recent=SQ().h.slice(-6).reverse();
  return `<section class="card"><div class="row between" style="gap:12px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted">Your ${SUB[TK].name} level</span><h2 style="font-size:22px;margin-top:4px">${O.taken?`Level ${O.lv.n} · ${O.lv.name}`:'No tests yet'}</h2>${sqBar(O.taken?O.lv.n:0)}<p class="small muted">${O.taken?`Average ${O.avg}% (grade ${sqGrade(O.avg)[0]}) · best ${O.best}% · ${O.taken} tests · ${O.chs} of ${Object.keys(TCFG[TK].ids()).length} chapters tested`:'Mark a chapter done, then take its test. Each test has 15 questions, shuffled fresh every time.'}</p></div>${O.taken?sqPill(O.avg,1):''}</div>
@@ -1451,18 +1499,18 @@ function pcHTML(c){
   <div class="pc-body"><h2 class="pc-name">${esc(n)}</h2><p class="pc-un">@${esc(c.username)}</p>
    <p class="pc-sub">${esc(cls)}${c.school?' · '+esc(c.school):''}</p>${nf===null?'':`<span class="pc-fr">${ic('users',16,'#fff')} ${nf} friend${nf===1?'':'s'}</span>`}
    <div class="pc-foot"><span class="pc-st">${c.loading?'<span class="pc-skel"></span>':starRow(+c.stars||0)}<span class="tiny">${c.loading?'':(+c.badges||0)+' badge'+((+c.badges||0)===1?'':'s')}</span></span>${act}</div></div>`}
-function pcPaint(){const d=document.querySelector('.pcard2');if(!d||!st.fr.card)return;const w=1450-(Date.now()-(st.fr.card.t0||0));if(w>0){clearTimeout(pcPaint.t);pcPaint.t=setTimeout(pcPaint,w);return}d.classList.add('rp');d.innerHTML=pcHTML(st.fr.card)}
+function pcPaint(){const d=document.querySelector('.pcard2');if(!d||!st.fr.card)return;const w=1250-(Date.now()-(st.fr.card.t0||0));if(w>0){clearTimeout(pcPaint.t);pcPaint.t=setTimeout(pcPaint,w);return}d.classList.add('rp');const tmp=document.createElement('div');tmp.innerHTML=pcHTML(st.fr.card);const op=d.querySelector('.pc-ph'),np=tmp.querySelector('.pc-ph');if(op&&np&&op.innerHTML===np.innerHTML)np.replaceWith(op);const sc=d.scrollTop;d.replaceChildren(...tmp.childNodes);d.scrollTop=sc}
 function pcClose(){const o=document.querySelector('.pc-bg');if(!o||o.classList.contains('out'))return;o.classList.add('out');st.fr.card=null;document.removeEventListener('keydown',pcEsc);setTimeout(()=>o.remove(),560);const back=document.querySelector(`[data-pcard="${CSS.escape(o.dataset.u||'')}"]`);if(back)back.focus()}
 function pcEsc(e){if(e.key==='Escape')pcClose()}
 /* Bubbles that float up from the bottom as the card rises. */
 function pcFx(){const C=['#E8762D','#F2A93B','#A9B8AE','#1F9D7A','#7B5EA7'],out=[];
- for(let i=0;i<14;i++){const x=Math.round(4+Math.random()*92),s=6+Math.round(Math.random()*12);
+ for(let i=0;i<10;i++){const x=Math.round(4+Math.random()*92),s=6+Math.round(Math.random()*12);
   out.push(`<i style="--x:${x}%;--s:${s}px;--c:${C[i%C.length]};--d:${(Math.random()*.5).toFixed(2)}s;--t:${(1.4+Math.random()*1.2).toFixed(2)}s;--h:${Math.round(innerHeight*(.45+Math.random()*.5))}px;--w:${Math.round(Math.random()*60-30)}px"></i>`)}
  return `<span class="pc-fx" aria-hidden="true">${out.join('')}</span>`}
 /* Drag the card down to close it (phones). */
 function pcDrag(card){let y0=null,dy=0;
  card.addEventListener('touchstart',e=>{if(card.scrollTop>0||e.touches.length>1)return;y0=e.touches[0].clientY;dy=0},{passive:true});
- card.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){card.classList.add('drag');card.style.transform=`translateY(${dy}px)`}},{passive:true});
+ let raf=0;card.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0&&!raf){card.classList.add('drag');raf=requestAnimationFrame(()=>{raf=0;if(y0!==null)card.style.transform=`translate3d(0,${Math.max(0,dy)}px,0)`})}},{passive:true});
  card.addEventListener('touchend',()=>{if(y0===null)return;y0=null;if(dy>110){card.style.transform='';card.classList.remove('drag');pcClose()}else{card.style.transition='transform .25s ease';card.style.transform='';setTimeout(()=>{card.style.transition='';card.classList.remove('drag')},260)}})}
 async function openPCard(u){
  document.querySelector('.pc-bg')?.remove();
@@ -1477,7 +1525,7 @@ async function openPCard(u){
  if(!sb||!sbUid){st.fr.card.loading=0;pcPaint();return}
  const {data,error}=await sb.rpc('student_card',{p_username:u});
  if(!st.fr.card||st.fr.card.username!==u)return;
- if(!error&&data){Object.assign(st.fr.card,data);phSet(u,data.photo||'');const ph=document.querySelector('.pcard2 .pc-ph');if(data.photo&&ph&&!ph.querySelector('img'))ph.querySelector('.pc-letter')?.replaceWith(Object.assign(document.createElement('img'),{src:data.photo,alt:'',className:'pc-img'}));if(self)st.fr.card.friends=data.friends??myFriends().length}
+ if(!error&&data){Object.assign(st.fr.card,data);phSet(u,data.photo||'');const ph=document.querySelector('.pcard2 .pc-ph');if(data.photo&&ph&&!ph.querySelector('img')){const im=Object.assign(document.createElement('img'),{src:data.photo,alt:'',className:'pc-img',decoding:'async'});(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{const p2=document.querySelector('.pcard2 .pc-ph');if(p2&&!p2.querySelector('img'))p2.querySelector('.pc-letter')?.replaceWith(im)})}if(self)st.fr.card.friends=data.friends??myFriends().length}
  st.fr.card.loading=0;pcPaint()}
 async function pcAdd(b){const u=b.dataset.pcadd;if(!sb||!sbUid){toast('Please sign in again to use Friends.');return}b.disabled=true;
  const {data,error}=await sb.rpc('send_friend_request',{p_username:u});
@@ -2040,6 +2088,36 @@ function reelSwipe(box){
 
 /* ---------- Router ---------- */
 const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada'];
+/* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
+(function(){
+ let sx=0,sy=0,dx=0,t0=0,on=false,eng=false,pg=null,href=null,ind=null;
+ const W=()=>innerWidth;
+ function target(){const m=$('#main');if(m)return m;const a=$('#app');return a&&a.firstElementChild}
+ function backHref(){const b=document.querySelector('[data-swback]');if(b)return b.getAttribute('href');return null}
+ function blocked(el){for(let n=el;n&&n!==document.body;n=n.parentElement){
+   if(n.matches&&n.matches('input,textarea,select,iframe,video,canvas,[data-noswipe],.shelf,.reel,.reels,.pc-bg,.bk,.kplayer'))return true;
+   if(n.scrollWidth>n.clientWidth+2){const ox=getComputedStyle(n).overflowX;if((ox==='auto'||ox==='scroll')&&n.scrollLeft>0)return true}}
+  return false}
+ function reset(anim){if(!pg)return;const p=pg,i=ind;pg=null;ind=null;
+  if(anim){p.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';p.style.transform='translateX(0)';if(i){i.style.transition='opacity .2s,transform .2s';i.style.opacity='0';i.style.transform='scale(.6)'}
+   setTimeout(()=>{p.style.transition='';p.style.transform='';p.classList.remove('swpage');i&&i.remove()},230)}
+  else{p.style.transition='';p.style.transform='';p.classList.remove('swpage');i&&i.remove()}}
+ document.addEventListener('touchstart',e=>{on=false;eng=false;if(e.touches.length!==1||document.querySelector('.pc-bg'))return;
+  const t=e.touches[0];if(blocked(e.target))return;href=backHref();if(!href)return;
+  sx=t.clientX;sy=t.clientY;dx=0;t0=performance.now();on=true},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
+  if(!eng){if(Math.abs(my)>14&&Math.abs(my)>Math.abs(mx)){on=false;return}
+   if(mx>14&&mx>Math.abs(my)*1.6){eng=true;pg=target();if(!pg){on=false;return}pg.classList.add('swpage');pg.style.transition='none';
+    ind=document.createElement('span');ind.className='swbk';ind.innerHTML=ic('back',20);document.body.appendChild(ind)}else return}
+  e.preventDefault();dx=Math.max(0,mx-14);pg.style.transform=`translateX(${dx}px)`;
+  const pr=Math.min(1,dx/(W()*.5));ind.style.opacity=String(Math.min(1,pr*1.4));ind.style.transform=`scale(${.6+.4*pr})`;ind.classList.toggle('go',pr>=1)},{passive:false});
+ function end(){if(!on)return;on=false;if(!eng||!pg)return;const v=dx/Math.max(1,performance.now()-t0);
+  if(dx>W()*.5||(v>.65&&dx>W()*.22)){const p=pg,i=ind;pg=null;ind=null;
+   p.style.transition='transform .18s ease-in';p.style.transform=`translateX(${W()}px)`;if(i){i.style.transition='opacity .18s';i.style.opacity='0'}
+   setTimeout(()=>{i&&i.remove();location.hash=href;requestAnimationFrame(()=>{const n=target();if(n&&n!==p&&!reduceMo()){n.animate([{opacity:.4,transform:'translateX(-24px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'})}else if(n===p){p.style.transition='';p.style.transform='';p.classList.remove('swpage')}})},170)}
+  else reset(true)}
+ document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{on=false;reset(true)},{passive:true});
+})();
 function render(){
  if(!render.keep){const pc=document.querySelector('.pc-bg');if(pc){pc.remove();st.fr.card=null;document.removeEventListener('keydown',pcEsc)}}
  clearTimeout(cardSync.t);cardSync.t=setTimeout(cardSync,1500);
@@ -2089,12 +2167,13 @@ function refreshMini(){MIX=null;const first=REELS[0].id;for(let i=REELS.length-1
  if(REELS[0].id===first)REELS.push(REELS.shift());
  buildBox();initReels();const box=RBOX;if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
 document.addEventListener('click',e=>{
+ const pe=e.target.closest('[data-pweye]');if(pe){const i=$('#pw');if(i){const sh=i.type==='password';i.type=sh?'text':'password';pe.setAttribute('aria-pressed',sh);pe.setAttribute('aria-label',sh?'Hide password':'Show password');pe.style.color=sh?'var(--ink)':'';i.focus()}return}
  {const ak=e.target.closest('[data-asks]');if(ak){st.hsub=ak.dataset.asks;store.set('hsub',st.hsub)}}
  
  {const mb=e.target.closest('.msg[data-mid]');if(mb&&!e.target.closest('a')){st.ch.sel=st.ch.sel===mb.dataset.mid?null:mb.dataset.mid;chPaint();return}}
  const t=e.target.closest('button,a,input');if(!t)return;
  if(t.dataset.pcard){openPCard(t.dataset.pcard);return}
- if(t.dataset.untap){const u=t.dataset.untap;t.classList.remove('fx');void t.offsetWidth;t.classList.add('fx');setTimeout(()=>{t.classList.remove('fx');openPCard(u);const o=document.querySelector('.pc-bg');if(o)o.classList.add('spin')},300);return}
+ if(t.dataset.untap){const u=t.dataset.untap;t.classList.remove('fx');void t.offsetWidth;t.classList.add('fx');setTimeout(()=>{t.classList.remove('fx');openPCard(u);const o=document.querySelector('.pc-bg');if(o)o.classList.add('spin')},140);return}
  if(t.dataset.save){toggleSave(t);return}
  if(t.dataset.pz){const z=Math.max(1,Math.min(3,PDFV.zoom+(+t.dataset.pz)*.5));if(z!==PDFV.zoom){PDFV.zoom=z;const b=document.getElementById('pdfv');if(b)pdfDraw(b)}return}
  if(t.dataset.chk){st.ch={...st.ch,[t.dataset.chk]:+t.dataset.chi}}
@@ -2236,17 +2315,17 @@ document.addEventListener('submit',e=>{
   if(up&&!nm){er.textContent='Please enter your name.';$('#nm').focus();return}
   if(sb){if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';$('#em').focus();return}
    if(pw.length<6){er.textContent='Password needs at least 6 characters.';$('#pw').focus();return}
-   const btn=f.querySelector('button[type=submit]');btn.disabled=true;er.style.color='';er.textContent=up?'Creating your account…':'Signing in…';
+   const btn=f.querySelector('button[type=submit]'),bt=btn.innerHTML;btn.disabled=true;er.style.color='';er.textContent=up?'Creating your account…':'';if(!up)btn.innerHTML='<span class="spin" aria-hidden="true"></span> Signing in…';
    (async()=>{try{
     if(up){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm,class:'Class 10'},emailRedirectTo:SITE()}});if(error)throw error;
      if(!data.session){er.style.color='var(--ink)';er.textContent='Almost done! We sent a link to '+em+'. Open it to confirm your email, then you\'re in.';btn.disabled=false;return}
      await afterLogin(data.session.user)}
-    else{const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;await afterLogin(data.user)}
-   }catch(x){er.style.color='';er.textContent=niceErr(x);btn.disabled=false}})();return}
+    else{const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;er.textContent='';await afterLogin(data.user,'home',pwOk(btn))}
+   }catch(x){btn.innerHTML=bt;btn.disabled=false;const m=niceErr(x);if(!up&&/wrong email or password/i.test(m))pwBad('Wrong email or password. Try again.');else{er.style.color='';er.textContent=m}}})();return}
   if(!/^\S+@\S+\.\S+$/.test(em)&&!/^\d{10}$/.test(em.replace(/\D/g,''))){er.textContent='Enter a valid email or 10-digit phone number.';$('#em').focus();return}
   if(pw.length<6){er.textContent='Password needs at least 6 characters.';$('#pw').focus();return}
   if(!store.get('joined',null))store.set('joined',Date.now());
-  st.user={name:nm||st.user?.name||em.split('@')[0],email:em};store.set('user',st.user);go('home');toast(up?'Welcome to ExpoVidya!':'Welcome back!');
+  st.user={name:nm||st.user?.name||em.split('@')[0],email:em};store.set('user',st.user);(up?Promise.resolve():pwOk(f.querySelector('button[type=submit]'))).then(()=>{go('home');toast(up?'Welcome to ExpoVidya!':'Welcome back!')});
  }
  if(f.id==='ff'&&sb){const v=$('#fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){$('#fer').textContent='Enter the email you signed up with.';return}
   sb.auth.resetPasswordForEmail(v,{redirectTo:SITE()}).then(({error})=>{if(error){$('#fer').textContent=niceErr(error);return}toast('If that email has an account, a reset link is on its way.');go('signin')});return}
