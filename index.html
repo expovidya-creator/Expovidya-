@@ -141,6 +141,16 @@ button{cursor:pointer}
 .step::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--amber);color:var(--on);font:700 18px Poppins;display:grid;place-items:center}
 details{border-bottom:1px solid var(--line);padding:14px 0}
 summary{cursor:pointer;font-weight:600;min-height:32px;list-style-position:outside}
+.pyr{border:1px solid var(--line,rgba(0,0,0,.08));border-radius:16px;margin-bottom:12px;background:var(--soft);overflow:hidden}
+.pyr>summary,.pex>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pyr>summary::-webkit-details-marker,.pex>summary::-webkit-details-marker{display:none}
+.pyr>summary{min-height:56px;padding:0 16px}.pyr-t{font-family:Poppins,sans-serif;font-size:17px;font-weight:700;flex:1}
+.pyr-n{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--muted,#6B7280)}
+.pyr-c{width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s;flex:none;opacity:.7}
+details[open]>summary>.pyr-c{transform:rotate(-135deg) translate(-2px,-2px)}
+.pyr-b{padding:0 8px 8px}.pex{background:var(--card);border-radius:12px;padding:0 10px;margin-top:8px}
+.pex>summary{min-height:48px;font-size:15px}.pex>summary>span:first-child{flex:1}.pex .list{padding-bottom:12px}
+@media (prefers-reduced-motion:reduce){.pyr-c{transition:none}}
 details p{margin-top:8px;color:var(--muted)}
 footer{background:var(--off);color:var(--muted);border-top:1px solid var(--line);padding:36px max(5vw,16px)}
 footer a{color:var(--ink)}
@@ -591,18 +601,27 @@ const SUB={
   videos:['Vasco da Gama\'s voyage on a moving map','From trading post to fort: a story in 3D','The Carnatic Wars in two minutes'],
   quiz:[['In which year did Vasco da Gama reach Calicut?',['1492','1498','1510','1600'],1],['Who founded the Indian National Congress in 1885?',['A. O. Hume','Lord Curzon','Dadabhai Naoroji','Bal Gangadhar Tilak'],0],['Which is the largest state of India by area?',['Madhya Pradesh','Maharashtra','Uttar Pradesh','Rajasthan'],3],['Black soil is best suited for growing…',['Tea','Cotton','Rice','Coffee'],1],['In which year was the Reserve Bank of India set up?',['1935','1947','1950','1969'],0]]}
 };
-// SSLC March/April 2025 Exam 1 question papers (PDFs in downloads/papers/2025). v A = fresh students, B/B-1 = repeaters.
+// SSLC previous-year question papers (PDFs in downloads/papers/<year>/). Newest year first; e = exam number (1 = March/April, 2 = May).
+// f is the id used for #read-paper-<f> and Saved; 2025 ids are kept as they were so old Saved items still open.
+const PAPER_EXAM={1:'March/April',2:'May'};
 const PAPERS=[
- {s:'Science',k:'science',c:'83-E',v:'A',who:'All students',d:'2 Apr 2025',m:80,f:'Science-83E-A'},
- {s:'Maths',k:'maths',c:'81-E',v:'A',who:'Fresh students',d:'24 Mar 2025',m:80,f:'Maths-81E-A'},
- {s:'Maths',k:'maths',c:'81-E',v:'B',who:'Repeaters',d:'24 Mar 2025',m:80,f:'Maths-81E-B'},
- {s:'Social Science',k:'social',c:'85-E',v:'A',who:'Fresh students',d:'29 Mar 2025',m:80,f:'Social-Science-85E-A'},
- {s:'Social Science',k:'social',c:'85-E',v:'B',who:'Repeaters',d:'29 Mar 2025',m:80,f:'Social-Science-85E-B'},
- {s:'English (2nd language)',k:'english',c:'31-E',v:'A',who:'All students',d:'26 Mar 2025',m:80,f:'English-31E-A'},
- {s:'Kannada (1st language)',k:'kannada',c:'01-K',v:'A',who:'Fresh students',d:'21 Mar 2025',m:100,f:'Kannada-01K-A'},
- {s:'Kannada (1st language)',k:'kannada',c:'01-K',v:'B',who:'Repeaters',d:'21 Mar 2025',m:100,f:'Kannada-01K-B'},
- {s:'Kannada (1st language)',k:'kannada',c:'01-K',v:'B-1',who:'Repeaters',d:'21 Mar 2025',m:100,f:'Kannada-01K-B1'}
-].map(p=>({...p,y:'2025',url:'downloads/papers/2025/SSLC-2025-Exam1-'+p.f+'.pdf'}));
+ {y:'2026',e:1,s:'Kannada (1st language)',k:'kannada',c:'01-K',d:'18 Mar 2026',m:100,n:'Kannada-01K-A'},
+ {y:'2026',e:1,s:'Science',k:'science',c:'83-E',d:'23 Mar 2026',m:80,n:'Science-83E-A'},
+ {y:'2026',e:1,s:'English (2nd language)',k:'english',c:'31-E',d:'25 Mar 2026',m:80,n:'English-31E-A'},
+ {y:'2026',e:1,s:'Maths',k:'maths',c:'81-E',d:'28 Mar 2026',m:80,n:'Maths-81E-A'},
+ {y:'2026',e:1,s:'Hindi (3rd language, NCERT)',k:'hindi',c:'60-H',d:'30 Mar 2026',m:80,n:'Hindi-60H-A'},
+ {y:'2026',e:1,s:'Social Science',k:'social',c:'85-E',d:'2 Apr 2026',m:80,n:'Social-Science-85E-A'},
+ {y:'2026',e:2,s:'Kannada (1st language)',k:'kannada',c:'01-K',d:'18 May 2026',m:100,n:'Kannada-01K-A'},
+ {y:'2026',e:2,s:'Science',k:'science',c:'83-E',d:'19 May 2026',m:80,n:'Science-83E-A'},
+ {y:'2026',e:2,s:'Maths',k:'maths',c:'81-E',d:'21 May 2026',m:80,n:'Maths-81E-A'},
+ {y:'2026',e:2,s:'Social Science',k:'social',c:'85-E',d:'23 May 2026',m:80,n:'Social-Science-85E-A'},
+ {y:'2025',e:1,s:'Kannada (1st language)',k:'kannada',c:'01-K',d:'21 Mar 2025',m:100,n:'Kannada-01K-A'},
+ {y:'2025',e:1,s:'Maths',k:'maths',c:'81-E',d:'24 Mar 2025',m:80,n:'Maths-81E-A'},
+ {y:'2025',e:1,s:'English (2nd language)',k:'english',c:'31-E',d:'26 Mar 2025',m:80,n:'English-31E-A'},
+ {y:'2025',e:1,s:'Social Science',k:'social',c:'85-E',d:'29 Mar 2025',m:80,n:'Social-Science-85E-A'},
+ {y:'2025',e:1,s:'Science',k:'science',c:'83-E',d:'2 Apr 2025',m:80,n:'Science-83E-A'}
+].map(p=>({...p,v:'A',f:p.y==='2025'?p.n:p.y+'-E'+p.e+'-'+p.n,url:'downloads/papers/'+p.y+'/SSLC-'+p.y+'-Exam'+p.e+'-'+p.n+'.pdf'}));
+const PAPOPEN={};
 const GAMES={
  science:{title:'Label diagrams, balance equations, speed quiz',hint:'Match each part of the eye with what it does.',pairs:[['Cornea','Clear front layer'],['Iris','Controls pupil size'],['Lens','Focuses light'],['Retina','Screen where image forms'],['Pupil','Opening for light'],['Optic nerve','Carries signal to brain']]},
  maths:{title:'Formula match',hint:'Match each idea with its formula or value.',pairs:[['Area of a circle','πr²'],['nth term of an AP','a + (n − 1)d'],['sin 30°','1/2'],['tan 45°','1'],['Roots of ax² + bx + c = 0','(−b ± √D) / 2a'],['HCF × LCM','Product of the two numbers']]},
@@ -790,7 +809,7 @@ function home(){
  ${remCard()}
  <div class="grid g2">
   <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
-  <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Previous year papers</h2><a href="#papers" class="small" style="font-weight:600">See all</a></div><div class="list">${PAPERS.filter(p=>p.v==='A').slice(0,3).map(p=>`<a href="#papers"><span><strong>${p.s}</strong> · ${p.y}</span><span class="tiny muted">Question paper</span></a>`).join('')}</div></section>
+  <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Previous year papers</h2><a href="#papers" class="small" style="font-weight:600">See all</a></div><div class="list">${PAPERS.slice(0,3).map(p=>`<a href="#read-paper-${p.f}"><span><strong>${p.s}</strong> · ${p.y} Exam ${p.e}</span><span class="tiny muted">Question paper</span></a>`).join('')}</div></section>
  </div>`);
 }
 /* ---------- Today's plan (editable) + reminders with Google Calendar ---------- */
@@ -884,7 +903,7 @@ function savedInfo(k){const i=k.indexOf('-'),ty=k.slice(0,i),id=k.slice(i+1);
  const chIdx=(ids,x)=>{const e=Object.entries(ids).find(([,v])=>v===x);return e?+e[0]:-1};
  if(ty==='sci'&&SCI.pdf[id]){const c=chIdx(SCI.ids,id);return c>=0?{t:SUB.science.chapters[c],s:'Science · Chapter '+(c+1),pdf:sciPdf(id),k:'science',c,col:SCOL('science'),back:'science'}:{t:SCI_PART[id]||'Science notes',s:'Science · PDF',pdf:sciPdf(id),col:SCOL('science'),back:'science'}}
  if(ty==='soc'&&SOC.pdf[id]){const c=chIdx(SOC.ids,id);return c>=0?{t:SUB.social.chapters[c],s:'Social Science · Chapter '+(c+1),pdf:socPdf(id),k:'social',c,col:SCOL('social'),back:'social'}:{t:SOC_PART[id]||'Social Science notes',s:'Social Science · PDF',pdf:socPdf(id),col:SCOL('social'),back:'social'}}
- if(ty==='paper'){const p=PAPERS.find(p=>p.f===id);if(p)return{t:p.s+' · Version '+p.v,s:'SSLC '+p.y+' Exam 1 question paper · '+p.m+' marks',pdf:p.url,col:SCOL(p.k),back:'papers'}}
+ if(ty==='paper'){const p=PAPERS.find(p=>p.f===id);if(p)return{t:p.s+' · SSLC '+p.y+' Exam '+p.e,s:'Question paper · '+p.d+' · '+p.m+' marks',pdf:p.url,col:SCOL(p.k),back:'papers'}}
  if(ty==='kan'){const l=KAN.find(l=>l.id===id);if(l)return{t:l.title,s:'Kannada audio · '+l.en,href:'#kannada-'+l.id,col:'#7B5EA7',back:'kannada',kn:1}}
  return null}
 function toggleSave(b){const k=b.dataset.save,I=savedInfo(k);if(!I)return;
@@ -1098,12 +1117,16 @@ function initKan(){
  sk.addEventListener('input',()=>{seeking=true;cur.textContent=kFmt(sk.value)});sk.addEventListener('change',()=>{a.currentTime=+sk.value;seeking=false});
 }
 function papers(){
- const subs=[...new Set(PAPERS.map(p=>p.s))];
  const pb='min-height:40px;padding:0 12px;font-size:13px';
+ const years=[...new Set(PAPERS.map(p=>p.y))];
+ const row=p=>`<div class="li" style="background:var(--card)"><span style="min-width:0;display:flex;gap:10px;align-items:flex-start"><span class="dotc" style="background:${SCOL(p.k)};flex:none;margin-top:6px"></span><span style="min-width:0"><strong>${esc(p.s)}</strong><span class="tiny muted" style="display:block">Code ${p.c} · ${p.d} · ${p.m} marks</span></span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="#read-paper-${p.f}" style="${pb}">Open</a>${saveBtn('paper-'+p.f,'Save','b-ghost',true)}</span></div>`;
+ const isOpen=(k,def)=>k in PAPOPEN?PAPOPEN[k]:def;
  return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board · SSLC</span><h1>Previous year papers</h1></div></div>
- <section class="card"><h2 style="font-size:18px;margin-bottom:4px">2025 · Exam 1 (March/April)</h2><p class="muted small" style="margin-bottom:14px">Real board question papers. <strong>Version A</strong> is for fresh students, <strong>B</strong> for repeaters. Open one to practise, or Save it to find it in Profile → Saved. Step-by-step solutions are coming soon.</p>
- ${subs.map(sb=>{const ps=PAPERS.filter(p=>p.s===sb);return `<div style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px"><span class="dotc" style="background:${SCOL(ps[0].k)};flex:none"></span>${esc(sb)} <span class="tiny muted" style="font-weight:500">Code ${ps[0].c}</span></h3><div class="list">${ps.map(p=>`<div class="li" style="background:var(--card)"><span style="min-width:0"><strong>Version ${p.v}</strong> · ${p.who}<span class="tiny muted" style="display:block">${p.d} · ${p.m} marks</span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="#read-paper-${p.f}" style="${pb}">Open paper</a>${saveBtn('paper-'+p.f,'Save','b-ghost',true)}</span></div>`).join('')}</div></div>`}).join('')}
- <p class="tiny muted">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC 2025 Exam 1.</p></section>`);
+ <section class="card"><p class="muted small" style="margin-bottom:14px">Real KSEAB board question papers, arranged year by year. Tap a year to open it, then pick Exam 1 (March/April) or Exam 2 (May). Save a paper to find it in Profile → Saved. Step-by-step solutions are coming soon.</p>
+ ${years.map((y,yi)=>{const yp=PAPERS.filter(p=>p.y===y),exs=[...new Set(yp.map(p=>p.e))];return `<details class="pyr" data-pk="y${y}"${isOpen('y'+y,yi===0)?' open':''}><summary><span class="pyr-t">SSLC ${y}</span><span class="pyr-n">${yp.length} paper${yp.length>1?'s':''}</span><span class="pyr-c" aria-hidden="true"></span></summary><div class="pyr-b">
+ ${exs.map(e=>{const ep=yp.filter(p=>p.e===e);return `<details class="pex" data-pk="y${y}e${e}"${isOpen('y'+y+'e'+e,true)?' open':''}><summary><span><strong>Exam ${e}</strong> <span class="muted">· ${PAPER_EXAM[e]||''} ${y}</span></span><span class="pyr-n">${ep.length}</span><span class="pyr-c" aria-hidden="true"></span></summary><div class="list">${ep.map(row).join('')}</div></details>`}).join('')}
+ </div></details>`}).join('')}
+ <p class="tiny muted" style="margin-top:12px">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC question papers.</p></section>`);
 }
 function stream(){
  return shell('stream',`<div class="top"><div><span class="muted small">After Class 10</span><h1>Stream guide</h1></div></div>
@@ -1730,7 +1753,7 @@ const SHELF=[
  {k:'papers',title:'Previous papers',sub:'2025 board papers',col:'#4F5666',href:'#papers'}
 ];
 st.sIdx=st.sIdx||0;
-const shelfIndex=it=>it.soon?['Coming soon']:it.k==='kannada'?KAN.map(l=>l.title+' (audio)').concat(['More lessons coming soon']):it.k==='papers'?[...new Set(PAPERS.map(p=>p.s+' · '+p.y))]:SUB[it.k].chapters;
+const shelfIndex=it=>it.soon?['Coming soon']:it.k==='kannada'?KAN.map(l=>l.title+' (audio)').concat(['More lessons coming soon']):it.k==='papers'?[...new Set(PAPERS.map(p=>'SSLC '+p.y+' · Exam '+p.e))].map(x=>x+' ('+PAPERS.filter(p=>'SSLC '+p.y+' · Exam '+p.e===x).length+' papers)'):SUB[it.k].chapters;
 function subjects(){
  return shell('subjects',`<div class="top"><div><span class="muted small">Class 10</span><h1>My subjects</h1></div><div class="row" style="gap:8px"><button class="thm" data-ssearch aria-label="Search topics" aria-expanded="false">${ic('search',20)}</button><a class="btn b-navy askq" href="#help">${ic('help',20)} Ask question</a></div></div>
  <div id="ssearch" hidden class="card" style="padding:16px"><label style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;height:52px">${ic('search',18)}<input id="sq" type="search" placeholder="Search a chapter, topic or question" aria-label="Search a chapter, topic or question" autocomplete="off" style="border:0;outline:0;background:transparent;flex:1;font-size:16px;height:100%"></label>
@@ -1823,7 +1846,7 @@ function buildSearch(){
   S.videos.forEach(v=>L.push({k,t:v,kind:'Video · coming soon',href:k+'-videos'}));
  });
  KAN.forEach(l=>L.push({k:'kannada',t:l.title+' '+l.en,kind:'Audio lesson',href:'kannada-'+l.id}));
- PAPERS.forEach(p=>L.push({k:'papers',t:p.s+' question paper '+p.y+' (version '+p.v+')',kind:'Previous paper',href:'papers'}));
+ PAPERS.forEach(p=>L.push({k:'papers',t:p.s+' question paper '+p.y+' Exam '+p.e,kind:'Previous paper',href:'read-paper-'+p.f}));
  return L;
 }
 const SCOL=k=>({science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E',kannada:'#7B5EA7'})[k]||'#4F5666';
@@ -2118,6 +2141,7 @@ const APP=['home','subjects','mini','friends','notifications','papers','stream',
   else reset(true)}
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{on=false;reset(true)},{passive:true});
 })();
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pk)PAPOPEN[d.dataset.pk]=d.open},true);
 function render(){
  if(!render.keep){const pc=document.querySelector('.pc-bg');if(pc){pc.remove();st.fr.card=null;document.removeEventListener('keydown',pcEsc)}}
  clearTimeout(cardSync.t);cardSync.t=setTimeout(cardSync,1500);
