@@ -498,6 +498,41 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .inst-steps li::before{content:counter(is);flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--on);display:grid;place-items:center;font:600 14px Poppins,sans-serif}
 .ev-can-install .inst-why{display:none}
 @media (prefers-reduced-motion:reduce){.evi,.evi-bar{animation:none;transition:none}}
+/* Mini share sheet + shared video cards + watch page (15 Dec 2026) */
+.shs-bg{position:fixed;inset:0;z-index:95;background:rgba(10,10,12,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s}
+.shs-bg.on{background:rgba(10,10,12,.55)}
+.shs{width:100%;max-width:560px;height:min(58vh,560px);min-height:360px;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:6px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.shs-bg.on .shs{transform:none}
+.shs-grab{display:flex;justify-content:center;padding:8px 0 2px;cursor:grab;touch-action:none}.shs-grab i{width:42px;height:5px;border-radius:5px;background:var(--line)}
+.shs-head{display:flex;align-items:center;justify-content:space-between;touch-action:none}.shs-head strong{font:600 18px Poppins,Inter,sans-serif}
+.shs-x{background:var(--soft);border:0;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.shs-vid{display:flex;gap:12px;align-items:center;background:var(--off);border-radius:14px;padding:8px}.shs-vid .tiny{display:block}
+.shs-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.vth{flex:none;width:46px;height:64px;border-radius:10px;background:#222 center/cover no-repeat;display:grid;place-items:center}.vth svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.vth.big{width:100%;height:150px;margin-bottom:8px}
+.shs-q{min-height:42px}
+.shs-fr{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 6px;align-content:start;padding:4px 2px;overscroll-behavior:contain}
+.shs-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;font:inherit}
+.shs-av{position:relative;display:block;border-radius:50%;padding:3px;border:2px solid transparent;transition:border-color .15s,transform .15s}
+.shs-av .av{width:54px;height:54px;font-size:20px}
+.shs-av i{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#1F9D7A;border:2px solid var(--card);display:none;place-items:center}
+.shs-f.on .shs-av{border-color:#1F9D7A;transform:scale(.94)}.shs-f.on .shs-av i,.shs-f.done .shs-av i{display:grid}
+.shs-f.done{opacity:.6;cursor:default}.shs-f.done .shs-av i{background:var(--muted)}
+.shs-n{font-size:12.5px;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shs-empty{grid-column:1/-1;text-align:center;padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.shs-send{display:flex;gap:8px;animation:pcin .2s}.shs-send[hidden]{display:none}.shs-send .in{flex:1;min-height:44px}
+.shs-apps{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px}
+.shs-apps button{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px Inter,sans-serif;cursor:pointer;min-width:72px}
+.shs-apps button span{width:46px;height:46px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+body.shs-open{overflow:hidden}
+@keyframes pcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vcard{display:block;min-width:200px}.vcard .vth.big{height:170px;border-radius:12px}
+.wcard{max-width:520px;margin:0 auto}
+.wv{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:9/16;max-height:72vh;border-radius:16px;overflow:hidden;background:#000}
+.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wreel{background:linear-gradient(160deg,var(--b1),var(--b2))}.wreel svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.wcaps{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:15px;line-height:1.45}.wcaps p{margin:6px 0}
+@media (prefers-reduced-motion:reduce){.shs,.shs-bg{transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -637,7 +672,10 @@ const I={down:'<path d="m6 9 6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',edi
  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>'
 };
 const ic=(n,s=22,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -861,7 +899,7 @@ const NAV=[['home','Home','home'],['subjects','My subjects','book'],['mini','Min
 const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['profile','Profile','user']];
 function shell(active,body){
  return `<div class="app"><aside class="side"><a href="#home" style="text-decoration:none;padding:0 8px">${logo(true,32)}</a>
-  <nav class="nav" aria-label="Main">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${ic(n[2],20)}${n[1]}${n[0]==='notifications'&&notifCount()?`<span class="badge">${notifCount()}</span>`:''}${n[0]==='stream'?'<span class="soon">Soon</span>':''}</a>`).join('')}</nav>
+  <nav class="nav" aria-label="Main">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${ic(n[2],20)}${n[1]}${n[0]==='notifications'&&notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a>`).join('')}</nav>
   ${examCard()}
   <button class="btn b-ghost" data-tt>${ic(isDark()?'sun':'moon',18)} Dark mode: ${isDark()?'On':'Off'}</button>
   <a href="#logout" class="btn b-ghost">${ic('out',18)} Log out</a></aside>
@@ -1126,6 +1164,7 @@ function sciGamesView(){return `<section class="card" style="padding:0;overflow:
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
  if(d.ev==='maths-h'){const f=document.getElementById('mlf');if(f){const h=Math.max(600,Math.ceil(d.h)+4);f.style.height=h+'px';const m=f.src.match(/ch=(\d+)/),sol=/v=sol/.test(f.src);if(m)matView.h[(+m[1]-1)+(sol?'s':'l')]=h}}
  if(d.ev==='maths-ch'&&typeof d.ch==='number'){st.ch={...st.ch,maths:Math.max(0,Math.min(13,d.ch))};const h='maths-'+(d.v==='sol'?'summary':'notes');if(location.hash.slice(1)===h)rerender();else location.hash=h;window.scrollTo(0,0)}
+ if(d.ev==='stream-res'&&d.ch){store.set('streamRes',{ch:String(d.ch).slice(0,2),name:String(d.name||'').slice(0,40),top:(d.top||[]).slice(0,3),games:d.games||{},lang:d.lang==='kn'?'kn':'en',at:+d.at||Date.now()});logAct('stream','Stream guide: you are '+String(d.name||'')+(d.top&&d.top[0]?' · best match '+d.top[0].n:''));return}
  if(d.ev==='sci-games-h'){sciGamesView.h=Math.max(600,Math.ceil(d.h)+8);const f=document.getElementById('sgf');if(f)f.style.height=sciGamesView.h+'px'}
  if(d.ev==='sci-game'){logAct('game',d.text);try{store.set('sci-games',JSON.parse(localStorage.getItem('ev-sci-games')))}catch(_){}}});
 function gameView(k){
@@ -1221,15 +1260,14 @@ function papers(){
  </div></details>`}).join('')}
  <p class="tiny muted" style="margin-top:12px">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC question papers.</p></section>`);
 }
-function stream(){
- return shell('stream',`<div class="top"><div><span class="muted small">After Class 10</span><h1>Stream guide</h1></div></div>
- <section class="card" style="text-align:center;padding:36px 22px">
-  <div style="display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--soft);margin-bottom:14px">${ic('compass',30)}</div>
-  <div><span class="pill" style="background:var(--cream);color:var(--creamink)">Coming soon</span></div>
-  <h2 style="font-size:22px;margin:12px 0 8px">Science, Commerce or Arts?</h2>
-  <p class="muted" style="max-width:46ch;margin:0 auto 18px">A guide and a short quiz to help you choose your stream after Class 10 are on the way.</p>
-  <div class="row" style="justify-content:center"><a class="btn b-navy" href="#subjects">Go to My subjects</a><a class="btn b-ghost" href="#home">Home</a></div>
- </section>`);
+/* Stream guide (15 Dec 2026): stream-guide.html in a full-height frame. Kannada / English, read aloud, quiz, "Try a day" games,
+   character card, best streams, path map, compare, myths. It gets the student's real test levels (1–5) and sends the result back to save. */
+function subjLv(k){const h=(st.sqd[k]&&st.sqd[k].h)||[];if(!h.length)return 0;const cs=[...new Set(h.map(x=>x.c))];
+ const av=cs.map(c=>{const l=h.filter(x=>x.c===c).slice(-3);return l.reduce((a,x)=>a+sqPct(x),0)/l.length});return sqLevel(Math.round(av.reduce((a,b)=>a+b,0)/av.length)).n}
+function stream(){const q=`t=${isDark()?'dark':'light'}&sci=${subjLv('science')}&mat=${subjLv('maths')}&soc=${subjLv('social')}`,r=store.get('streamRes',null);
+ return shell('stream',`<div class="top"><div><span class="muted small">After Class 10</span><h1>Stream guide</h1></div>${r?`<span class="pill" style="background:var(--soft)">Last result: ${esc(r.name)}</span>`:''}</div>
+ <section class="card" style="padding:0;overflow:hidden"><iframe id="sgd" src="stream-guide.html?${q}" title="Stream guide" allow="web-share" style="display:block;width:100%;height:calc(100dvh - 190px);min-height:560px;border:0"></iframe></section>
+ <p class="tiny muted">A guide to start a conversation with your parents and teachers, not a final decision. Your result is saved to your account.</p>`);
 }
 /* ---------- In-app PDF reader (pdf.js 6, vendor/pdfjs, Apache-2.0). Pages draw on canvases; nothing is downloaded to the phone. ---------- */
 let PDFV={doc:null,key:'',zoom:1,obs:null};
@@ -1438,7 +1476,7 @@ function profOverview(P){
   ${stat(fmtMins(studyMins(st.log)),'Study time (estimated)',PC.plum,'timer')}
  </div>
  <section class="card"><h2 style="font-size:20px;margin-bottom:16px">Subjects</h2><div class="grid g3 profsubs">${Object.keys(SUB).map(k=>{const p=cprog(d,k),t=st.tests[k];return `<a href="#${k}" class="psub" style="--c:${SUBC[k]};text-decoration:none"><div style="color:var(--ink)">${ring(p,SUBC[k],96)}</div><div><h3 style="font-size:17px">${SUB[k].name}</h3><p class="small muted">Best test: ${t?t.best+'/5':'not taken'}</p></div></a>`}).join('')}</div></section>
- <a href="#stream" class="card row between" style="text-decoration:none;gap:14px;flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:14px"><span class="pic" style="background:#2C7361">${ic('compass',22,'#fff')}</span><span><strong style="display:block">Which stream suits you?</strong><span class="small muted">Science, Commerce or Arts after Class 10</span></span></span><span class="soon">Soon</span></a>
+ <a href="#stream" class="card row between" style="text-decoration:none;gap:14px;flex-wrap:nowrap"><span class="row" style="flex-wrap:nowrap;gap:14px"><span class="pic" style="background:#2C7361">${ic('compass',22,'#fff')}</span><span><strong style="display:block">Which stream suits you?</strong><span class="small muted">Play the game · Kannada or English</span></span></span><span class="muted">›</span></a>
  ${achSection()}`;
 }
 function profGoals(P){
@@ -1500,7 +1538,7 @@ async function frLoad(force){if(!sb||!sbUid||st.fr.busy||st.fr.ok===false)return
  try{const {data,error}=await sb.rpc('my_friends');st.fr.at=Date.now();if(error){if(frMissing(error))st.fr.ok=false;return}
   st.fr.ok=true;st.fr.list=data||[];await chLoadMeta();
   st.reqs=st.fr.list.filter(x=>x.link==='received').map(x=>({id:'r'+x.request_id,rid:x.request_id,name:x.name||x.username,username:x.username,hue:hueOf(x.username),note:'@'+x.username}));
-  const nc=notifCount(),busy=/^#chat-/.test(location.hash)||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(/^#(friends|notifications|profile|profile-friends)$/.test(location.hash)&&!busy&&!document.querySelector('.pc-bg'))rerender();else if(nc!==st.lastNc&&!busy)rerender();st.lastNc=nc}
+  const nc=notifCount(),busy=/^#(chat-|stream$)/.test(location.hash)||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');if(/^#(friends|notifications|profile|profile-friends)$/.test(location.hash)&&!busy&&!document.querySelector('.pc-bg'))rerender();else if(nc!==st.lastNc&&!busy)rerender();st.lastNc=nc}
  finally{st.fr.busy=false}}
 /* Every account gets a unique username in the database. An account without one claims its current one, or a free variant. */
 async function ensureUsername(){if(!sb||!sbUid)return;
@@ -1531,10 +1569,12 @@ function chBox(id,name){const msgs=chMsgs(id),sel=st.ch.sel;
  if(!msgs.length)return `<span class="sysmsg">${st.ch.u!==id&&chLive()&&st.ch.ok!==false?'Loading messages…':'Say hi to '+esc(name)+'!'}</span>`;
  return msgs.map(m=>{if(m.sys)return `<span class="sysmsg">${esc(m.t)}</span>`;
   const on=sel&&sel===m.id&&!m.del;
-  const b=`<div class="msg ${m.f}${on?' sel':''}${m.del?' del':''}" ${m.id&&!m.del?`data-mid="${m.id}" role="button" tabindex="0" aria-label="Message options"`:''}>${m.del?esc(delTxt(m)):m.note?`<span>${m.f==='me'?'You shared notes':'Shared notes'}</span><a class="ncard" href="#${esc(m.note.href)}"><strong>${esc(m.note.title)}</strong><span class="tiny muted" style="display:block">Tap to open</span></a>${m.t?`<span style="display:block;margin-top:6px">${esc(m.t)}</span>`:''}`:esc(m.t)}<span class="tm">${clock(m.at)}</span></div>`;
+  const b=`<div class="msg ${m.f}${on?' sel':''}${m.del?' del':''}" ${m.id&&!m.del?`data-mid="${m.id}" role="button" tabindex="0" aria-label="Message options"`:''}>${m.del?esc(delTxt(m)):m.note&&/^watch-/.test(m.note.href||'')?vidMsg(m):m.note?`<span>${m.f==='me'?'You shared notes':'Shared notes'}</span><a class="ncard" href="#${esc(m.note.href)}"><strong>${esc(m.note.title)}</strong><span class="tiny muted" style="display:block">Tap to open</span></a>${m.t?`<span style="display:block;margin-top:6px">${esc(m.t)}</span>`:''}`:esc(m.t)}<span class="tm">${clock(m.at)}</span></div>`;
   if(!on)return b;
   const live=!String(m.id).startsWith('l');
   return b+`<div class="mact ${m.f}"><button class="btn b-ghost" data-mdel="${m.id}" data-sure="0" style="color:#C2402A">${ic('trash',16)} ${m.f==='me'&&live?'Delete for everyone':'Delete for me'}</button>${m.f==='them'&&live?`<button class="btn b-ghost" data-mrep="${m.id}">Report</button>`:''}<button class="btn b-ghost" data-mclose>Cancel</button></div>`}).join('')}
+function vidMsg(m){const id=m.note.href.slice(6),v=vidInfo(id)||{id,title:m.note.title,bg:['#2A2D33','#6B7280']};
+ return `<span>${m.f==='me'?'You shared a video':'Shared a video'}</span><a class="ncard vcard" href="#watch-${esc(id)}">${vThumb(v,'big')}<strong>${esc(m.note.title||v.title)}</strong><span class="tiny muted" style="display:block">Tap to watch</span></a>${m.t&&m.t!==VMARK?`<span style="display:block;margin-top:6px">${esc(m.t)}</span>`:''}`}
 function blockLocal(u){const f=fr(u);if(!f)return;st.friends=st.friends.filter(x=>x!==f);st.blocked.push({id:f.id,name:f.name,hue:f.hue,note:f.note,on:f.on});delete st.chats[f.id];saveFr();toast(f.name+' is blocked.');go('friends')}
 function chPaint(){const cb=document.getElementById('cb'),id=location.hash.slice(6);if(!cb)return;const near=cb.scrollHeight-cb.scrollTop-cb.clientHeight<80;
  const f=chFriend(id);cb.innerHTML=chBox(id,f?f.name:'');if(near||st.ch.stick){cb.scrollTop=cb.scrollHeight;st.ch.stick=false}}
@@ -2202,6 +2242,81 @@ function reelSwipe(box){
   if(box._anim||quick||Math.abs(e.deltaY)<4)return;reelGo(box,reelIdx(box)+(e.deltaY>0?1:-1))},{passive:false});
 }
 
+
+/* ---------- Share a Mini video (15 Dec 2026) ----------
+   Share button → a sheet slides up over the bottom half: pick friends (tap their photos), add a message if you like, Send.
+   The friend gets it in chat as a video card; tapping it opens #watch-<id>. Other apps: WhatsApp, Copy link, More (phone share menu).
+   Uses the existing send_message note card (title + href), so no database change is needed. */
+const VMARK='🎬 Shared a video';
+function vidInfo(id){id=String(id||'');
+ if(id.startsWith('yt-')){const yid=id.slice(3),v=YTV.find(x=>x.id===yid)||{id:yid,title:'ExpoVidya video'};
+  return {id,yt:yid,title:v.title||'ExpoVidya video',thumb:`https://i.ytimg.com/vi/${encodeURIComponent(yid)}/hqdefault.jpg`,link:ytLink(v)}}
+ const r=REELS.find(x=>x.id===id);if(!r)return null;
+ return {id,reel:r,title:r.title,bg:r.bg,link:location.origin+location.pathname+'#watch-'+id}}
+const vThumb=(v,cls='')=>v.yt?`<span class="vth ${cls}" style="background-image:url('${esc(v.thumb)}')">${ic('play',22,'#fff')}</span>`:`<span class="vth ${cls}" style="background:linear-gradient(160deg,${v.bg[0]},${v.bg[1]})">${ic('play',22,'#fff')}</span>`;
+function shareFriends(){if(chLive())return myFriends().map(x=>({u:x.username,name:x.name||x.username,hue:hueOf(x.username),username:x.username,live:1}));
+ return (st.friends||[]).map(f=>({u:f.id,name:f.name,hue:f.hue}))}
+let SH=null;
+function openShare(id){const v=vidInfo(id);if(!v)return;closeShare(true);
+ if(chLive()&&!st.fr.at)frLoad(true).then(()=>{if(SH&&SH.v.id===id)shPaint()});
+ SH={v,sel:new Set(),q:'',sent:new Set()};
+ const bg=document.createElement('div');bg.className='shs-bg';bg.innerHTML=`<div class="shs" role="dialog" aria-modal="true" aria-label="Share video">
+  <div class="shs-grab" data-shgrab><i></i></div>
+  <div class="shs-head"><strong>Share</strong><button class="shs-x" data-shclose aria-label="Close">${ic('x',20)}</button></div>
+  <div class="shs-vid">${vThumb(v)}<span style="min-width:0"><strong class="shs-t">${esc(v.title)}</strong><span class="tiny muted">${v.yt?'ExpoVidya · YouTube':'ExpoVidya mini lesson'}</span></span></div>
+  <input class="in shs-q" id="shq" placeholder="Search friends" autocomplete="off" aria-label="Search friends">
+  <div class="shs-fr" id="shfr"></div>
+  <div class="shs-send" id="shsend" hidden><input class="in" id="shmsg" placeholder="Write a message (optional)" maxlength="300" autocomplete="off" aria-label="Message"><button class="btn b-navy" data-shsend>Send</button></div>
+  <div class="shs-apps"><button data-shapp="wa"><span style="background:#25D366">${ic('send',20,'#fff')}</span>WhatsApp</button><button data-shapp="copy"><span>${ic('link',20)}</span>Copy link</button><button data-shapp="more"><span>${ic('share',20)}</span>More apps</button></div>
+ </div>`;
+ document.body.appendChild(bg);document.body.classList.add('shs-open');shPaint();
+ requestAnimationFrame(()=>bg.classList.add('on'));
+ bg.addEventListener('click',e=>{if(e.target===bg)closeShare()});
+ bg.querySelector('#shq').addEventListener('input',e=>{SH.q=e.target.value.trim().toLowerCase();shPaint()});
+ bg.querySelector('#shmsg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();shSend()}});
+ shDrag(bg.querySelector('.shs'));document.addEventListener('keydown',shEsc)}
+function shEsc(e){if(e.key==='Escape')closeShare()}
+function closeShare(now){const bg=document.querySelector('.shs-bg');document.removeEventListener('keydown',shEsc);document.body.classList.remove('shs-open');SH=null;if(!bg)return;
+ if(now||reduceMo()){bg.remove();return}bg.classList.remove('on');setTimeout(()=>bg.remove(),260)}
+function shPaint(){const box=document.getElementById('shfr');if(!box||!SH)return;
+ const all=shareFriends(),list=SH.q?all.filter(f=>(f.name+' '+(f.username||'')).toLowerCase().includes(SH.q)):all;
+ box.innerHTML=!all.length?`<div class="shs-empty"><p class="small muted">Add friends to share videos with them.</p><a class="btn b-ghost" href="#friends" data-shclose>Find friends</a></div>`:
+  !list.length?`<p class="small muted shs-empty">No friend called “${esc(SH.q)}”.</p>`:
+  list.map(f=>{const on=SH.sel.has(f.u),done=SH.sent.has(f.u);return `<button class="shs-f${on?' on':''}${done?' done':''}" data-shf="${esc(f.u)}" aria-pressed="${on}" ${done?'disabled':''}><span class="shs-av">${av(f)}<i>${ic(done?'check':'check',14,'#fff')}</i></span><span class="shs-n">${esc(f.name.split(' ')[0])}</span>${done?'<span class="tiny muted">Sent</span>':''}</button>`}).join('');
+ const sb2=document.getElementById('shsend');if(sb2){sb2.hidden=!SH.sel.size;const b=sb2.querySelector('[data-shsend]');b.textContent=SH.sel.size>1?`Send to ${SH.sel.size}`:'Send'}}
+async function shSend(){if(!SH||!SH.sel.size)return;const v=SH.v,msg=(document.getElementById('shmsg')?.value||'').trim(),who=[...SH.sel],btn=document.querySelector('[data-shsend]');
+ if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent='Sending…'}
+ const note={title:v.title.slice(0,190),href:('watch-'+v.id).slice(0,100)};let ok=0;
+ for(const u of who){
+  if(chLive()){const {data,error}=await sb.rpc('send_message',{p_username:u,p_body:msg||VMARK,p_note:note});
+   if(error){toast(frMissing(error)?'Chat is switching on soon.':niceErr(error));continue}
+   if(data!=='sent'){toast({blocked:'You can no longer message this student.',not_friends:'You can only share with your friends.',limit:'Slow down a little, then try again.'}[data]||'Could not send.');continue}}
+  else{(st.chats[u]=st.chats[u]||[]).push({t:msg||VMARK,note,f:'me',at:Date.now()});saveFr()}
+  ok++;SH&&SH.sent.add(u)}
+ if(!SH)return;SH.sel.clear();const m=document.getElementById('shmsg');if(m)m.value='';if(btn)btn.disabled=false;
+ if(ok){if(chLive())chLoadMeta();const nm=who.length===1?(shareFriends().find(f=>f.u===who[0])?.name||'your friend'):ok+' friends';toast('Sent to '+nm+' ✓');logAct('share','Shared the video “'+v.title+'” with '+nm)}
+ shPaint()}
+function shApp(kind){if(!SH)return;const v=SH.v,txt='ExpoVidya: '+v.title;
+ if(kind==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+v.link),'_blank','noopener');return}
+ if(kind==='copy'){const done=()=>toast('Link copied');try{navigator.clipboard.writeText(v.link).then(done,()=>toast(v.link))}catch(_){toast(v.link)}return}
+ if(navigator.share){navigator.share({title:'ExpoVidya',text:txt,url:v.link}).catch(()=>{})}else shApp('copy')}
+function shDrag(p){let y0=0,dy=0,on=false;const g=p.querySelector('[data-shgrab]'),head=p.querySelector('.shs-head');
+ const start=e=>{on=true;y0=e.touches[0].clientY;dy=0;p.style.transition='none'};
+ const move=e=>{if(!on)return;dy=Math.max(0,e.touches[0].clientY-y0);p.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()};
+ const end=()=>{if(!on)return;on=false;p.style.transition='';if(dy>90)closeShare();else p.style.transform=''};
+ [g,head].forEach(el=>{el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchmove',move,{passive:false});el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)})}
+/* Watch one shared video: #watch-yt-<id> (channel video) or #watch-<reel id> (sample lesson) */
+function watch(id){const v=vidInfo(id),from=render.prev&&/^chat-/.test(render.prev)?render.prev:'mini',fromT=from==='mini'?'Mini':'Chat';
+ if(!v)return shell('mini',`${backLink(from,fromT)}<section class="card"><h2 style="font-size:20px">Video not found</h2><p class="small muted">This video is no longer available.</p><a class="btn b-navy" href="#mini" style="margin-top:12px">Open Mini</a></section>`);
+ const O=encodeURIComponent(location.origin&&location.origin!=='null'?location.origin:'');
+ const player=v.yt?`<div class="wv"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.yt)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1${O?'&origin='+O:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+  :`<div class="wv wreel" style="--b1:${v.bg[0]};--b2:${v.bg[1]}"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${v.reel.svg}</svg><div class="wcaps">${v.reel.caps.map(c=>`<p>${esc(c)}</p>`).join('')}</div></div>`;
+ return shell('mini',`${backLink(from,fromT)}
+ <section class="card wcard">${player}
+  <div class="row between" style="margin-top:12px;gap:10px;flex-wrap:nowrap"><div style="min-width:0"><span class="tiny muted">${v.yt?'ExpoVidya · YouTube':esc(SUB[v.reel.k].name)+' · Mini lesson'}</span><h1 style="font-size:20px;margin-top:2px">${esc(v.title)}</h1></div>
+  <button class="btn b-ghost" data-rshare="${esc(v.id)}" style="flex:none">${ic('share',18)} Share</button></div>
+  <div class="row" style="margin-top:12px">${v.yt?`<a class="btn b-ghost" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<a class="btn b-ghost" href="#${v.reel.k}-notes" data-sch="${v.reel.k}:${v.reel.ch}">Open chapter: ${esc(SUB[v.reel.k].chapters[v.reel.ch])}</a>`}<a class="btn b-navy" href="#mini">More in Mini</a></div>
+ </section>`)}
 /* ---------- Router ---------- */
 const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada'];
 /* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
@@ -2243,7 +2358,7 @@ function render(){
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
  if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
- const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read)-/.test(h);
+ const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
  if(needAuth&&!st.user){history.replaceState(null,'','#signin');h='signin'}
  if(h==='games'){history.replaceState(null,'','#science-games');h='science-games'}
  let html,scrollTop=true;
@@ -2260,9 +2375,10 @@ function render(){
  else if(/^read-/.test(h))html=pdfPage(h.slice(5));
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
+ else if(/^watch-/.test(h))html=watch(h.slice(6));
  else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
- stopReels();kanStop();document.body.dataset.page=h;
+ stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;
  initShelf();initReels();loadEvn();initKan();initPdf();
  if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
@@ -2298,6 +2414,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.pushoff!==undefined){pushOff();return}
  if(t.dataset.pcadd){pcAdd(t);return}
  if(t.matches('a[href="#mini"]')&&location.hash==='#mini'){e.preventDefault();const now=Date.now();if(now-miniTap<450){miniTap=0;refreshMini()}else miniTap=now;return}
+ if(t.dataset.tt!==undefined&&location.hash==='#stream'){const d=!isDark();setTheme(d?'dark':'light');document.getElementById('sgd')?.contentWindow?.postMessage({ev:'theme',t:d?'dark':'light'},location.origin);
+  document.querySelectorAll('[data-tt]').forEach(b=>{const big=/Dark mode/.test(b.textContent);b.innerHTML=ic(d?'sun':'moon',big?18:20)+(big?' Dark mode: '+(d?'On':'Off'):'');b.setAttribute('aria-label',d?'Turn dark mode off':'Turn dark mode on');b.title=d?'Dark mode: On':'Dark mode: Off'});toast(d?'Dark mode on':'Dark mode off');return}
  if(t.dataset.tt!==undefined){const d=!isDark();setTheme(d?'dark':'light');rerender();toast(d?'Dark mode on':'Dark mode off');return}
  if(t.id==='mb'){const l=$('#ln');l.classList.toggle('open');t.setAttribute('aria-expanded',l.classList.contains('open'));return}
  if(t.closest('#ln')&&t.tagName==='A')$('#ln').classList.remove('open');
@@ -2352,7 +2470,11 @@ document.addEventListener('click',e=>{
   if(st.sound){rVoice=rVoice||pickVoice();if(reelCur&&!reelCur.classList.contains('rend')){const r=REELS[+reelCur.dataset.reel],t=Math.max(0,performance.now()-reelStart),ci=Math.min(r.caps.length-1,Math.floor(t/(RDUR/r.caps.length)));rSpoken=ci;sayCap(r.caps[ci])}toast('Sound on')}else{hush();toast('Sound off')}return}
  if(t.dataset.like){const id=t.dataset.like;st.likes[id]=!st.likes[id];store.set('likes',st.likes);document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.likes[id]);b.setAttribute('aria-pressed',st.likes[id]);b.querySelector('span').textContent=st.likes[id]?'Liked':'Like';b.classList.remove('pop');if(st.likes[id]){void b.offsetWidth;b.classList.add('pop')}});return}
  if(t.dataset.save){const id=t.dataset.save;st.saves[id]=!st.saves[id];store.set('saves',st.saves);document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{b.classList.toggle('on',st.saves[id]);b.setAttribute('aria-pressed',st.saves[id]);b.querySelector('span').textContent=st.saves[id]?'Saved':'Save'});toast(st.saves[id]?'Saved to your mini lessons.':'Removed from saved.');return}
- if(t.dataset.rshare){const yv=t.dataset.rshare.startsWith('yt-')?YTV.find(x=>'yt-'+x.id===t.dataset.rshare):null,r=yv||REELS.find(x=>x.id===t.dataset.rshare),v='ExpoVidya mini lesson: '+r.title+(yv?' '+ytLink(yv):'');try{navigator.clipboard.writeText(v).then(()=>toast('Copied. Share it with a friend.'),()=>toast('Share: '+r.title))}catch(_){toast('Share: '+r.title)}return}
+ if(t.dataset.rshare){openShare(t.dataset.rshare);return}
+ if(t.dataset.shclose!==undefined){closeShare();if(t.tagName!=='A')return}
+ if(t.dataset.shf){const u=t.dataset.shf;if(SH){SH.sel.has(u)?SH.sel.delete(u):SH.sel.add(u);shPaint();if(SH.sel.size)setTimeout(()=>document.getElementById('shsend')?.scrollIntoView({block:'nearest'}),0)}return}
+ if(t.dataset.shsend!==undefined){shSend();return}
+ if(t.dataset.shapp){shApp(t.dataset.shapp);return}
  if(t.dataset.rtop!==undefined){const b=document.getElementById('reels');if(b)reelGo(b,0);return}
  if(t.dataset.rup!==undefined){reelStep(-1);return}
  if(t.dataset.rdown!==undefined){reelStep(1);return}
