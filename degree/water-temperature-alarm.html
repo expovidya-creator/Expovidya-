@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* ExpoVidya: follow the app's light/dark setting (?t=dark|light) */try{var t=new URLSearchParams(location.search).get("t");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water temperature alarm with Arduino: build guide</title>
+<meta name="claude:search" content="A beginner build guide for a water temperature alarm made with an Arduino UNO and a waterproof DS18B20 steel probe on a breadboard: green, yellow and red LEDs and a buzzer show safe, warm and too hot water. It has a parts list, a circuit diagram, an interactive 3D model that builds the board step by step and simulates heating the water, a hole-by-hole wiring table, simple Arduino code with upload steps, testing, troubleshooting and viva questions. Similar to an electronics lab manual or Arduino project tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282d);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#4a535c,#a9b2bb);--line:light-dark(#b9c1c8,#3a4148);--red:#e8251a;--card:light-dark(#eef1f3,#1d2125)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.01em}
+h2{font-size:clamp(24px,3.2vw,32px);margin-top:.2em}
+h3{font-size:19px;margin-top:1.4em}
+p,li{max-width:72ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--panel);padding:34px 0 30px}
+.lead{font-size:18px;color:var(--mute);margin:0 0 22px}
+.scale{display:grid;grid-template-columns:30fr 15fr 25fr;border-radius:10px;overflow:hidden;font-weight:600}
+.scale div{padding:18px 16px;color:#111}
+.scale small{display:block;font-weight:500;font-size:14px}
+.z1{background:#2fb34a}.z2{background:#f2c40f}.z3{background:var(--red);color:#fff!important}
+.ticks{display:grid;grid-template-columns:30fr 15fr 25fr;font-size:13px;line-height:1.3;color:var(--mute);margin-top:6px}
+.ticks span:not(:first-child){border-left:2px solid var(--ink);padding-left:6px}
+nav.scroll{display:flex;gap:6px;padding:10px 0;white-space:nowrap;border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;padding:8px 12px;border-radius:999px;background:var(--card);text-decoration:none;font-size:14px;font-weight:500}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--card)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+figure{margin:0}
+figure .scroll{background:#fff;border-radius:10px;border:1px solid var(--line);padding:10px}
+svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:none}
+.sch{min-width:780px}.bb{min-width:900px}
+.sch .w{stroke:#111;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sch .w.part{fill:#fff}.sch .thin{stroke-width:1.4}.sch .fillc{fill:#111}.sch .dot{fill:#111}
+.sch text{font-family:Inter,sans-serif;fill:#111}
+.sch .t{font-size:13px}.sch .sm{font-size:11.5px;fill:#333}.sch .b{font-weight:600}.sch .pin{font-size:11px;fill:#666}
+.sch .lab{font-size:12px;fill:#b45309;font-weight:600}.sch .net{font-size:14px;font-weight:700;fill:#1d4ed8}
+.bb .board{fill:#f4f1ea;stroke:#cfc8b8}.bb .gap{fill:#e6e0d3}
+.bb text{font-family:Inter,sans-serif}.bb .cn{font-size:9px;fill:#8a8370}.bb .rown{font-size:10px;font-weight:700}.bb .rl{font-size:14px;font-weight:700}.bb .old{opacity:.3}.bb .splitl{stroke:#b45309;stroke-width:1.5;stroke-dasharray:3 3}.stepimg{margin-top:12px}
+.bb .chip{font-size:10px;fill:#eee;font-weight:600}.bb .pl{font-size:10.5px;fill:#222;font-weight:600;paint-order:stroke;stroke:#f4f1ea;stroke-width:3px}
+.bb .jw{fill:none;stroke-width:3.2;stroke-linecap:round;opacity:.92}.bb .lead{stroke:#888;stroke-width:1.6}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Inter Tight",sans-serif;font-size:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid #0003}
+.note{border-left:4px solid var(--red);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.guess{font-size:13px;color:var(--mute)}
+ol.steps{padding-left:0;list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:4px 0 14px 52px;max-width:none}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-family:"Inter Tight"}
+ol.steps b{font-family:"Inter Tight"}
+ol.steps>li>b:first-child{display:block;font-size:18px}
+.truth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.truth div{border-radius:10px;padding:14px;color:#111}
+.truth div b{font-family:"Inter Tight";font-size:18px;display:block}
+details{margin:8px 0;padding:10px 14px;background:var(--card);border-radius:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
+html{scroll-padding-top:64px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+.v3tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v3tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}.v3tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.v3tabs .ghost{background:transparent}.v3tabs button:focus-visible,.v3 canvas:focus-visible{outline:3px solid var(--red);outline-offset:2px}.v3tabs button:disabled{opacity:.4;cursor:default}.v3{border-radius:10px;overflow:hidden;border:1px solid var(--line);touch-action:none}.v3 canvas{display:block;cursor:grab}.v3cap{font-size:16px;max-width:80ch;margin-top:12px}
+.b3step{font:700 19px/1.3 "Inter Tight",Inter,sans-serif;margin:6px 0 10px}
+.b3heat{margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.b3heat label{font-weight:600}.b3heat input{width:100%;height:44px;accent-color:var(--red)}.b3heat p{margin:4px 0 0;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.code{position:relative;background:#0f1419;color:#e6edf3;border-radius:10px;padding:16px;margin:12px 0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
+.copy{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.b3heat code{background:var(--card);padding:2px 6px;border-radius:4px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Water temperature alarm with Arduino</h1>
+<p class="lead">A steel probe in the water tells the Arduino the exact temperature. Green, yellow and red LEDs show safe, warm and too hot, and a buzzer sounds when the water is too hot. Built from the parts in your photo, spread across the whole breadboard, in about an hour, plus 30 lines of code.</p>
+<div class="scale"><div class="z1">Green: safe<small>below 30 °C</small></div><div class="z2">Yellow: warm<small>30 to 45 °C</small></div><div class="z3">Red + buzzer: too hot<small>45 °C and above</small></div></div>
+<div class="ticks"><span>room temperature</span><span>WARM = 30 °C</span><span>HOT = 45 °C</span></div>
+<p class="guess">30 °C and 45 °C are suggested demo values. To change them, edit two numbers in the code.</p>
+</div></header>
+
+<nav class="scroll wrap" aria-label="Sections">
+<a href="#idea">How it works</a><a href="#parts">Parts</a><a href="#schematic">Circuit</a><a href="#board3d">3D build, step by step</a><a href="#wiring">Wiring table</a><a href="#code">Code</a><a href="#test">Test</a><a href="#trouble">Troubleshooting</a><a href="#safety">Safety</a><a href="#viva">Viva questions</a>
+</nav>
+
+<section id="idea"><div class="wrap">
+<h2>The probe measures, the Arduino decides</h2>
+<p>The steel probe holds a <b>DS18B20</b> sensor. It measures the water and sends the temperature as a number down its yellow data wire to Arduino pin D2. The code compares that number with two settings, <b>WARM</b> and <b>HOT</b>, twice a second, and switches on exactly one LED. When it is hot it also turns on the buzzer through a small transistor. The temperature is also printed on your laptop in the Serial Monitor, which is handy for testing and for showing the examiner.</p>
+<div class="truth">
+<div class="z1"><b>Below 30 °C</b>Green on (pin D9)</div>
+<div class="z2"><b>30 to 45 °C</b>Yellow on (pin D10)</div>
+<div class="z3" style="color:#fff"><b>45 °C and above</b>Red on (pin D11) and buzzer (pin D8)</div>
+</div>
+</div></section>
+
+<section id="parts" class="alt"><div class="wrap">
+<h2>Parts: what you use from your photo</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>What it does</th><th>Qty</th></tr></thead>
+<tbody><tr><td>Arduino UNO + blue USB cable</td><td>Reads the probe, runs the code, switches lights and buzzer</td><td>1</td></tr><tr><td>Steel probe on black cable (DS18B20)</td><td>Waterproof temperature sensor; red, yellow and black wires</td><td>1</td></tr><tr><td>Breadboard</td><td>Holds the parts; the whole board is used, with room between sections</td><td>1</td></tr><tr><td>LEDs (clear)</td><td>Green, yellow and red lights. Clear LEDs only show their colour when lit</td><td>3</td></tr><tr><td>220 Ω resistors (red-red-brown)</td><td>One per LED, so the LEDs don't burn out</td><td>3</td></tr><tr><td>10 kΩ resistors (brown-black-orange)</td><td>Two side by side = 5 kΩ pull-up for the probe data wire</td><td>2</td></tr><tr><td>1 kΩ resistor (brown-black-red)</td><td>Between Arduino D8 and the transistor</td><td>1</td></tr><tr><td>BC547B transistor</td><td>Switches the buzzer. You have two; use either one</td><td>1</td></tr><tr><td>Buzzer (TMB12A12)</td><td>Beeps by itself on DC. It is a 12 V part, so on 5 V it may be quiet: see Troubleshooting</td><td>1</td></tr><tr><td>Jumper wires (male-male)</td><td>Arduino pins to breadboard, short links on the board, and 3 to give the probe wires firm pins</td><td>~25</td></tr></tbody></table></div>
+<p><b>Not needed:</b> The four chips (AZ393P, 74HC04, 74HC08, 74HC32), the push button, the small round knob (preset), the 104 capacitors, the yellow socket, the header pin strip and the spare transistor and LED are not needed in the Arduino version. The Arduino does in code what the chips did in wiring.</p>
+<p class="guess">I am identifying the steel probe from your photo. If the label on its cable says LM35 or "NTC" instead of DS18B20, tell me and I'll change the wiring and code.</p>
+</div></section>
+
+<section id="schematic"><div class="wrap">
+<h2>Circuit</h2>
+<figure>
+<div class="scroll"><svg class="sch" viewBox="0 0 820 470" role="img" aria-label="Circuit: Arduino UNO pin D2 reads a DS18B20 probe with a 5 kilohm pull-up to 5 V; pins D9, D10 and D11 drive green, yellow and red LEDs through 220 ohm resistors; pin D8 drives a BC547B through 1 kilohm, which switches the buzzer from 5 V.">
+<rect class="w part" x="30" y="30" width="170" height="410" rx="8"/>
+<text class="t b" x="115" y="236" text-anchor="middle" style="font-size:18px">Arduino</text>
+<text class="t b" x="115" y="258" text-anchor="middle" style="font-size:18px">UNO</text>
+<text class="t pin" x="190" y="64" text-anchor="end">5V</text>
+<text class="t pin" x="190" y="104" text-anchor="end">GND</text>
+<text class="t pin" x="190" y="164" text-anchor="end">D2</text>
+<text class="t pin" x="190" y="254" text-anchor="end">D9</text>
+<text class="t pin" x="190" y="304" text-anchor="end">D10</text>
+<text class="t pin" x="190" y="354" text-anchor="end">D11</text>
+<text class="t pin" x="190" y="414" text-anchor="end">D8</text>
+<polyline class="w" points="200,60 230,60 230,40"/><line class="w" x1="220" y1="40" x2="240" y2="40"/><text class="t sm" x="230" y="32" text-anchor="middle">+5V</text>
+<polyline class="w" points="200,100 230,100 230,112"/><line class="w" x1="218" y1="112" x2="242" y2="112"/><line class="w" x1="222" y1="116" x2="238" y2="116"/><line class="w" x1="226" y1="120" x2="234" y2="120"/>
+<polyline class="w" points="200,160 470,160"/>
+<circle class="dot" cx="360" cy="160" r="3.6"/>
+<polyline class="w" points="360,160 360,148 353,145 367,139 353,133 367,127 353,121 367,115 360,112 360,90"/>
+<line class="w" x1="350" y1="90" x2="370" y2="90"/><text class="t sm" x="360" y="82" text-anchor="middle">+5V</text>
+<text class="t sm" x="374" y="128" text-anchor="start">5k (2 × 10k)</text>
+<rect class="w part" x="470" y="115" width="150" height="90" rx="6"/>
+<text class="t b" x="545" y="150" text-anchor="middle">DS18B20</text>
+<text class="t sm" x="545" y="168" text-anchor="middle">waterproof probe</text>
+<text class="t pin" x="476" y="139" text-anchor="start">red</text>
+<text class="t pin" x="476" y="164" text-anchor="start"></text>
+<text class="t pin" x="476" y="196" text-anchor="start">black</text>
+<text class="t lab" x="420" y="154" text-anchor="middle">yellow (data)</text>
+<polyline class="w" points="470,135 440,135 440,100"/><line class="w" x1="430" y1="100" x2="450" y2="100"/><text class="t sm" x="440" y="92" text-anchor="middle">+5V</text>
+<polyline class="w" points="470,190 440,190 440,212"/><line class="w" x1="428" y1="212" x2="452" y2="212"/><line class="w" x1="432" y1="216" x2="448" y2="216"/><line class="w" x1="436" y1="220" x2="444" y2="220"/>
+<polyline class="w" points="200,250 290,250 297,243 304,257 311,243 318,257 325,243 332,257 336,250 400,250"/>
+<polygon class="w" style="fill:#2fb34a" points="400,239 400,261 420,250"/><line class="w" x1="420" y1="239" x2="420" y2="261"/>
+<polyline class="w" points="420,250 450,250 450,262"/><line class="w" x1="438" y1="262" x2="462" y2="262"/><line class="w" x1="442" y1="266" x2="458" y2="266"/><line class="w" x1="446" y1="270" x2="454" y2="270"/>
+<text class="t sm" x="313" y="236" text-anchor="middle">220Ω</text><text class="t b" x="470" y="254">Green · below 30 °C</text>
+<polyline class="w" points="200,300 290,300 297,293 304,307 311,293 318,307 325,293 332,307 336,300 400,300"/>
+<polygon class="w" style="fill:#f2c40f" points="400,289 400,311 420,300"/><line class="w" x1="420" y1="289" x2="420" y2="311"/>
+<polyline class="w" points="420,300 450,300 450,312"/><line class="w" x1="438" y1="312" x2="462" y2="312"/><line class="w" x1="442" y1="316" x2="458" y2="316"/><line class="w" x1="446" y1="320" x2="454" y2="320"/>
+<text class="t sm" x="313" y="286" text-anchor="middle">220Ω</text><text class="t b" x="470" y="304">Yellow · 30 to 45 °C</text>
+<polyline class="w" points="200,350 290,350 297,343 304,357 311,343 318,357 325,343 332,357 336,350 400,350"/>
+<polygon class="w" style="fill:#e8251a" points="400,339 400,361 420,350"/><line class="w" x1="420" y1="339" x2="420" y2="361"/>
+<polyline class="w" points="420,350 450,350 450,362"/><line class="w" x1="438" y1="362" x2="462" y2="362"/><line class="w" x1="442" y1="366" x2="458" y2="366"/><line class="w" x1="446" y1="370" x2="454" y2="370"/>
+<text class="t sm" x="313" y="336" text-anchor="middle">220Ω</text><text class="t b" x="470" y="354">Red · 45 °C and above</text>
+<polyline class="w" points="200,410 290,410 297,403 304,417 311,403 318,417 325,403 332,417 336,410 628,410"/>
+<text class="t sm" x="313" y="396" text-anchor="middle">1k</text>
+<circle class="w part" cx="650" cy="410" r="24"/>
+<line class="w" x1="634" y1="396" x2="634" y2="424"/>
+<polyline class="w" points="634,402 658,388 658,370"/>
+<polyline class="w" points="634,418 658,432 658,450"/>
+<polygon class="fillc" points="658,432 647,431 653,422"/>
+<line class="w" x1="646" y1="450" x2="670" y2="450"/><line class="w" x1="650" y1="454" x2="666" y2="454"/><line class="w" x1="654" y1="458" x2="662" y2="458"/>
+<text class="t b" x="682" y="414">Q1</text><text class="t sm" x="682" y="430">BC547B</text>
+<rect class="w part" x="643" y="320" width="30" height="50" rx="3"/>
+<text class="t sm" x="658" y="350" text-anchor="middle">BZ</text>
+<text class="t sm" x="680" y="334" text-anchor="start">+</text>
+<text class="t sm" x="682" y="352" text-anchor="start">Buzzer</text>
+<polyline class="w" points="658,320 658,300"/><line class="w" x1="648" y1="300" x2="668" y2="300"/><text class="t sm" x="658" y="292" text-anchor="middle">+5V</text>
+</svg>
+</div>
+<figcaption>Each line is a wire. The ground symbol (three short lines) means "connect to GND", and +5V means "connect to the Arduino 5V pin"; on the breadboard those are the blue and red rail lines.</figcaption>
+</figure>
+</div></section>
+
+<section id="board3d" class="alt"><div class="wrap">
+<h2>Build it in 3D, step by step</h2>
+<p>Press <b>Next</b> to add the parts for each step to the board in front of you. New parts are bright with labels that say which hole each leg goes in; parts from earlier steps fade. Drag to turn it, pinch or scroll to zoom, and drag with two fingers (or the right mouse button) to slide it. In the last step you heat the water and watch the lights change.</p>
+<div class="v3tabs" role="group" aria-label="3D build controls">
+<button type="button" id="b3prev">← Back</button><button type="button" id="b3next">Next →</button>
+<button type="button" class="ghost" id="b3all">Whole board</button><button type="button" class="ghost" id="b3close">Close-up</button><button type="button" class="ghost" id="b3top">Top view</button>
+</div>
+<p id="b3step" class="b3step" aria-live="polite"></p>
+<div id="b3" class="v3"><canvas tabindex="0" aria-label="3D model of the Arduino and breadboard at the current build step. Drag or use the arrow keys to turn it, plus and minus to zoom."></canvas><p id="b3msg" hidden style="padding:12px 16px">The 3D view could not start on this device. The step text below still works, and the wiring table lists every hole.</p></div>
+<div id="b3heat" class="b3heat" hidden><label for="b3t">Water temperature: <b id="b3tv">25 °C</b></label><input type="range" id="b3t" min="20" max="65" step="1" value="25"><p id="b3state"></p></div>
+<div id="b3cap" class="v3cap"></div>
+<p class="guess">Hole names are column number + row letter: <b>11A</b> is column 11, row A. Use the column numbers printed above row A. Wire colours only help you follow the model; use any colour you have.</p>
+</div></section>
+
+<section id="wiring"><div class="wrap">
+<h2>Wiring table</h2>
+<p>Every connection in one list. Tick each row as you go. "Top +" is the red line above row A; "bottom −" is the blue line below row J.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Wire / part</th><th>From</th><th>To</th><th>What it does</th></tr></thead>
+<tbody><tr><td><span class="sw" style="background:#e8251a"></span>Red jumper</td><td>Arduino 5V</td><td>Top + rail (column 3)</td><td>Power for the board</td></tr><tr><td><span class="sw" style="background:#111"></span>Black jumper</td><td>Arduino GND</td><td>Top − rail (column 3)</td><td>Ground</td></tr><tr><td><span class="sw" style="background:#e8251a"></span>Red / <span class="sw" style="background:#111"></span>black</td><td>Top + / top − (column 0)</td><td>Bottom + / bottom − (column 0)</td><td>Joins top and bottom rails</td></tr><tr><td><span class="sw" style="background:#e8251a"></span>Red ×2 / <span class="sw" style="background:#111"></span>black ×2</td><td>Each rail at column 28</td><td>Same rail at column 31</td><td>Bridges the cut in the middle of every rail</td></tr><tr><td>Probe red wire</td><td>4C</td><td></td><td>Probe power</td></tr><tr><td>Probe yellow wire</td><td>8C</td><td></td><td>Probe data</td></tr><tr><td>Probe black wire</td><td>12C</td><td></td><td>Probe ground</td></tr><tr><td><span class="sw" style="background:#e8251a"></span>Red / <span class="sw" style="background:#111"></span>black</td><td>4A / 12A</td><td>Top + / top −</td><td>Probe power and ground</td></tr><tr><td>10 kΩ ×2</td><td>4B → 8B and 4D → 8D</td><td></td><td>Pull-up for the data wire (together 5 kΩ)</td></tr><tr><td><span class="sw" style="background:#ca8a04"></span>Jumper</td><td>Arduino D2</td><td>8A</td><td>Probe data into the Arduino</td></tr><tr><td><span class="sw" style="background:#16a34a"></span>Jumper</td><td>Arduino D9</td><td>18A</td><td>Green LED signal</td></tr><tr><td>220 Ω + green LED</td><td>18C → 22C; LED long leg 22E, short 23E</td><td>23A → top −</td><td>Green LED</td></tr><tr><td><span class="sw" style="background:#ca8a04"></span>Jumper</td><td>Arduino D10</td><td>30A</td><td>Yellow LED signal</td></tr><tr><td>220 Ω + yellow LED</td><td>30C → 34C; LED long leg 34E, short 35E</td><td>35A → top −</td><td>Yellow LED</td></tr><tr><td><span class="sw" style="background:#b91c1c"></span>Jumper</td><td>Arduino D11</td><td>40A</td><td>Red LED signal</td></tr><tr><td>220 Ω + red LED</td><td>40C → 44C; LED long leg 44E, short 45E</td><td>45A → top −</td><td>Red LED</td></tr><tr><td><span class="sw" style="background:#be185d"></span>Jumper</td><td>Arduino D8</td><td>48J</td><td>Buzzer signal</td></tr><tr><td>1 kΩ</td><td>48H</td><td>52H</td><td>Transistor base resistor</td></tr><tr><td>BC547B</td><td>C 51G, B 52G, E 53G (flat face toward you)</td><td>53J → bottom −</td><td>Switches the buzzer</td></tr><tr><td>Buzzer</td><td>− leg 56H, + leg 59H</td><td>59J → bottom +; grey jumper 51I → 56I</td><td>Alarm</td></tr></tbody></table></div>
+<p class="guess">BC547B legs: with the flat printed face toward you, left to right is C, B, E.</p>
+</div></section>
+
+<section id="code" class="alt"><div class="wrap">
+<h2>The code</h2>
+<p>There are two programs. The short <b>test code</b> is for the two check steps while you build. The <b>alarm code</b> is the real project: it reads the probe twice a second, prints the temperature and switches the right LED. Change <code>WARM</code> and <code>HOT</code> in it to set your own temperatures.</p>
+<h3>1. Test code (for the check steps)</h3>
+<button type="button" class="copy" data-copy="testBox">Copy test code</button>
+<pre class="code" id="testBox">// Test code: shows the probe data pin (D2) and the voltage on A0
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT);
+}
+
+void loop() {
+  Serial.print(&quot;D2 = &quot;);
+  Serial.print(digitalRead(2));
+  Serial.print(&quot;    A0 = &quot;);
+  Serial.println(analogRead(A0));
+  delay(500);
+}
+</pre>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Check</th><th>A0 jumper goes to</th><th>Good result</th></tr></thead>
+<tbody>
+<tr><td>Power</td><td>Top red (+) line</td><td>A0 = 1010–1023</td></tr>
+<tr><td>Probe wire</td><td>8E</td><td>D2 = 1 and A0 = 1000–1023</td></tr>
+</tbody></table></div>
+<h3>2. Alarm code (the project)</h3>
+<button type="button" class="copy" data-copy="codeBox">Copy alarm code</button>
+<pre class="code" id="codeBox">// Water temperature alarm: DS18B20 probe + 3 LEDs + buzzer
+#include &lt;OneWire.h&gt;
+#include &lt;DallasTemperature.h&gt;
+
+const int PROBE  = 2;   // probe data (yellow wire, through 8A)
+const int BUZZER = 8;
+const int GREEN  = 9;
+const int YELLOW = 10;
+const int RED    = 11;
+
+const float WARM = 30.0;  // yellow from this temperature (C)
+const float HOT  = 45.0;  // red + buzzer from this temperature (C)
+
+OneWire oneWire(PROBE);
+DallasTemperature probe(&amp;oneWire);
+
+void setup() {
+  pinMode(GREEN, OUTPUT);
+  pinMode(YELLOW, OUTPUT);
+  pinMode(RED, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
+  Serial.begin(9600);
+  probe.begin();
+}
+
+void loop() {
+  probe.requestTemperatures();
+  float t = probe.getTempCByIndex(0);
+
+  if (t == DEVICE_DISCONNECTED_C) {   // probe not found
+    Serial.println(&quot;Probe not found - check the 3 probe wires&quot;);
+    digitalWrite(GREEN, LOW);
+    digitalWrite(YELLOW, LOW);
+    digitalWrite(RED, LOW);
+    digitalWrite(BUZZER, LOW);
+    delay(1000);
+    return;
+  }
+
+  Serial.print(&quot;Water: &quot;);
+  Serial.print(t);
+  Serial.println(&quot; C&quot;);
+
+  digitalWrite(GREEN,  t &lt; WARM);
+  digitalWrite(YELLOW, t &gt;= WARM &amp;&amp; t &lt; HOT);
+  digitalWrite(RED,    t &gt;= HOT);
+  digitalWrite(BUZZER, t &gt;= HOT);
+
+  delay(500);
+}
+</pre>
+<h3>How to upload either one</h3>
+<ol class="steps"><li><b>Install the Arduino IDE</b>Download the free Arduino IDE from arduino.cc/en/software and install it on your laptop.</li><li><b>Add the two libraries</b>In the IDE open <b>Tools → Manage Libraries</b>, search <b>DallasTemperature</b> (by Miles Burton) and click Install. When it asks, choose <b>Install all</b> so it also adds <b>OneWire</b>.</li><li><b>Connect the board</b>Plug the USB cable into the Arduino and the laptop. Choose <b>Tools → Board → Arduino Uno</b>, then <b>Tools → Port</b> and pick the COM port that appears. Your board looks like a clone with a CH340 USB chip: if no port shows up, install the "CH340 driver" for your laptop and plug it in again.</li><li><b>Upload</b>Open <b>File → New Sketch</b>, delete what is there, paste the code and press <b>Ctrl + U</b> (or click the round <b>→</b> Upload icon at the top left). Wait for "Done uploading". If it stays on "Uploading…" for over a minute, check <b>Tools → Port</b>: pick the COM port that appears only when the Arduino is plugged in.</li><li><b>Watch the output</b>Press <b>Ctrl + Shift + M</b> (or Tools → Serial Monitor). It opens as a panel at the bottom; the speed box at its right end must say <b>9600 baud</b>. With the alarm code you will see a line like <code>Water: 27.44 C</code> twice a second. Use the Clear Output icon to remove old lines after uploading new code.</li></ol>
+</div></section>
+
+<section id="test"><div class="wrap">
+<h2>Test it with water</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Water</th><th>Serial Monitor</th><th>You should see</th></tr></thead>
+<tbody>
+<tr><td>Cool tap water</td><td>Water: 25.00 C</td><td>Green only</td></tr>
+<tr><td>Warm water</td><td>Water: 38.00 C</td><td>Yellow only</td></tr>
+<tr><td>Hot water</td><td>Water: 50.00 C</td><td>Red and buzzer</td></tr>
+<tr><td>Let it cool down</td><td>falling</td><td>Red → yellow → green</td></tr>
+</tbody></table></div>
+<p>For the demonstration, start with a beaker of cool tap water and add hot kettle water a little at a time while stirring, so the examiner sees green → yellow → red. The probe takes 5–15 seconds to catch up with the water. Keep the Serial Monitor open on the laptop so they can see the number too.</p>
+</div></section>
+
+<section id="trouble" class="alt"><div class="wrap">
+<h2>Troubleshooting</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Problem</th><th>Likely cause and fix</th></tr></thead>
+<tbody>
+<tr><td>"Probe not found" or −127</td><td>Run the two check steps with the test code: they show whether the problem is the power or the probe wire. Most often a thin probe wire end is not making contact: fix it to a jumper pin as in the Water probe step. Also check the jumper 8A → D2 and the two 10 kΩ resistors between columns 4 and 8.</td></tr>
+<tr><td>Power check reads well below 1023</td><td>5 V is not reaching the rail. The red jumper must be in the Arduino pin labelled exactly 5V, and its other end in the top red line, and the four bridges 28 → 31 must be in place.</td></tr>
+<tr><td>Probe check: A0 about 750, D2 = 1</td><td>The probe is pulling its data wire down, so its wires are probably not the usual colours (red = +, black = −, yellow = data) or one is in the wrong hole. First feel the tip: if it is warm, unplug at once (+ and − swapped). Otherwise check for a label on the cable and send a close-up photo of the wire ends.</td></tr>
+<tr><td>Probe check: D2 = 0 but A0 is high</td><td>The jumper from 8A to D2 is loose or in the wrong pin.</td></tr>
+<tr><td>Always reads 85.00 C</td><td>The probe is not getting steady power. Check red in 4C with 4A → top +, black in 12C with 12A → top −.</td></tr>
+<tr><td>"OneWire.h: No such file"</td><td>The libraries are not installed. Do step 2 of Upload again and choose Install all.</td></tr>
+<tr><td>Upload fails or no port</td><td>Choose Tools → Board → Arduino Uno and the right port. Install the CH340 driver for a clone board. Close the Serial Monitor while uploading.</td></tr>
+<tr><td>LEDs or buzzer on the right side never work</td><td>The rail bridges 28 → 31 are missing: without them the right half of every rail has no power or ground.</td></tr>
+<tr><td>An LED never lights</td><td>LED in backwards (long leg must be on the resistor side), or its jumper is on the wrong Arduino pin.</td></tr>
+<tr><td>LED colours are mixed up</td><td>Clear LEDs only show their colour when lit. Swap them so green is on D9, yellow on D10, red on D11.</td></tr>
+<tr><td>Buzzer silent but red is on</td><td>BC547B legs in the wrong order, or the buzzer is backwards. Your buzzer is a 12 V type, so on 5 V it can be very quiet. Fix: power the Arduino from a 9–12 V adapter in its round power socket, and move the red wire at 59J from the bottom + rail to the Arduino <b>VIN</b> pin. Or buy a 5 V buzzer (TMB12A05).</td></tr>
+<tr><td>Temperature jumps around</td><td>Loose wire in the board, or water on the board. Dry everything and press each wire in firmly.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="safety"><div class="wrap">
+<h2>Safety</h2>
+<ul>
+<li>Power only from the USB cable (or a 9–12 V adapter for the louder buzzer). Never connect anything to mains.</li>
+<li>Keep the water under about 55 °C for the demo; it is enough to show red and avoids scalds. Never use boiling water near the board.</li>
+<li>Keep the Arduino, breadboard and laptop well away from the beaker, on a dry surface, and mop spills straight away.</li>
+<li>Only the steel tip and cable go in the water, never the bare wire ends.</li>
+<li>Unplug the USB cable before changing any wire.</li>
+</ul>
+</div></section>
+
+<section id="viva" class="alt"><div class="wrap">
+<h2>Viva questions and short answers</h2>
+<details><summary>What sensor did you use, and how does it send the temperature?</summary><p>A DS18B20 in a waterproof steel probe. It is a digital sensor: it measures the temperature itself and sends it as a number over one data wire (the "1-Wire" bus). It reads from −55 to 125 °C, accurate to about ±0.5 °C.</p></details>
+<details><summary>Why is there a resistor between the data wire and 5 V?</summary><p>The 1-Wire data line can only be pulled low by the sensor and the Arduino. The pull-up resistor (about 4.7 kΩ; I used two 10 kΩ side by side = 5 kΩ) brings it back high between bits.</p></details>
+<details><summary>What do the libraries do?</summary><p>OneWire handles the timing of the 1-Wire bus. DallasTemperature uses it to ask the DS18B20 for a reading and convert it to °C, so the main code only needs <code>requestTemperatures()</code> and <code>getTempCByIndex(0)</code>.</p></details>
+<details><summary>Explain the logic in the code.</summary><p>If the temperature is below WARM (30 °C), green is on. If it is at least WARM but below HOT (45 °C), yellow is on. If it is at least HOT, red and the buzzer are on. Only one of the three conditions can be true at a time.</p></details>
+<details><summary>Why do the LEDs need 220 Ω resistors?</summary><p>Without them the LED would draw too much current from the pin and burn out. With 220 Ω, about (5 − 2) ÷ 220 ≈ 14 mA flows, which is bright and safe.</p></details>
+<details><summary>Why is a transistor used for the buzzer?</summary><p>An Arduino pin can safely give only about 20 mA. The BC547B works as a switch: a small current from D8 through 1 kΩ turns it on, and the buzzer current comes from the 5 V supply instead of the pin.</p></details>
+<details><summary>What happens if the probe is unplugged?</summary><p>The library returns −127 (DEVICE_DISCONNECTED_C). The code checks for that, prints "Probe not found", and switches everything off instead of showing a wrong colour.</p></details>
+<details><summary>Where could this be used?</summary><p>Water heaters and geysers, aquariums, baby bath water, tea and milk heating, and industrial tank warnings.</p></details>
+<details><summary>How could it be improved?</summary><p>Add an LCD or OLED display for the temperature, a relay to switch a heater off automatically, a push button to silence the buzzer, or send the reading to a phone over Wi-Fi with an ESP32.</p></details>
+</div></section>
+
+<footer class="wrap" style="padding:24px 20px 40px"><p class="guess">Diagrams and 3D model drawn for this guide. Pin positions on clone UNO boards match the official board.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+document.querySelectorAll('.copy').forEach(btn => {
+  const box = document.getElementById(btn.dataset.copy), label = btn.textContent;
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(box.textContent); btn.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(box); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected: press Ctrl+C'; }
+    setTimeout(() => { btn.textContent = label; }, 2500);
+  });
+});
+}
+</script>
+<script>
+{
+const DATA = [{"t": "Meet the parts", "only": true, "c": "The <b>Arduino UNO<\/b> is the brain: it reads the steel water probe and switches the lights and buzzer. You use only 8 of its pins: <b>5V<\/b> and <b>GND<\/b> (power), <b>D2<\/b> (sensor), <b>D8<\/b> (buzzer), <b>D9, D10, D11<\/b> (LEDs) and <b>A0<\/b> (only for the two checks). On the <b>breadboard<\/b>, the 5 holes A–E of one column are joined inside (green bar), and so are F–J, but the middle gap keeps the halves apart. Each long red (+) or blue (−) rail line is joined along its length, but on your board every rail is <b>cut in the middle<\/b> (between columns 29 and 30). This build uses the whole board, so step 2 bridges that cut. The parts are spread out: probe on the left, LEDs in the middle, buzzer on the right. Keep the USB cable unplugged until the check steps.", "p": [["hl"]], "l": [["These 5 holes (10A–10E) are joined", "#15803d", "10c", [0, 3.2, 0]], ["10F–10J are joined, but not to 10A–10E", "#15803d", "10h", [0, 2.2, 2.5]], ["Red + line joined, up to the cut at 29 | 30", "#d61f14", "t+15", [0, 2.4, -2]], ["Digital pins: D2, D8, D9, D10, D11", "#1d4ed8", "pin:D9", [2, 3.0, -1]], ["Power pins: 5V, GND · A0 next to them", "#d61f14", "pin:5V", [0, 3.0, 2]], ["USB cable to laptop: plug in at the checks", "#334155", "pin:USB", [-4, 2.6, 3]]]}, {"t": "Power and rails", "c": "Red jumper from the Arduino <b>5V<\/b> pin to the <b>top red (+) line<\/b> at column 3. Black jumper from the Arduino <b>GND<\/b> pin to the <b>top blue (−) line<\/b> at column 3. At the left end (column 0), join top + to bottom + (red) and top − to bottom − (black). Then bridge the cut in the middle of all four rails with short jumpers from column 28 to column 31: red on the two + lines, black on the two − lines. Now every red line is 5 V and every blue line is ground, along the whole board.", "p": [["aw", "5V", "t+3", "#e8251a"], ["aw", "GND", "t-3", "#111111"], ["w", "t+0", "b+0", "#e8251a", 0.8], ["w", "t-0", "b-0", "#111111", 0.3], ["w", "t+28", "t+31", "#e8251a"], ["w", "t-28", "t-31", "#111111"], ["w", "b+28", "b+31", "#e8251a"], ["w", "b-28", "b-31", "#111111"]], "l": [["Arduino 5V → top red line (col 3)", "#d61f14", "p0", [-3, 1.2, -4]], ["Arduino GND → top blue line (col 3)", "#222222", "p1", [3, 1.8, -2]], ["Join top and bottom rails at column 0", "#334155", "p2", [3, 1.6, 0]], ["Bridge the cut: 28 → 31 on all 4 rails", "#b45309", "p4", [0, 2.8, 1]]]}, {"t": "Check 1: the power (test code)", "only": true, "c": "Before adding anything else, check that 5 V really reaches the board. Put a <b>temporary<\/b> jumper from Arduino <b>A0<\/b> to the <b>top red (+) line<\/b> at column 6. Plug in the USB cable, upload the <b>test code<\/b> from the <a href=\"#code\">Code<\/a> section and open the Serial Monitor. You should see <b>A0 = 1010–1023<\/b>, which is 5 V. If it is lower, the 5V jumper is in the wrong Arduino pin (it must say exactly <b>5V<\/b>, not 3.3V or VIN) or on the wrong rail line. Then unplug the USB and take the breadboard end of the A0 jumper out (leave the A0 end in the Arduino).", "p": [["aw", "A0", "t+6", "#7c3aed"]], "l": [["Temporary: A0 → top red line", "#7c3aed", "p0", [0, 1.4, 0]]]}, {"t": "Water probe", "c": "Your steel probe on a black cable is a <b>DS18B20<\/b> waterproof temperature sensor. At the far end of its black cable are three thin wires: red, yellow and black. Their bare tips slip out of breadboard holes, which is the most common reason it does not work, so first give each one a firm pin: twist the strands tight, wrap them around the metal pin of a male jumper wire and tape over it. Then plug them in: <b>red → 4C<\/b>, <b>yellow → 8C<\/b>, <b>black → 12C<\/b>, and tug each gently to check it holds. Add a red jumper <b>4A → top red line<\/b> and a black jumper <b>12A → top blue line<\/b>. Only the steel tip goes in the water; keep the board dry.", "p": [["probe", [4, 8, 12]], ["w", "4a", "t+4", "#e8251a"], ["w", "12a", "t-12", "#111111"]], "l": [["Steel DS18B20 probe in the water", "#0f766e", "p0", [0, 7.6, 0]], ["Red → 4C", "#d61f14", "4c", [-2.5, 4.6, -1]], ["Yellow (data) → 8C", "#a16207", "8c", [0, 3.6, -1.5]], ["Black → 12C", "#222222", "12c", [3, 2.6, -1]], ["4A → red line, 12A → blue line", "#334155", "8a", [0, 2.0, -3.6]]]}, {"t": "Pull-up resistors and data wire", "c": "The probe's data wire needs a resistor to 5 V (about 4.7 kΩ). Two of your 10 kΩ resistors (brown-black-orange) side by side make 5 kΩ, which works well. Put one from <b>4B → 8B<\/b> and the other from <b>4D → 8D<\/b>. Then a jumper from <b>8A<\/b> to Arduino pin <b>D2<\/b>.", "p": [["r", "4b", "8b", "10k"], ["r", "4d", "8d", "10k"], ["aw", "D2", "8a", "#ca8a04"]], "l": [["10k: 4B → 8B", "#7a4a1f", "p0", [-2, 2.0, -2.5]], ["10k: 4D → 8D", "#7a4a1f", "p1", [-2, 1.8, 1.5]], ["8A → Arduino D2 (data)", "#a16207", "p2", [0, 1.4, 0]]]}, {"t": "Check 2: the probe wire (test code)", "only": true, "c": "Now check the probe before adding the lights. Put the free end of the <b>A0<\/b> jumper into <b>8E<\/b> (the probe data column). Plug in the USB; the test code is still on the Arduino. The Serial Monitor should show <b>D2 = 1<\/b> and <b>A0 about 1000–1023<\/b>. If it shows <b>D2 = 0<\/b>, the 8A → D2 jumper is loose. If A0 is about <b>750 or lower<\/b>, a probe wire is loose or in the wrong hole: see <a href=\"#trouble\">Troubleshooting<\/a>. When it reads about 1023, unplug the USB and remove the A0 jumper completely.", "p": [["aw", "A0", "8e", "#7c3aed"]], "l": [["Temporary: A0 → 8E", "#7c3aed", "p0", [0, 1.4, 0]]]}, {"t": "Three LEDs", "c": "Each LED gets a jumper from the Arduino, a 220 Ω resistor (red-red-brown), the LED and a black wire to ground. The LED's <b>long leg<\/b> goes on the resistor side. Your LEDs are clear, so you only see the colour when they light: test them in the last step and swap if needed.<br>Green: <b>D9 → 18A<\/b>, resistor <b>18C → 22C<\/b>, LED long leg <b>22E<\/b>, short leg <b>23E<\/b>, black <b>23A → blue line<\/b>.<br>Yellow: <b>D10 → 30A<\/b>, resistor <b>30C → 34C<\/b>, LED <b>34E<\/b> (long) and <b>35E<\/b>, black <b>35A → blue line<\/b>.<br>Red: <b>D11 → 40A<\/b>, resistor <b>40C → 44C<\/b>, LED <b>44E<\/b> (long) and <b>45E<\/b>, black <b>45A → blue line<\/b>.", "p": [["aw", "D9", "18a", "#16a34a"], ["r", "18c", "22c", "220"], ["led", "22e", "23e", "green", "#2fb34a"], ["w", "23a", "t-23", "#111111"], ["aw", "D10", "30a", "#ca8a04"], ["r", "30c", "34c", "220"], ["led", "34e", "35e", "yellow", "#f2c40f"], ["w", "35a", "t-35", "#111111"], ["aw", "D11", "40a", "#b91c1c"], ["r", "40c", "44c", "220"], ["led", "44e", "45e", "red", "#e8251a"], ["w", "45a", "t-45", "#111111"]], "l": [["Green LED: long leg 22E, short 23E", "#15803d", "p2", [0, 1.8, 2.4]], ["Yellow LED: long leg 34E, short 35E", "#a16207", "p6", [0, 1.8, 2.4]], ["Red LED: long leg 44E, short 45E", "#b91c1c", "p10", [0, 1.8, 2.4]], ["220 Ω resistors on row C", "#7a4a1f", "p5", [0, 2.2, -2.6]], ["Arduino D9, D10, D11 → 18A, 30A, 40A", "#1d4ed8", "p4", [0, 1.6, 0]]]}, {"t": "Buzzer", "c": "Pink jumper from Arduino <b>D8 → 48J<\/b>, then a 1 kΩ resistor (brown-black-red) <b>48H → 52H<\/b>. BC547B transistor with its flat face toward you: legs in <b>51G, 52G, 53G<\/b> (C, B, E). Black wire <b>53J → bottom blue line<\/b>. Buzzer: − leg in <b>56H<\/b>, + leg in <b>59H<\/b>. Grey wire <b>51I → 56I<\/b>, and red wire <b>59J → bottom red line<\/b>. The transistor lets the Arduino switch the buzzer without overloading its pin.", "p": [["aw", "D8", "48j", "#be185d"], ["r", "48h", "52h", "1k"], ["to92", 51, "g", "BC\n547B"], ["w", "53j", "b-53", "#111111"], ["buzz", "56h", "59h"], ["w", "51i", "56i", "#475569"], ["w", "59j", "b+59", "#e8251a"]], "l": [["Arduino D8 → 48J", "#be185d", "p0", [0, 1.4, 0]], ["1k: 48H → 52H", "#7a4a1f", "p1", [-3, 1.8, 1.5]], ["BC547B, flat face to you: C 51G · B 52G · E 53G", "#334155", "p2", [-2, 2.0, -2]], ["Buzzer: − 56H, + 59H", "#111111", "p4", [3, 2.2, -0.5]], ["Grey 51I → 56I · black 53J → − · red 59J → +", "#475569", "p5", [0, 3.2, 3]]]}, {"t": "Upload the alarm code and test", "c": "Make sure the A0 jumper is removed. Plug the USB cable into your laptop, upload the <b>alarm code<\/b> from the <a href=\"#code\">Code<\/a> section, and open the Serial Monitor to watch the temperature. Move the slider to heat the water: below 30 °C the green LED is on, from 30 °C to 45 °C the yellow one, and from 45 °C the red LED and the buzzer. To change the temperatures, edit two numbers in the code; no rewiring needed.", "p": [], "l": [["USB cable: plug into your laptop now", "#334155", "pin:USB", [-4, 2.6, 3]]]}];
+const LAST = DATA.length - 1, T1 = 30, T2 = 45;
+const box = document.getElementById('b3'), cv = box.querySelector('canvas');
+const stepEl = document.getElementById('b3step'), capEl = document.getElementById('b3cap'), heat = document.getElementById('b3heat');
+const tIn = document.getElementById('b3t'), tOut = document.getElementById('b3tv'), stEl = document.getElementById('b3state');
+const prevB = document.getElementById('b3prev'), nextB = document.getElementById('b3next');
+let k = 0, api = null;
+const showText = () => {
+  stepEl.textContent = 'Step ' + (k + 1) + ' of ' + DATA.length + ': ' + DATA[k].t;
+  capEl.innerHTML = DATA[k].c;
+  heat.hidden = k !== LAST; prevB.disabled = k === 0; nextB.disabled = k === LAST;
+  const t = +tIn.value, W = t >= T1, D = t >= T2;
+  tOut.textContent = t + ' °C';
+  stEl.innerHTML = 'Serial Monitor: <code>Water: ' + t.toFixed(2) + ' C</code> → <b>' + (D ? 'red LED and buzzer' : W ? 'yellow LED' : 'green LED') + '</b>';
+};
+const go = n => { k = Math.max(0, Math.min(LAST, n)); showText(); if (api) api.show(true); };
+prevB.addEventListener('click', () => go(k - 1));
+nextB.addEventListener('click', () => go(k + 1));
+tIn.addEventListener('input', () => { showText(); if (api) api.heat(); });
+showText();
+let ok3 = false;
+try { ok3 = !!window.THREE && !!document.createElement('canvas').getContext('webgl'); } catch (e) { ok3 = false; }
+if (!ok3) { cv.hidden = true; document.getElementById('b3msg').hidden = false; }
+else api = (() => {
+  const T = THREE;
+  const R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+  const scene = new T.Scene(); scene.background = new T.Color(0xe7ebee);
+  const cam = new T.PerspectiveCamera(40, 1.5, 0.1, 500);
+  scene.add(new T.HemisphereLight(0xffffff, 0x8899aa, 0.9));
+  const dl = new T.DirectionalLight(0xffffff, 0.65); dl.position.set(12, 30, 22); scene.add(dl);
+  const RZ = { a: -5, b: -4, c: -3, d: -2, e: -1, f: 1, g: 2, h: 3, i: 4, j: 5, 't+': -8, 't-': -7, 'b+': 7, 'b-': 8 };
+  const X = c => c - 31;
+  const hp = s => { s = s.toLowerCase(); let m = s.match(/^([tb][+-])(\d+)$/); if (m) return [X(+m[2]), RZ[m[1]]]; m = s.match(/^(\d+)([a-j])$/); return [X(+m[1]), RZ[m[2]]]; };
+  const at = (s, y) => { const p = hp(s); return [p[0], y || 0, p[1]]; };
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const C = h => parseInt(h.slice(1), 16);
+  const std = (col, o) => new T.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.55 }, o || {}));
+  const metal = () => std(0xc9ccd1, { metalness: 0.6, roughness: 0.35 });
+  const textCanvas = (text, fg, bg, font, pill) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), f = '700 ' + font + 'px Inter, Arial, sans-serif';
+    g.font = f; const lines = String(text).split('\n');
+    const w = Math.ceil(Math.max(...lines.map(l => g.measureText(l).width)) + font * 1.2), h = Math.ceil(lines.length * font * 1.2 + font * 0.8);
+    c.width = w; c.height = h; g.font = f;
+    if (bg) { g.fillStyle = bg; if (pill) { const r = Math.min(h / 2, font * 0.9); g.beginPath(); g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.fill(); } else g.fillRect(0, 0, w, h); }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * font * 1.2));
+    const t = new T.CanvasTexture(c); t.anisotropy = 4; return { t, w, h };
+  };
+  const glowTex = col => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), cc = new T.Color(col);
+    const rgb = Math.round(cc.r * 255) + ',' + Math.round(cc.g * 255) + ',' + Math.round(cc.b * 255);
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(' + rgb + ',0.95)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c);
+  };
+  const base = new T.Group(); scene.add(base);
+  let G = base;
+  const put = m => { G.add(m); return m; };
+  const flatB = (text, x, z, h, fg) => {
+    const { t, w, h: ph } = textCanvas(text, fg, null, 64);
+    const m = new T.Mesh(new T.PlaneGeometry(h * w / ph, h), new T.MeshBasicMaterial({ map: t, transparent: true }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, z); base.add(m); return m;
+  };
+  {
+    const bd = new T.Mesh(new T.BoxGeometry(66, 0.6, 19.4), std(0xf6f4ef, { roughness: 0.9 })); bd.position.set(0, -0.3, 0); base.add(bd);
+    const gp = new T.Mesh(new T.PlaneGeometry(64.5, 1.1), std(0xd8d3c7)); gp.rotation.x = -Math.PI / 2; gp.position.set(0, 0.004, 0); base.add(gp);
+    const stripe = (z, col) => [[X(0) - 0.6, X(29) + 0.45], [X(30) - 0.45, X(62) + 0.6]].forEach(([a, b]) => { const s = new T.Mesh(new T.PlaneGeometry(b - a, 0.14), new T.MeshBasicMaterial({ color: col })); s.rotation.x = -Math.PI / 2; s.position.set((a + b) / 2, 0.006, z); base.add(s); });
+    stripe(-8.6, 0xe8251a); stripe(-6.4, 0x2563eb); stripe(6.4, 0xe8251a); stripe(8.6, 0x2563eb);
+    const hg = new T.PlaneGeometry(0.34, 0.34); hg.rotateX(-Math.PI / 2);
+    const zs = Object.values(RZ), im = new T.InstancedMesh(hg, new T.MeshBasicMaterial({ color: 0x3d3a33 }), 63 * zs.length), mm = new T.Matrix4();
+    let n = 0; for (let c = 0; c <= 62; c++) for (const z of zs) { mm.makeTranslation(X(c), 0.01, z); im.setMatrixAt(n++, mm); }
+    base.add(im);
+    for (let c = 0; c <= 60; c += 5) flatB(String(c), X(c), -5.85, 0.6, '#6b6455');
+    for (const r of 'abcdefghij') { flatB(r.toUpperCase(), X(0) - 1.3, RZ[r], 0.5, '#334'); flatB(r.toUpperCase(), X(62) + 1.3, RZ[r], 0.5, '#334'); }
+    flatB('+', X(0) - 1.3, -8, 0.7, '#d61f14'); flatB('−', X(0) - 1.3, -7, 0.7, '#2563eb'); flatB('+', X(0) - 1.3, 7, 0.7, '#d61f14'); flatB('−', X(0) - 1.3, 8, 0.7, '#2563eb');
+  }
+  const groups = [];
+  const lab = (text, bg, a, o) => {
+    const p = [a[0] + (o[0] || 0), o[1], a[2] + (o[2] || 0)], { t, w, h } = textCanvas(text, '#fff', bg, 40, true);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+    sp.scale.set(0.0115 * w, 0.0115 * h, 1); sp.position.set(p[0], p[1], p[2]); sp.renderOrder = 10; sp.userData.lab = 1; put(sp);
+    const ln = new T.Line(new T.BufferGeometry().setFromPoints([V(p[0], p[1] - 0.0115 * h / 2, p[2]), V(a[0], a[1], a[2])]), new T.LineBasicMaterial({ color: bg, depthTest: false }));
+    ln.renderOrder = 9; ln.userData.lab = 1; put(ln);
+  };
+  const rod = (a, b, r, mat) => {
+    const A = V(a[0], a[1], a[2]), B = V(b[0], b[1], b[2]), d = B.clone().sub(A);
+    const m = new T.Mesh(new T.CylinderGeometry(r, r, d.length(), 10), mat);
+    m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return put(m);
+  };
+  const tube = (pts, col, r) => put(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(p[0], p[1], p[2]))), 64, r || 0.13, 8, false), std(col, { roughness: 0.45 })));
+  const wire = (a, b, col, extra) => {
+    const A = hp(a), B = hp(b), d = Math.hypot(B[0] - A[0], B[1] - A[1]), h = Math.min(3.4, 0.8 + 0.13 * d) + (extra || 0);
+    tube([[A[0], 0, A[1]], [A[0], h * 0.7, A[1]], [(A[0] + B[0]) / 2, h, (A[1] + B[1]) / 2], [B[0], h * 0.7, B[1]], [B[0], 0, B[1]]], col);
+    return [(A[0] + B[0]) / 2, h, (A[1] + B[1]) / 2];
+  };
+  const BAND = { '10k': [0x7a4a1f, 0x111111, 0xf07c12], '220': [0xd1221b, 0xd1221b, 0x7a4a1f], '1k': [0x7a4a1f, 0x111111, 0xd1221b] };
+  const resistor = (a, b, v) => {
+    const A = hp(a), B = hp(b), y = 0.9, lm = metal();
+    rod([A[0], 0, A[1]], [A[0], y, A[1]], 0.05, lm); rod([B[0], 0, B[1]], [B[0], y, B[1]], 0.05, lm); rod([A[0], y, A[1]], [B[0], y, B[1]], 0.05, lm);
+    const dir = V(B[0] - A[0], 0, B[1] - A[1]), d = dir.length(); dir.normalize();
+    const L = Math.min(2.2, d - 0.5), c = V((A[0] + B[0]) / 2, y, (A[1] + B[1]) / 2), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), dir);
+    const cyl = (r, len, off, col) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, len, 16), std(col, { roughness: 0.6 })); m.position.copy(c).addScaledVector(dir, off); m.quaternion.copy(q); put(m); };
+    cyl(0.3, L, 0, 0xe6cfa0); BAND[v].forEach((col, i) => cyl(0.31, L * 0.09, L * (-0.32 + i * 0.17), col)); cyl(0.31, L * 0.08, L * 0.33, 0xc9a227);
+    return [c.x, y, c.z];
+  };
+  const leds = {};
+  const led = (lg, sh, name, col) => {
+    const A = hp(lg), B = hp(sh), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, lm = metal();
+    rod([A[0], 0, A[1]], [x - 0.22, 1.0, z], 0.05, lm); rod([B[0], 0, B[1]], [x + 0.22, 1.0, z], 0.05, lm);
+    const mat = std(col, { transparent: true, opacity: 0.88, emissive: col, emissiveIntensity: 0, roughness: 0.3 });
+    const rim = new T.Mesh(new T.CylinderGeometry(0.62, 0.62, 0.16, 24), mat); rim.position.set(x, 1.08, z); put(rim);
+    const bd = new T.Mesh(new T.CylinderGeometry(0.52, 0.52, 0.9, 24), mat); bd.position.set(x, 1.6, z); put(bd);
+    const dm = new T.Mesh(new T.SphereGeometry(0.52, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat); dm.position.set(x, 2.05, z); put(dm);
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex(col), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+    halo.position.set(x, 1.8, z); halo.scale.set(4, 4, 1); halo.visible = false; base.add(halo);
+    leds[name] = { mat, halo }; return [x, 2.6, z];
+  };
+  const to92 = (c, row, text) => {
+    const z0 = RZ[row], x0 = X(c + 1), sh = new T.Shape(), lm = metal();
+    sh.moveTo(-1.1, 0); sh.lineTo(1.1, 0); sh.absarc(0, 0, 1.1, 0, Math.PI, false);
+    const body = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 2.0, bevelEnabled: false, curveSegments: 24 }), std(0x1e2023));
+    body.rotation.x = -Math.PI / 2; body.position.set(x0, 1.5, z0 + 0.45); put(body);
+    const tc = textCanvas(text, '#e9e9e9', '#1e2023', 52);
+    const face = new T.Mesh(new T.PlaneGeometry(1.9, Math.min(1.8, 1.9 * tc.h / tc.w)), new T.MeshBasicMaterial({ map: tc.t }));
+    face.position.set(x0, 2.5, z0 + 0.46); put(face);
+    for (let i = 0; i < 3; i++) { const kx = x0 + (i - 1) * 0.5; rod([kx, 1.5, z0 + 0.1], [kx, 0.9, z0 + 0.1], 0.06, lm); rod([kx, 0.9, z0 + 0.1], [X(c + i), 0, z0], 0.06, lm); }
+    return [x0, 3.6, z0];
+  };
+  const chip = (c0, n, text) => {
+    const x0 = X(c0) - 0.55, x1 = X(c0 + n - 1) + 0.55, cx = (x0 + x1) / 2, lm = metal();
+    const b = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.9, 1.7), std(0x1e2023, { roughness: 0.6 })); b.position.set(cx, 0.95, 0); put(b);
+    const no = new T.Mesh(new T.CircleGeometry(0.38, 24, -Math.PI / 2, Math.PI), new T.MeshBasicMaterial({ color: 0x55585c })); no.rotation.x = -Math.PI / 2; no.position.set(x0, 1.41, 0); put(no);
+    const dot = new T.Mesh(new T.CircleGeometry(0.15, 16), new T.MeshBasicMaterial({ color: 0xcccccc })); dot.rotation.x = -Math.PI / 2; dot.position.set(X(c0), 1.41, 0.5); put(dot);
+    const tc = textCanvas(text, '#e9e9e9', null, 60);
+    const tp = new T.Mesh(new T.PlaneGeometry(0.6 * tc.w / tc.h, 0.6), new T.MeshBasicMaterial({ map: tc.t, transparent: true })); tp.rotation.x = -Math.PI / 2; tp.position.set(cx + 0.3, 1.42, -0.1); put(tp);
+    for (let c = c0; c < c0 + n; c++) for (const s of [-1, 1]) { rod([X(c), 0.7, s * 0.85], [X(c), 0.7, s * 1.0], 0.07, lm); rod([X(c), 0.7, s], [X(c), 0, s], 0.07, lm); }
+    return [cx, 1.4, 0];
+  };
+  let buzzTop = [0, 0, 0];
+  const buzzer = (mi, pl) => {
+    const A = hp(mi), B = hp(pl), x = (A[0] + B[0]) / 2, z = A[1], lm = metal();
+    rod([A[0], 0, z], [A[0], 0.8, z], 0.06, lm); rod([B[0], 0, z], [B[0], 0.8, z], 0.06, lm); rod([A[0], 0.8, z], [x - 0.9, 0.8, z], 0.06, lm); rod([B[0], 0.8, z], [x + 0.9, 0.8, z], 0.06, lm);
+    const b = new T.Mesh(new T.CylinderGeometry(1.35, 1.35, 1.1, 32), std(0x1e2023)); b.position.set(x, 1.35, z); put(b);
+    const ho = new T.Mesh(new T.CircleGeometry(0.3, 16), new T.MeshBasicMaterial({ color: 0x444444 })); ho.rotation.x = -Math.PI / 2; ho.position.set(x, 1.91, z); put(ho);
+    const pm = new T.Mesh(new T.PlaneGeometry(0.6, 0.6), new T.MeshBasicMaterial({ map: textCanvas('+', '#ffffff', null, 80).t, transparent: true })); pm.rotation.x = -Math.PI / 2; pm.position.set(x + 0.85, 1.92, z); put(pm);
+    buzzTop = [x, 1.95, z]; return [x, 2, z];
+  };
+  let water = null;
+  const cup = cols => {
+    const cx = X(-9), cz = -2, Y = -0.6, px = cx + 0.4;
+    const gl = new T.Mesh(new T.CylinderGeometry(3.2, 2.8, 6.5, 40, 1, true), std(0xbfd9ea, { transparent: true, opacity: 0.28, side: T.DoubleSide, roughness: 0.1, depthWrite: false }));
+    gl.position.set(cx, Y + 3.25, cz); put(gl);
+    const bo = new T.Mesh(new T.CircleGeometry(2.8, 40), std(0xbfd9ea, { transparent: true, opacity: 0.35 })); bo.rotation.x = -Math.PI / 2; bo.position.set(cx, Y + 0.02, cz); put(bo);
+    water = new T.Mesh(new T.CylinderGeometry(3.05, 2.78, 4.6, 40), std(0x4aa3df, { transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false })); water.position.set(cx, Y + 2.32, cz); put(water);
+    const st = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 2.6, 20), std(0xd5d9de, { metalness: 0.8, roughness: 0.25 })); st.position.set(px, 1.0, cz); put(st);
+    const tip = new T.Mesh(new T.SphereGeometry(0.32, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), std(0xd5d9de, { metalness: 0.8, roughness: 0.25 })); tip.position.set(px, -0.3, cz); put(tip);
+    const sl = new T.Mesh(new T.CylinderGeometry(0.36, 0.3, 0.9, 16), std(0x1e2023)); sl.position.set(px, 2.6, cz); put(sl);
+    const sx = X(-1.5), sz = -3;
+    tube([[px, 3.0, cz], [px, 7.0, cz], [(px + sx) / 2, 7.6, cz - 0.5], [sx, 3.0, sz], [sx + 0.5, 1.6, sz]], 0x1e2023, 0.24);
+    [[cols[0], 0xe8251a], [cols[1], 0xf2c40f], [cols[2], 0x222222]].forEach(([c, col], i) => { tube([[sx + 0.5, 1.6, sz + (i - 1) * 0.15], [sx + 1.2, 1.7, sz], [(sx + X(c)) / 2 + 0.5, 1.9, sz], [X(c), 1.2, sz], [X(c), 0, sz]], col, 0.1); });
+    return [px, 1.8, cz];
+  };
+  // Arduino UNO lying in front of the breadboard, digital header nearest the board
+  const AX = -14, AZ = 12, AY = -0.6, PIN = {};
+  ['SCL', 'SDA', 'AREF', 'GND2', 'D13', 'D12', 'D11', 'D10', 'D9', 'D8'].forEach((n, i) => { PIN[n] = [AX + 7.4 + i, AZ + 1.1]; });
+  ['D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0'].forEach((n, i) => { PIN[n] = [AX + 17.8 + i, AZ + 1.1]; });
+  ['NC', 'IOREF', 'RST', '3V3', '5V', 'GND', 'GND3', 'VIN'].forEach((n, i) => { PIN[n] = [AX + 9.0 + i, AZ + 19.9]; });
+  ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'].forEach((n, i) => { PIN[n] = [AX + 18.6 + i, AZ + 19.9]; });
+  PIN.USB = [AX - 4, AZ + 5.2];
+  const pinTop = n => [PIN[n][0], AY + 1.05, PIN[n][1]];
+  const uno = () => {
+    const pcb = new T.Mesh(new T.BoxGeometry(27, 0.16, 21), std(0x0b5fae, { roughness: 0.6 })); pcb.position.set(AX + 13.5, AY + 0.12, AZ + 10.5); base.add(pcb);
+    const box = (w, h, d, x, z, col, o) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), std(col, o)); m.position.set(x, AY + 0.2 + h / 2, z); base.add(m); return m; };
+    box(6.2, 1.1, 4.6, AX + 2.0, AZ + 5.2, 0xc0c4c9, { metalness: 0.7, roughness: 0.3 });
+    box(5.4, 1.1, 3.6, AX + 1.6, AZ + 16.5, 0x1e2023);
+    box(2.8, 0.25, 2.8, AX + 17.5, AZ + 11.5, 0x1e2023);
+    box(1.4, 0.4, 0.6, AX + 21.5, AZ + 11.5, 0xc0c4c9, { metalness: 0.7, roughness: 0.3 });
+    box(1.6, 0.25, 1.6, AX + 9.5, AZ + 6.5, 0x1e2023);
+    [[AX + 4.5, AZ + 19.2], [AX + 6.2, AZ + 19.2]].forEach(([x, z]) => { const c = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.0, 16), std(0x2b2d31)); c.position.set(x, AY + 0.7, z); base.add(c); });
+    const hdr = (x0, n, z) => { box(n, 0.85, 1.0, x0 + (n - 1) / 2, z, 0x1a1a1a); for (let i = 0; i < n; i++) { const h = new T.Mesh(new T.PlaneGeometry(0.4, 0.4), new T.MeshBasicMaterial({ color: 0x555555 })); h.rotation.x = -Math.PI / 2; h.position.set(x0 + i, AY + 1.06, z); base.add(h); } };
+    hdr(AX + 7.4, 10, AZ + 1.1); hdr(AX + 17.8, 8, AZ + 1.1); hdr(AX + 9.0, 8, AZ + 19.9); hdr(AX + 18.6, 6, AZ + 19.9);
+    const txt = (t, x, z, h, col) => { const tc = textCanvas(t, col || '#ffffff', null, 64); const m = new T.Mesh(new T.PlaneGeometry(h * tc.w / tc.h, h), new T.MeshBasicMaterial({ map: tc.t, transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(x, AY + 0.21, z); base.add(m); };
+    txt('UNO', AX + 19, AZ + 7, 2.2);
+    ['D2', 'D8', 'D9', 'D10', 'D11'].forEach(n => txt(n.slice(1), PIN[n][0], AZ + 2.4, 0.7, '#ffe066'));
+    txt('5V', PIN['5V'][0], AZ + 18.6, 0.7, '#ffe066'); txt('GND', PIN.GND[0] + 0.1, AZ + 18.6, 0.6, '#ffe066');
+    txt('DIGITAL', AX + 15, AZ + 3.4, 0.7); txt('POWER', AX + 12.5, AZ + 17.4, 0.7);
+    tube([[AX - 1, AY + 0.75, AZ + 5.2], [AX - 6, AY + 0.6, AZ + 5.4], [AX - 10, AY + 0.3, AZ + 8], [AX - 14, AY + 0.2, AZ + 12]], 0x2563eb, 0.32);
+  };
+  const awire = (pn, b, col) => {
+    const A = pinTop(pn), B = hp(b), d = Math.hypot(B[0] - A[0], B[1] - A[2]), h = Math.min(4.2, 1.2 + 0.08 * d);
+    tube([[A[0], A[1], A[2]], [A[0], A[1] + 1.2, A[2] - 0.4], [(A[0] + B[0]) / 2, h, (A[2] + B[1]) / 2], [B[0], h * 0.6, B[1]], [B[0], 0, B[1]]], col);
+    return [(A[0] + B[0]) / 2, h, (A[2] + B[1]) / 2];
+  };
+  const supply = () => {
+    const bx = X(17.5), bz = -13;
+    const b = new T.Mesh(new T.BoxGeometry(4.2, 1.4, 2.6), std(0x1e3a8a)); b.position.set(bx, 0.1, bz); put(b);
+    const tc = textCanvas('5 V', '#ffffff', null, 60);
+    const tl = new T.Mesh(new T.PlaneGeometry(0.9 * tc.w / tc.h, 0.9), new T.MeshBasicMaterial({ map: tc.t, transparent: true })); tl.rotation.x = -Math.PI / 2; tl.position.set(bx, 0.81, bz); put(tl);
+    const p1 = hp('t+17'), p2 = hp('t-18');
+    tube([[bx - 0.8, 0.5, bz + 1.3], [bx - 0.8, 1.6, bz + 3], [p1[0], 1.6, p1[1] - 0.6], [p1[0], 0, p1[1]]], 0xe8251a);
+    tube([[bx + 0.8, 0.5, bz + 1.3], [bx + 0.8, 1.8, bz + 3], [p2[0], 2.0, p2[1] - 1.2], [p2[0], 0, p2[1]]], 0x111111);
+    return [bx, 0.8, bz];
+  };
+  const highlights = () => {
+    const hl = (x, z, w, d) => { const m = new T.Mesh(new T.BoxGeometry(w, 0.12, d), std(0x22c55e, { transparent: true, opacity: 0.5 })); m.position.set(x, 0.08, z); put(m); };
+    hl(X(10), -3, 0.7, 5.2); hl(X(10), 3, 0.7, 5.2); hl((X(0) + X(29)) / 2, -8, X(29) - X(0) + 0.8, 0.6);
+    return [X(10), 0.2, -3];
+  };
+  const build = p => {
+    switch (p[0]) {
+      case 'w': return wire(p[1], p[2], C(p[3]), p[4]);
+      case 'r': return resistor(p[1], p[2], p[3]);
+      case 'led': return led(p[1], p[2], p[3], C(p[4]));
+      case 'chip': return chip(p[1], p[2], p[3]);
+      case 'to92': return to92(p[1], p[2], p[3]);
+      case 'buzz': return buzzer(p[1], p[2]);
+      case 'probe': return cup(p[1] || [2, 5, 8]);
+      case 'supply': return supply();
+      case 'hl': return highlights();
+      case 'aw': return awire(p[1], p[2], C(p[3]));
+    }
+    return [0, 0, 0];
+  };
+  uno();
+  DATA.forEach((S, si) => {
+    G = new T.Group(); if (S.only) G.userData.only = 1; scene.add(G); groups.push(G);
+    const rets = S.p.map(build);
+    S.l.forEach(([text, bg, a, o]) => { const A = /^p\d+$/.test(a) ? rets[+a.slice(1)] : a.startsWith('pin:') ? pinTop(a.slice(4)) : at(a, 0.3); lab(text, bg, A, [o[0], A[1] + o[1], o[2]]); });
+  });
+  const rings = [0, 1].map(() => { const r = new T.Mesh(new T.TorusGeometry(1.4, 0.06, 8, 48), new T.MeshBasicMaterial({ color: 0xe8251a, transparent: true, opacity: 0.6 })); r.rotation.x = -Math.PI / 2; r.position.set(buzzTop[0], buzzTop[1], buzzTop[2]); r.visible = false; base.add(r); return r; });
+  const beep = new T.Sprite(new T.SpriteMaterial({ depthTest: false, transparent: true })); beep.renderOrder = 11; beep.visible = false; base.add(beep);
+  { const tc = textCanvas('BEEP!', '#ffffff', '#e8251a', 40, true); beep.material.map = tc.t; beep.scale.set(0.0115 * tc.w * 1.2, 0.0115 * tc.h * 1.2, 1); beep.position.set(buzzTop[0], 4.4, buzzTop[2]); }
+  const cupLab = new T.Sprite(new T.SpriteMaterial({ depthTest: false, transparent: true })); cupLab.renderOrder = 11; cupLab.visible = false; cupLab.position.set(X(-9), 8.2, -2); base.add(cupLab);
+  const setCup = txt => { const tc = textCanvas(txt, '#ffffff', '#0f766e', 40, true); if (cupLab.material.map) cupLab.material.map.dispose(); cupLab.material.map = tc.t; cupLab.material.needsUpdate = true; cupLab.scale.set(0.0115 * tc.w * 1.2, 0.0115 * tc.h * 1.2, 1); };
+  const cur = { yaw: 0, pitch: 0.95, dist: 85, look: V(0, 0.5, 0) };
+  let tw = null, raf = 0, buzzing = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wholeBox = () => new T.Box3(V(-46, 0, -14), V(34, 3, 34));
+  const focusBox = n => {
+    if (n === 0 || n === LAST) return wholeBox();
+    if (DATA[n].only) return new T.Box3(V(-34, 0, -10), V(14, 3, 34));
+    const b = new T.Box3(); groups[n].traverse(o => { if (o.isMesh) b.expandByObject(o); });
+    return b.isEmpty() ? wholeBox() : b;
+  };
+  const fitTo = b => {
+    const c = b.getCenter(V(0, 0, 0)), s = b.getSize(V(0, 0, 0)), p = 0.95, vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+    const d = Math.max((s.x + 6) / 2 / Math.tan(hf / 2), ((s.z + 5) * Math.sin(p) + s.y * Math.cos(p)) / 2 / Math.tan(vf / 2), 14);
+    return { yaw: 0, pitch: p, dist: d, look: V(c.x, 0.5, c.z) };
+  };
+  const place = () => { const p = cur.pitch, L = cur.look; cam.position.set(L.x + cur.dist * Math.sin(cur.yaw) * Math.cos(p), L.y + cur.dist * Math.sin(p), L.z + cur.dist * Math.cos(cur.yaw) * Math.cos(p)); cam.lookAt(L); };
+  const frame = now => {
+    raf = 0; let more = false;
+    if (tw) {
+      const u = reduce ? 1 : Math.min(1, (now - tw.t0) / 650), e = 1 - Math.pow(1 - u, 3), f = tw.from, g = tw.to;
+      cur.yaw = f.yaw + (g.yaw - f.yaw) * e; cur.pitch = f.pitch + (g.pitch - f.pitch) * e; cur.dist = f.dist + (g.dist - f.dist) * e; cur.look.lerpVectors(f.look, g.look, e);
+      if (u >= 1) tw = null; else more = true;
+    }
+    if (buzzing) {
+      if (reduce) rings.forEach((r, i) => { r.scale.setScalar(1.4 + i * 0.6); r.material.opacity = 0.5; });
+      else { const ph = (now / 900) % 1; rings.forEach((r, i) => { const q = (ph + i * 0.5) % 1; r.scale.setScalar(1 + q * 1.8); r.material.opacity = 0.85 * (1 - q); }); more = true; }
+    }
+    place(); R.render(scene, cam);
+    if (more) kick();
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const tweenTo = g => { tw = { from: { yaw: cur.yaw, pitch: cur.pitch, dist: cur.dist, look: cur.look.clone() }, to: g, t0: performance.now() }; kick(); };
+  const heatUpd = () => {
+    const on = k === LAST, t = +tIn.value, W = t >= T1, D = t >= T2, st = { green: on && !W, yellow: on && W && !D, red: on && D };
+    for (const n in leds) { leds[n].mat.emissiveIntensity = st[n] ? 0.9 : 0; leds[n].halo.visible = st[n]; }
+    buzzing = st.red; rings.forEach(r => { r.visible = buzzing; }); beep.visible = buzzing;
+    if (water) water.material.color.setHex(0x4aa3df).lerp(new T.Color(0xe8743a), on ? Math.max(0, Math.min(1, (t - 20) / 50)) * 0.6 : 0);
+    cupLab.visible = on; if (on) setCup('Water ' + t + ' °C');
+    kick();
+  };
+  const show = anim => {
+    groups.forEach((g, i) => {
+      g.visible = g.userData.only ? i === k : i <= k;
+      const full = i === k || k === LAST;
+      g.traverse(o => {
+        if (o.userData.lab) { o.visible = i === k; return; }
+        const m = o.material; if (!m || o === g) return;
+        if (m.userData.o === undefined) { m.userData.o = m.opacity; m.userData.t = m.transparent; m.userData.dw = m.depthWrite; }
+        m.opacity = m.userData.o * (full ? 1 : 0.22); m.transparent = full ? m.userData.t : true; m.depthWrite = full ? m.userData.dw : false; m.needsUpdate = true;
+      });
+    });
+    heatUpd();
+    const g = fitTo(focusBox(k));
+    if (anim) tweenTo(g); else { cur.yaw = g.yaw; cur.pitch = g.pitch; cur.dist = g.dist; cur.look.copy(g.look); kick(); }
+  };
+  const ptr = new Map();
+  const pan = (dx, dy) => { const s = cur.dist * 0.0018, cy = Math.cos(cur.yaw), sy = Math.sin(cur.yaw); cur.look.x += (-dx * cy - dy * sy) * s; cur.look.z += (dx * sy - dy * cy) * s; };
+  const clampD = d => Math.min(160, Math.max(6, d)), clampP = p => Math.min(1.53, Math.max(0.12, p));
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); tw = null; });
+  cv.addEventListener('pointermove', e => {
+    const p = ptr.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (ptr.size === 1) { if (p.b === 2 || e.shiftKey) pan(dx, dy); else { cur.yaw -= dx * 0.008; cur.pitch = clampP(cur.pitch + dy * 0.008); } }
+    else { const o = [...ptr].find(([id]) => id !== e.pointerId)[1], d0 = Math.hypot(p.x - o.x, p.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y); if (d1 > 0) cur.dist = clampD(cur.dist * d0 / d1); pan(dx / 2, dy / 2); }
+    p.x = e.clientX; p.y = e.clientY; kick();
+  });
+  const up = e => { ptr.delete(e.pointerId); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { e.preventDefault(); tw = null; cur.dist = clampD(cur.dist * Math.exp(e.deltaY * 0.0012)); kick(); }, { passive: false });
+  cv.addEventListener('keydown', e => {
+    const m = { ArrowLeft: [0.15, 0, 1], ArrowRight: [-0.15, 0, 1], ArrowUp: [0, 0.1, 1], ArrowDown: [0, -0.1, 1], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] }[e.key];
+    if (!m) return; e.preventDefault(); tw = null; cur.yaw += m[0]; cur.pitch = clampP(cur.pitch + m[1]); cur.dist = clampD(cur.dist * m[2]); kick();
+  });
+  document.getElementById('b3all').addEventListener('click', () => tweenTo(fitTo(wholeBox())));
+  document.getElementById('b3close').addEventListener('click', () => tweenTo(fitTo(focusBox(k))));
+  document.getElementById('b3top').addEventListener('click', () => tweenTo({ yaw: 0, pitch: 1.5, dist: cur.dist, look: cur.look.clone() }));
+  let sized = false;
+  const size = () => {
+    const w = box.clientWidth, h = Math.round(Math.max(340, Math.min(600, w * 0.72)));
+    R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.setSize(w, h, false);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cam.aspect = w / h; cam.fov = w < 520 ? 50 : 40; cam.updateProjectionMatrix();
+    if (!sized) { sized = true; show(false); } else kick();
+  };
+  const ro4 = new ResizeObserver(size); ro4.observe(box);
+  return { show, heat: heatUpd };
+})();
+}
+
+</script>
+</body>
+</html>

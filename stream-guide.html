@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ExpoVidya · Stream guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Kannada:wght@500;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Kannada:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FAF6EE;--card:#FFFCF6;--ink:#111215;--mute:#454A52;--line:#DDD6C8;--silver:#C9CED6;--soft:#EEE8DC;--sh:0 6px 22px rgba(40,30,10,.07)}
 .dark{--bg:#111215;--card:#1C1F24;--ink:#EEF0F2;--mute:#C4C8CE;--line:#3A3F47;--silver:#5a5f68;--soft:#2A2E35;--sh:0 6px 24px rgba(0,0,0,.4)}
@@ -17,6 +17,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Kann
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700}
+.evlogo{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 auto 18px}.evword{font-family:Poppins,Inter,sans-serif;font-size:22px;color:var(--ink)}.evword span{font-weight:500;color:var(--mute)}
 .bulb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9ccd1 55%,#8c9097);box-shadow:0 0 0 1px var(--line)}
 .tog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
 .crumb{font-size:12px;color:var(--mute);margin-bottom:4px}
@@ -195,7 +196,7 @@ th{font-size:12px;color:var(--mute);font-weight:600;width:28%}
   <!-- LANGUAGE -->
   <section class="screen on" id="s-lang">
     <div style="text-align:center;margin-top:30px">
-      <div class="bulb" style="width:72px;height:72px;margin:0 auto 16px"></div>
+      <div class="evlogo" role="img" aria-label="ExpoVidya"><svg width="61" height="72" viewBox="0 0 100 118" aria-hidden="true" fill="none"><path style="stroke:var(--ink)" d="M34 76C34 71 31 68 26 63C20 57 14 50 14 38C14 18 30 4 50 4C70 4 86 18 86 38C86 50 80 57 74 63C69 68 66 71 66 76" stroke-width="3" stroke-linecap="round"/><path style="stroke:var(--ink)" d="M40.6 36L50 57L59.4 36M50 57L50 76" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect style="stroke:var(--ink)" x="33" y="78" width="34" height="6.5" rx="2.6" stroke-width="2.6"/><rect style="stroke:var(--ink)" x="35.5" y="87.5" width="29" height="6" rx="2.6" stroke-width="2.6"/><rect style="stroke:var(--ink)" x="33" y="97" width="34" height="6.5" rx="2.6" stroke-width="2.6"/></svg><span class="evword">Expo<span>Vidya</span></span></div>
       <h2>ನಿಮಗೆ ಯಾವ ಭಾಷೆ ಸುಲಭ?</h2>
       <p class="sub">Which language is comfortable for you?</p>
     </div>
