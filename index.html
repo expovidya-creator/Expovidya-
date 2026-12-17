@@ -1548,7 +1548,9 @@ function profAccount(P,u){
  const blocked=st.blocked.map(b=>typeof b==='string'?FR0.find(f=>f.id===b)||{id:b,name:b,hue:'#6B7280'}:b).concat(chLive()?st.ch.blocks.map(x=>({id:x.username,name:(x.name||x.username)+' (@'+x.username+')',hue:hueOf(x.username)})):[]);
  const sec=(t,inner)=>`<section class="card"><h2 style="font-size:20px;margin-bottom:8px">${t}</h2>${inner}</section>`;
  const tg=(id,title,sub,on)=>`<div class="toggle"><span><strong style="display:block">${title}</strong><span class="small muted">${sub}</span></span><input type="checkbox" class="sw" id="${id}" ${on?'checked':''} aria-label="${title}"></div>`;
+ const co=(k,t,sub,soon)=>`<button type="button" class="pkopt${st.track===k?' on':''}" data-course="${k}" aria-pressed="${st.track===k}"><span class="pkic">${ic(k==='sslc'?'book':'test',24)}</span><span style="flex:1;text-align:left"><strong>${t}</strong><span class="small muted" style="display:block">${sub}</span></span>${soon?'<span class="pill pksoon">Coming soon</span>':''}<span class="pkdot" aria-hidden="true"></span></button>`;
  return `<div class="grid" style="align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))">
+ ${sec('Course',`<p class="small muted" style="margin-bottom:10px">Switch any time. ExpoVidya shows the lessons for the course you pick.</p><div class="pklist" role="group" aria-label="Course">${co('sslc','SSLC · Class 10','Science, Maths, Social, Kannada, papers')}${co('degree','Degree','BCom, BSc, BCA, engineering and more',true)}</div>`)}
  ${sec('Learning preferences',`<p class="small" style="font-weight:500;margin:8px 0">I like to learn with</p><div class="chips" style="flex-wrap:wrap">${[['videos','Videos first'],['notes','Notes first'],['games','Games first']].map(([v,l])=>`<button data-style="${v}" class="${P.style===v?'on':''}">${l}</button>`).join('')}</div>
   <div class="toggle" style="margin-top:8px"><span><strong style="display:block">Language</strong><span class="small muted">English now · ಕನ್ನಡ coming soon</span></span><span class="pill" style="background:var(--soft);border:1px solid var(--line)">English</span></div>
   ${tg('s-rem','Daily study reminder','A nudge to study at your chosen time',P.remindOn)}
@@ -2517,6 +2519,7 @@ document.addEventListener('click',e=>{
    if(m.cards[a].id===m.cards[b].id){m.done.push(m.cards[a].id);m.up=[];if(m.done.length===GAMES[m.k].pairs.length)logAct('game',SUB[m.k].name+' game: '+GAMES[m.k].title+' in '+m.moves+' moves');rerender()}
    else{rerender();setTimeout(()=>{m.up=[];rerender()},900)}}
   else rerender();return}
+ if(t.dataset.course!==undefined){const k=t.dataset.course;if(k===st.track)return;st.track=k;store.set('track',k);rerender();toast(k==='degree'?'Switched to Degree.':'Switched to SSLC.');return}
  if(t.dataset.pick!==undefined){st.pickSel=t.dataset.pick;rerender();return}
  if(t.dataset.pickgo!==undefined){const k=st.pickSel||st.track;if(!k)return;st.track=k;store.set('track',k);st.pickSel=null;try{sessionStorage.removeItem('ev-pick')}catch(_){}go('home');toast(k==='degree'?'Degree selected. More is coming soon!':'SSLC selected. Happy learning!');return}
  if(t.dataset.quick!==undefined&&sb){const rem=store.get('rem-s',null);if(!rem)return;st.otherAcc=true;st.prefill=rem.email||'';rerender();setTimeout(()=>$('#pw')?.focus(),0);return}
