@@ -533,6 +533,19 @@ body.shs-open{overflow:hidden}
 .wreel{background:linear-gradient(160deg,var(--b1),var(--b2))}.wreel svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .wcaps{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:15px;line-height:1.45}.wcaps p{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.shs,.shs-bg{transition:none}}
+/* Course picker + Degree preview */
+.pklist{display:flex;flex-direction:column;gap:12px}
+.pkopt{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,transform .15s;min-height:76px}
+.pkopt strong{font:600 17px Poppins,Inter,sans-serif;display:block}
+.pkopt:active{transform:scale(.98)}.pkopt.on{border-color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.pkic{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none}
+.pkdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative}
+.pkopt.on .pkdot{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 4px var(--card)}
+.pksoon{background:var(--soft);border:1px solid var(--line);font-size:11px}
+.pkopt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.projf{display:block;width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.projfull{height:calc(100dvh - 170px);margin-top:10px}
+body.deg .reel .rlink[data-sch]{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -564,7 +577,7 @@ const SB_URL='https://bplcotcjkgxgyzbozukb.supabase.co',SB_KEY='sb_publishable_-
 let GOOGLE_ON=false; // turns on by itself once Google is enabled in Supabase
 async function googleGo(b){if(!GOOGLE_ON){try{const j=await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json();GOOGLE_ON=!!j?.external?.google}catch(_){toast('No internet connection. Please try again.');return}}
  if(!GOOGLE_ON){toast('Google sign-in is coming soon. Please use email for now.');return}
- if(b)b.disabled=true;const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE(),queryParams:{prompt:'select_account'}}});if(error){if(b)b.disabled=false;toast(niceErr(error))}}
+ if(b)b.disabled=true;wantPick();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE(),queryParams:{prompt:'select_account'}}});if(error){if(b)b.disabled=false;toast(niceErr(error))}}
 const sb=(/(\.github\.io|expovidya\.com)$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(sb)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{GOOGLE_ON=!!j?.external?.google}).catch(()=>{});
 const LOCAL_ONLY=['user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','snd','msnd','rem-s'];
@@ -739,6 +752,12 @@ const GAMES={
 
 /* ---------- State ---------- */
 const st={user:store.get('user',null),plan:store.get('plan',[false,false,false,false]),done:store.get('done',{}),exam:store.get('exam',''),log:store.get('log',[]),tests:store.get('tests',{}),quiz:null,mem:null};
+/* Course: 'sslc' or 'degree'. Asked after every sign-in (any method) and whenever it is not set yet. Synced to the account. */
+st.track=store.get('track',null);const DEG=()=>st.user&&st.track==='degree';
+function wantPick(){try{sessionStorage.setItem('ev-pick','1')}catch(_){}}
+function pickDue(){try{return sessionStorage.getItem('ev-pick')==='1'}catch(_){return false}}
+/* Degree students only see Home, Mini and Profile for now (everything else is coming soon). */
+const DEG_OK=h=>/^(home|mini|profile|profile-(saved|goals|account)|project|pick|watch-.+)$/.test(h);
 /* Friends: no sample people. Real friends and chat need a server and come later.
    Old prototype accounts had made-up friends (Ananya, Rohit, Kavya, Imran) saved; remove them on load. */
 const FR0=[],SAMPLE_FR=['ananya','rohit','kavya','imran'];
@@ -873,7 +892,7 @@ function auth(mode){
   ${up?`<label class="fl">Your name<input class="in" id="nm" autocomplete="name" placeholder="First name"></label>`:''}
   <label class="fl">${sb?'Email':'Email or phone'}<input class="in" id="em" ${sb?'type="email"':''} autocomplete="username" value="${esc(st.prefill||'')}" placeholder="${sb?'you@example.com':'you@example.com or 98xxxxxxxx'}"></label>
   <label class="fl">Password<span class="pwbox" id="pwb"><input class="in" id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="At least 6 characters"><button type="button" class="pweye" data-pweye aria-label="Show password" aria-pressed="false">${ic('eye',20)}</button></span></label>
-  ${up?`<label class="fl">Class<select class="in" id="cl"><option>Class 10</option><option disabled>PUC — coming soon</option><option disabled>Degree — coming soon</option></select></label>`:`<a href="#forgot" class="small" style="align-self:flex-end">Forgot password?</a>`}
+  ${up?'':`<a href="#forgot" class="small" style="align-self:flex-end">Forgot password?</a>`}
   <div class="err" id="er" role="alert"></div>
   <button class="btn b-navy" type="submit">${up?'Create free account':'Sign in'}</button>
   <div class="row" style="gap:12px;flex-wrap:nowrap;color:var(--muted)"><span style="flex:1;height:1px;background:var(--line)"></span><span class="small">or</span><span style="flex:1;height:1px;background:var(--line)"></span></div>
@@ -884,6 +903,28 @@ function auth(mode){
   <p class="tiny muted" style="text-align:center">${sb?'Your progress is saved to your account, on any device.':'Prototype: no real account is created yet.'}</p>
  </form></div></div>`;
 }
+/* Course picker: shown after every sign-in (email, Google, quick sign-in) before the app opens. */
+function pick(){const cur=st.pickSel||st.track||'';
+ const opt=(k,t,sub,soon)=>`<button type="button" class="pkopt${cur===k?' on':''}" data-pick="${k}" aria-pressed="${cur===k}"><span class="pkic">${ic(k==='sslc'?'book':'test',26)}</span><span style="flex:1;text-align:left"><strong>${t}</strong><span class="small muted" style="display:block">${sub}</span></span>${soon?'<span class="pill pksoon">Coming soon</span>':''}<span class="pkdot" aria-hidden="true"></span></button>`;
+ return `<div class="auth"><div class="side-art"><a href="#top" style="text-decoration:none">${logo(true,32)}</a>
+  <div class="big"><h1 style="font-size:40px;margin-bottom:12px">One more step.</h1><p class="muted" style="max-width:30em">Tell us what you study, so ExpoVidya shows the right lessons for you.</p></div><p class="tiny big muted">You can change this later in Profile.</p></div>
+ <div class="formwrap"><div class="f">
+  <h2 style="font-size:28px">What do you study?</h2><p class="muted small">Hi ${esc(st.user?.name||'there')}, choose your course to continue.</p>
+  <div class="pklist" role="group" aria-label="Course">${opt('sslc','SSLC · Class 10','Karnataka board: Science, Maths, Social, Kannada, papers')}${opt('degree','Degree','BCom, BSc, BCA, engineering and more',true)}</div>
+  <button class="btn b-navy" data-pickgo ${cur?'':'disabled'} style="width:100%">Continue</button>
+ </div></div></div>`}
+/* Degree home: everything is coming soon; for now one hands-on project guide to explore. */
+function degHome(){
+ const name=st.user?.name||'there',hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ return shell('home',`<div class="top"><div><span class="muted small">${gr}</span><h1>Hi ${esc(name)}</h1><span class="tagl">Degree · early preview</span></div></div>
+ <section class="card"><span class="pill" style="background:var(--soft);border:1px solid var(--line)">Coming soon</span><h2 style="font-size:20px;margin-top:10px">Degree lessons are on the way</h2><p class="small muted">Notes, tests and videos for BCom, BSc, BCA and engineering are being made. Until then, watch short lessons in Mini and try the project below.</p>
+  <div class="row" style="gap:8px;margin-top:12px"><a class="btn b-ghost" href="#mini">${ic('play',18)} Open Mini</a><a class="btn b-ghost" href="#pick">Change course</a></div></section>
+ <section class="card"><div class="row between" style="margin-bottom:10px;gap:10px"><div><span class="muted small">Hands-on project</span><h2 style="font-size:19px">Water temperature alarm with Arduino</h2></div><a class="btn b-navy" href="#project">Open full screen</a></div>
+  <p class="small muted" style="margin-bottom:10px">Parts, circuit, a 3D build you can play with, wiring, code, tests and viva questions.</p>
+  <iframe class="projf" src="${projSrc()}" title="Water temperature alarm with Arduino: build guide" loading="lazy"></iframe></section>
+ ${instCard()}`)}
+const projSrc=()=>'degree/water-temperature-alarm.html?t='+(isDark()?'dark':'light');
+function project(){return shell('home',`${backLink('home','Home')}<iframe class="projf projfull" src="${projSrc()}" title="Water temperature alarm with Arduino: build guide"></iframe>`)}
 function newPw(){
  return `<div class="auth"><div class="side-art">${logo(true,32)}<div class="big"><h1 style="font-size:40px">Choose a new password.</h1></div><span></span></div>
  <div class="formwrap"><form class="f" id="npf" novalidate><h2 style="font-size:28px">Set a new password</h2><label class="fl">New password<input class="in" id="np" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label><div class="err" id="npe" role="alert"></div><button class="btn b-navy">Save password</button></form></div></div>`;
@@ -897,15 +938,16 @@ function forgot(){
 /* ---------- App shell ---------- */
 const NAV=[['home','Home','home'],['subjects','My subjects','book'],['mini','Mini','play'],['friends','Friends','users'],['notifications','Notifications','bell'],['papers','Previous papers','paper'],['stream','Stream guide','compass'],['help','Help','help'],['profile','Profile','user']];
 const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['profile','Profile','user']];
+const navFor=L=>DEG()?L.filter(n=>/^(home|mini|profile)$/.test(n[0])):L;
 function shell(active,body){
  return `<div class="app"><aside class="side"><a href="#home" style="text-decoration:none;padding:0 8px">${logo(true,32)}</a>
-  <nav class="nav" aria-label="Main">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${ic(n[2],20)}${n[1]}${n[0]==='notifications'&&notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a>`).join('')}</nav>
-  ${examCard()}
+  <nav class="nav" aria-label="Main">${navFor(NAV).map(n=>`<a href="#${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${ic(n[2],20)}${n[1]}${n[0]==='notifications'&&notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a>`).join('')}</nav>
+  ${DEG()?'':examCard()}
   <button class="btn b-ghost" data-tt>${ic(isDark()?'sun':'moon',18)} Dark mode: ${isDark()?'On':'Off'}</button>
   <a href="#logout" class="btn b-ghost">${ic('out',18)} Log out</a></aside>
- <div><header class="mtop"><a href="#home" style="text-decoration:none">${logo(true,26)}</a><div class="row" style="gap:6px"><a href="#notifications" class="thm ib" aria-label="Notifications${notifCount()?', '+notifCount()+' new':''}">${ic('bell',20)}${notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a><a href="#friends" class="thm" aria-label="Friends">${ic('users',20)}</a></div></header>
+ <div><header class="mtop"><a href="#home" style="text-decoration:none">${logo(true,26)}</a><div class="row" style="gap:6px">${DEG()?'':`<a href="#notifications" class="thm ib" aria-label="Notifications${notifCount()?', '+notifCount()+' new':''}">${ic('bell',20)}${notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a><a href="#friends" class="thm" aria-label="Friends">${ic('users',20)}</a>`}</div></header>
  <main class="main" id="main">${body}</main></div>
- <nav class="bnav" aria-label="Main">${BNAV.map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='subjects'&&active==='subjects')?'on':''}">${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
+ <nav class="bnav" aria-label="Main">${navFor(BNAV).map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='subjects'&&active==='subjects')?'on':''}">${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
 }
 function daysLeft(){if(!st.exam)return null;const d=Math.ceil((new Date(st.exam)-new Date())/864e5);return d}
 function examCard(){
@@ -926,6 +968,7 @@ setInterval(()=>{const el=document.getElementById('tagl');if(!el||document.hidde
 /* Install-the-app card (home + help). Hidden inside the installed app; the home one can be hidden by the student. */
 function instCard(help){return `<section class="card inst-hide-app ${help?'':'inst-card'}" style="${help?'display:flex;gap:14px;align-items:center;flex-wrap:wrap':''}"><img src="img/icon-96.png" alt="" width="52" height="52" style="border-radius:14px;border:1px solid var(--line);flex:none"><div style="flex:1;min-width:180px"><h2 style="font-size:17px">Install the ExpoVidya app</h2><p class="small muted">One tap puts ExpoVidya on your home screen. Opens full screen, and saved chapters work offline.</p></div><div class="row" style="gap:8px"><button type="button" class="btn b-navy" data-install style="min-height:42px">${ic('download',18)} Install app</button>${help?'':'<button type="button" class="btn b-ghost" data-install-hide style="min-height:42px">Not now</button>'}</div></section>`}
 function home(){
+ if(DEG())return degHome();
  const name=st.user?.name||'there';
  const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  return shell('home',`<div class="top"><div><span class="muted small">${gr}</span><h1>Hi ${esc(name)}</h1><span class="tagl" id="tagl" aria-live="polite">${esc(tagNow())}</span></div>
@@ -1381,9 +1424,9 @@ function hscroll(){const t=document.getElementById('hthread');if(!t)return;const
 function profile(tab='overview'){
  const u=st.user||{},P=prof(),dl=daysLeft();
  if(sb&&sbUid&&st.fr.ok!==false)frLoad();const nf=myFriends().length;
- const tabs=`<nav class="ltabs" aria-label="Profile sections">${[['profile','Overview'],['profile-friends','Friends <span class="tcount">'+nf+'</span>'],['profile-saved','Saved'+(st.saved.length?' <span class="tcount">'+st.saved.length+'</span>':'')],['profile-goals','Goals'],['profile-account','Settings']].map(([h,l])=>`<a href="#${h}" class="${(h==='profile'?'overview':h.slice(8))===tab?'on':''}">${l}</a>`).join('')}</nav>`;
+ const tabs=`<nav class="ltabs" aria-label="Profile sections">${[['profile','Overview'],...(DEG()?[]:[['profile-friends','Friends <span class="tcount">'+nf+'</span>']]),['profile-saved','Saved'+(st.saved.length?' <span class="tcount">'+st.saved.length+'</span>':'')],['profile-goals','Goals'],['profile-account','Settings']].map(([h,l])=>`<a href="#${h}" class="${(h==='profile'?'overview':h.slice(8))===tab?'on':''}">${l}</a>`).join('')}</nav>`;
  const head=`<section class="pcard"><div class="row" style="flex-wrap:nowrap;gap:16px;align-items:center"><button type="button" class="pavb" data-pcard="${esc(P.username)}" aria-label="Show my profile card">${bigAvatar(P,84)}</button>
-  <div style="min-width:0"><button type="button" class="untap" data-untap="${esc(P.username)}" aria-label="Show my profile card"><h1 style="font-size:clamp(24px,3vw,32px)">${esc(u.name||'Student')}</h1><span class="small" style="opacity:.9;display:block">@${esc(P.username)}</span></button><p class="small" style="opacity:.9">Class 10 · ${esc(P.board)}</p>
+  <div style="min-width:0"><button type="button" class="untap" data-untap="${esc(P.username)}" aria-label="Show my profile card"><h1 style="font-size:clamp(24px,3vw,32px)">${esc(u.name||'Student')}</h1><span class="small" style="opacity:.9;display:block">@${esc(P.username)}</span></button><p class="small" style="opacity:.9">${DEG()?'Degree':'Class 10 · '+esc(P.board)} · <a href="#pick" style="color:inherit;font-weight:600">Change course</a></p>
   <p class="small" style="opacity:.9">${P.school||P.city?esc([P.school,P.city].filter(Boolean).join(', '))+' · ':''}Learning since ${dmy(store.get('joined',Date.now()))}</p></div></div>
   <div class="row" style="gap:10px"><a class="pchip" href="#profile-friends" style="text-decoration:none;color:#fff">${ic('users',16,'#fff')} ${nf} friend${nf===1?'':'s'}</a><span class="pchip">${starRow(cardStars().s,16)} ${cardStars().s} of 5 stars</span><span class="pchip">${ic('timer',16,'#fff')} ${streak(st.log)}-day streak</span><span class="pchip">${ic('test',16,'#fff')} ${certs(myData()).length} certificate${certs(myData()).length===1?'':'s'}</span>${dl!==null&&dl>=0?`<span class="pchip">${dl} days to exam</span>`:''}</div></section>`;
  let body='';
@@ -2124,10 +2167,24 @@ function reelsRound(rd){
    <button data-rshare="${r.id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>
   <div class="rpause" aria-hidden="true">${ic('play',44,'#fff')}</div>
  </article>`);
- return mixOrder().map(x=>x[0]==='y'?Y[+x.slice(1)]:R[+x.slice(1)]).filter(Boolean).join('')}
-/* Mini order is shuffled on every page load (refresh): channel videos and sample lessons mixed together. Same order while you stay on the page. */
-let MIX=null;
-function mixOrder(){const key=YTV.length+':'+REELS.length;if(!MIX||MIX.key!==key){const a=[...YTV.map((_,i)=>'y'+i),...REELS.map((_,i)=>'r'+i)];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}MIX={key,a}}return MIX.a}
+ return roundOrder(rd).map(x=>x[0]==='y'?Y[+x.slice(1)]:R[+x.slice(1)]).filter(Boolean).join('')}
+/* Mini order (17 Dec 2026): no repeats until every video and reel has been watched.
+   Each video/reel the student watches is remembered ('mseen', synced to the account). The feed first shows, in a random order,
+   only the ones not watched yet. When the last one has been watched, a new round starts: everything is shuffled again
+   (never starting with the one just watched). This also works across visits: open Mini later and you get the next unwatched ones. */
+let ROUNDS={sig:''};
+const mKey=el=>el.dataset.yt?'y:'+el.dataset.yt:(REELS[+el.dataset.reel]?'r:'+REELS[+el.dataset.reel].id:'');
+function mAll(){return[...YTV.map((v,i)=>['y'+i,'y:'+v.id]),...REELS.map((r,i)=>['r'+i,'r:'+r.id])]}
+function mShuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function roundOrder(rd){const all=mAll(),sig=all.map(x=>x[1]).join();if(ROUNDS.sig!==sig)ROUNDS={sig};if(ROUNDS[rd])return ROUNDS[rd];
+ const seen=new Set(store.get('mseen',[])),last=store.get('mlast','');let a;
+ if(rd===0){const un=all.filter(x=>!seen.has(x[1]));a=mShuf(un.length?un:all)}else a=mShuf(all);
+ const prev=ROUNDS[rd-1],avoid=prev?prev[prev.length-1]:(all.find(x=>x[1]===last)||[])[0];
+ if(a.length>1&&a[0][0]===avoid)a.push(a.shift());
+ return ROUNDS[rd]=a.map(x=>x[0])}
+function markSeen(el){const k=mKey(el);if(!k)return;const keys=new Set(mAll().map(x=>x[1]));let seen=store.get('mseen',[]).filter(x=>keys.has(x));
+ if(!seen.includes(k))seen.push(k);if(keys.size&&seen.length>=keys.size)seen=[k];/* all watched: new round starts */
+ store.set('mseen',seen);try{localStorage.setItem('ev-mlast',JSON.stringify(k))}catch(_){}}
 function mini(){
  loadYT();
  return shell('mini',`<div class="rwrap"><div class="reels rslot" id="reelslot"></div>
@@ -2151,7 +2208,7 @@ function playReel(el){
  if(el===reelCur&&el.classList.contains('play'))return; /* already playing: never restart it */
  if(rLeft&&rLeft!==el)stopReel(rLeft);rLeft=null;
  if(reelCur&&reelCur!==el)stopReel(reelCur);
- hush();reelCur=el;if(el.classList.contains('rend'))return;
+ hush();reelCur=el;if(el.classList.contains('rend'))return;markSeen(el);
  if(el.dataset.yt){cancelAnimationFrame(reelRaf);el.classList.remove('paused');el.classList.add('play');ytPlay(el);return}
  el.classList.remove('play','paused');void el.offsetWidth;el.classList.add('play');reelStart=performance.now();
  cancelAnimationFrame(reelRaf);const r=REELS[+el.dataset.reel],bar=el.querySelector('.rprog i'),cap=el.querySelector('.rcap');let lastKey='';const n=r.caps.length,SEG=RDUR/n;
@@ -2176,7 +2233,7 @@ function buildBox(){
  if(old){stopReels();rboxRO?.disconnect();old.remove();RBOX=null}
  const box=document.createElement('div');box.id='reels';box.className='reels rbox parked';box.tabIndex=0;
  box.setAttribute('aria-label','Mini lessons. Swipe up for the next one. The feed keeps going.');
- reelRound=0;box.innerHTML=reelsRound(reelRound++);
+ reelRound=0;ROUNDS={sig:''};box.innerHTML=reelsRound(reelRound++);
  while(box.querySelectorAll('.reel').length<PRELOAD+3)box.insertAdjacentHTML('beforeend',reelsRound(reelRound++));
  let warm=0;
  [...box.querySelectorAll('.reel')].forEach((r,i)=>{const f=r.querySelector('iframe'),im=r.querySelector('.rposter');
@@ -2359,10 +2416,16 @@ function render(){
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
  if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
  const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
- if(needAuth&&!st.user){history.replaceState(null,'','#signin');h='signin'}
+ const inApp=needAuth||h==='pick'||h==='project';
+ if(inApp&&!st.user){history.replaceState(null,'','#signin');h='signin'}
+ else if(inApp&&h!=='pick'&&(pickDue()||!st.track)){history.replaceState(null,'','#pick');h='pick'}
+ else if(inApp&&DEG()&&!DEG_OK(h)){history.replaceState(null,'','#home');h='home';setTimeout(()=>toast('Coming soon for Degree students.'),50)}
+ document.body.classList.toggle('deg',!!DEG());
  if(h==='games'){history.replaceState(null,'','#science-games');h='science-games'}
  let html,scrollTop=true;
  if(h==='signin'||h==='signup')html=auth(h);
+ else if(h==='pick')html=pick();
+ else if(h==='project')html=project();
  else if(h==='forgot')html=forgot();
  else if(h==='newpw'&&sb&&st.user)html=newPw();
  else if(SUB[h])html=subject(h);
@@ -2396,7 +2459,7 @@ window.addEventListener('hashchange',render);
 
 /* ---------- Events ---------- */
 let miniTap=0;
-function refreshMini(){MIX=null;const first=REELS[0].id;for(let i=REELS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[REELS[i],REELS[j]]=[REELS[j],REELS[i]]}
+function refreshMini(){const first=REELS[0].id;for(let i=REELS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[REELS[i],REELS[j]]=[REELS[j],REELS[i]]}
  if(REELS[0].id===first)REELS.push(REELS.shift());
  buildBox();initReels();const box=RBOX;if(box){box.scrollTop=0;box.classList.add('fresh');setTimeout(()=>box.classList.remove('fresh'),700)}toast('Fresh mini lessons loaded')}
 document.addEventListener('click',e=>{
@@ -2454,13 +2517,15 @@ document.addEventListener('click',e=>{
    if(m.cards[a].id===m.cards[b].id){m.done.push(m.cards[a].id);m.up=[];if(m.done.length===GAMES[m.k].pairs.length)logAct('game',SUB[m.k].name+' game: '+GAMES[m.k].title+' in '+m.moves+' moves');rerender()}
    else{rerender();setTimeout(()=>{m.up=[];rerender()},900)}}
   else rerender();return}
+ if(t.dataset.pick!==undefined){st.pickSel=t.dataset.pick;rerender();return}
+ if(t.dataset.pickgo!==undefined){const k=st.pickSel||st.track;if(!k)return;st.track=k;store.set('track',k);st.pickSel=null;try{sessionStorage.removeItem('ev-pick')}catch(_){}go('home');toast(k==='degree'?'Degree selected. More is coming soon!':'SSLC selected. Happy learning!');return}
  if(t.dataset.quick!==undefined&&sb){const rem=store.get('rem-s',null);if(!rem)return;st.otherAcc=true;st.prefill=rem.email||'';rerender();setTimeout(()=>$('#pw')?.focus(),0);return}
- if(t.dataset.quick!==undefined){const rem=store.get('rem-s',null);if(!rem)return;st.user=rem;store.set('user',rem);go('home');toast('Welcome back, '+rem.name+'!');return}
+ if(t.dataset.quick!==undefined){const rem=store.get('rem-s',null);if(!rem)return;wantPick();st.user=rem;store.set('user',rem);go('home');toast('Welcome back, '+rem.name+'!');return}
  if(t.dataset.otheracc!==undefined){st.otherAcc=true;rerender();return}
  if(t.dataset.forget!==undefined){store.set('rem-s',null);toast('Account removed from this device.');rerender();return}
  if(t.dataset.google!==undefined&&sb){googleGo(t);return}
  if(t.dataset.google!==undefined){const b=$('#gbox');b.hidden=!b.hidden;if(!b.hidden)$('#gnm').focus();return}
- if(t.dataset.gogo!==undefined){st.otherAcc=false;const n=$('#gnm').value.trim(),e=$('#gem').value.trim(),er=$('#ger');if(!n){er.textContent='Please enter your name.';return}if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
+ if(t.dataset.gogo!==undefined){st.otherAcc=false;wantPick();const n=$('#gnm').value.trim(),e=$('#gem').value.trim(),er=$('#ger');if(!n){er.textContent='Please enter your name.';return}if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid email address.';return}
   if(!store.get('joined',null))store.set('joined',Date.now());st.user={name:n,email:e,google:true};store.set('user',st.user);go('home');toast('Signed in with Google.');return}
  if(t.dataset.ssearch!==undefined){const b=$('#ssearch');b.hidden=!b.hidden;t.setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#sq').focus();return}
  if(t.dataset.shint){$('#sq').value=t.dataset.shint;runSearch(t.dataset.shint);return}
@@ -2549,14 +2614,14 @@ document.addEventListener('change',e=>{const t=e.target,P=prof(),set=(k,v,msg)=>
 document.addEventListener('change',e=>{if(e.target.id==='rsub'&&st.room){st.room.sub=e.target.value;const run=st.room.run;rerender();st.room.run=run}});
 document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
- if(f.id==='af'){st.otherAcc=false;
+ if(f.id==='af'){st.otherAcc=false;wantPick();
   const up=location.hash==='#signup',nm=$('#nm')?.value.trim(),em=$('#em').value.trim(),pw=$('#pw').value,er=$('#er');
   if(up&&!nm){er.textContent='Please enter your name.';$('#nm').focus();return}
   if(sb){if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Enter a valid email address.';$('#em').focus();return}
    if(pw.length<6){er.textContent='Password needs at least 6 characters.';$('#pw').focus();return}
    const btn=f.querySelector('button[type=submit]'),bt=btn.innerHTML;btn.disabled=true;er.style.color='';er.textContent=up?'Creating your account…':'';if(!up)btn.innerHTML='<span class="spin" aria-hidden="true"></span> Signing in…';
    (async()=>{try{
-    if(up){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm,class:'Class 10'},emailRedirectTo:SITE()}});if(error)throw error;
+    if(up){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm},emailRedirectTo:SITE()}});if(error)throw error;
      if(!data.session){er.style.color='var(--ink)';er.textContent='Almost done! We sent a link to '+em+'. Open it to confirm your email, then you\'re in.';btn.disabled=false;return}
      await afterLogin(data.session.user)}
     else{const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;er.textContent='';await afterLogin(data.user,'home',pwOk(btn))}
