@@ -546,6 +546,13 @@ body.shs-open{overflow:hidden}
 .projf{display:block;width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff}
 .projfull{height:calc(100dvh - 170px);margin-top:10px}
 body.deg .reel .rlink[data-sch]{display:none}
+/* More page */
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;text-align:center;min-height:44px}
+.mtic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.mtile .badge{position:absolute;top:8px;right:10px}
+.mlist{padding:4px 16px}.mlist>a,.mlist>.toggle{display:flex;justify-content:space-between;align-items:center;min-height:52px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.mlist>a:last-child{border-bottom:0}
+@media(min-width:600px){.mtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -937,7 +944,10 @@ function forgot(){
 
 /* ---------- App shell ---------- */
 const NAV=[['home','Home','home'],['subjects','My subjects','book'],['mini','Mini','play'],['friends','Friends','users'],['notifications','Notifications','bell'],['papers','Previous papers','paper'],['stream','Stream guide','compass'],['help','Help','help'],['profile','Profile','user']];
-const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['profile','Profile','user']];
+const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['more','More','menu']];
+/* Phone bottom bar. SSLC: More collects everything that is not a tab (20 Dec 2026). Degree keeps Home, Mini, Profile. */
+const bnavFor=()=>DEG()?NAV.filter(n=>/^(home|mini|profile)$/.test(n[0])):BNAV;
+const MORE_ON=/^(more|profile|friends|notifications|stream|help)$/;
 const navFor=L=>DEG()?L.filter(n=>/^(home|mini|profile)$/.test(n[0])):L;
 function shell(active,body){
  return `<div class="app"><aside class="side"><a href="#home" style="text-decoration:none;padding:0 8px">${logo(true,32)}</a>
@@ -947,7 +957,7 @@ function shell(active,body){
   <a href="#logout" class="btn b-ghost">${ic('out',18)} Log out</a></aside>
  <div><header class="mtop"><a href="#home" style="text-decoration:none">${logo(true,26)}</a><div class="row" style="gap:6px">${DEG()?'':`<a href="#notifications" class="thm ib" aria-label="Notifications${notifCount()?', '+notifCount()+' new':''}">${ic('bell',20)}${notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a><a href="#friends" class="thm" aria-label="Friends">${ic('users',20)}</a>`}</div></header>
  <main class="main" id="main">${body}</main></div>
- <nav class="bnav" aria-label="Main">${navFor(BNAV).map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='subjects'&&active==='subjects')?'on':''}">${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
+ <nav class="bnav" aria-label="Main">${bnavFor().map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='more'&&MORE_ON.test(active))?'on':''}"${n[0]===active?' aria-current="page"':''}>${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
 }
 function daysLeft(){if(!st.exam)return null;const d=Math.ceil((new Date(st.exam)-new Date())/864e5);return d}
 function examCard(){
@@ -1421,6 +1431,19 @@ function hqaHtml(x){const me=`<div class="hmsg me">${esc(x.q)}</div>`;
 function helpAsk(q){const k=st.hsub,x={k,q,wait:true};st.hqa.push(x);if(st.hqa.length>30)st.hqa.shift();rerender();hscroll();
  hixLoad().then(()=>{x.r=hixSearch(k,q);x.wait=false;logAct('doubt','Asked a '+SUB[k].name+' question')}).catch(()=>{x.err=true;x.wait=false}).finally(()=>{if(location.hash.startsWith('#help')){rerender();hscroll()}})}
 function hscroll(){const t=document.getElementById('hthread');if(!t)return;const me=t.querySelectorAll('.hmsg.me'),q=me[me.length-1];if(q)t.scrollTop=q.offsetTop-t.offsetTop-4}
+/* More page (phones' fifth tab): everything that is not a bottom tab, with labels, so nothing is hidden. */
+function more(){
+ const u=st.user||{},P=prof(),nc=notifCount(),dl=daysLeft();
+ const tile=(h,t,i,c,b)=>`<a href="#${h}" class="mtile"><span class="mtic" style="background:${c}">${ic(i,20,'#fff')}</span>${t}${b?`<span class="badge">${b}</span>`:''}</a>`;
+ const row=(h,t,v,cls)=>`<a href="#${h}"${cls?` class="${cls}"`:''}><span>${t}</span><span class="muted small">${v||''} ›</span></a>`;
+ return shell('more',`<div class="top"><div><h1>More</h1></div></div>
+ <a href="#profile" class="card row" style="text-decoration:none;gap:14px;flex-wrap:nowrap;color:inherit">${bigAvatar(P,48)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(u.name||'Student')}</strong><span class="small muted">My profile · progress · certificates</span></span><span class="muted">›</span></a>
+ <div class="mtiles">${tile('help','Ask a doubt','help','#111215')}${tile('stream','Stream guide','compass','#A86400')}${tile('science-games','Science games','game','#137A5F')}${tile('friends','Friends','users','#6A4C9C')}${tile('profile-saved','Saved','save','#C2410C',st.saved.length||'')}${tile('notifications','Notifications','bell','#4B5563',nc||'')}</div>
+ <section class="card mlist">${row('profile-goals','Exam date',dl!==null&&dl>=0?dl+' days left':'Add date')}
+  <div class="toggle"><span>Dark mode</span><input type="checkbox" class="sw" data-tt ${isDark()?'checked':''} aria-label="Dark mode"></div>
+  ${row('profile-account','Settings')}${row('help-line','Help and support')}${row('pick','Change course')}
+  <a href="#logout" style="color:var(--bad)"><span>Log out</span></a></section>`);
+}
 function profile(tab='overview'){
  const u=st.user||{},P=prof(),dl=daysLeft();
  if(sb&&sbUid&&st.fr.ok!==false)frLoad();const nf=myFriends().length;
@@ -2377,7 +2400,7 @@ function watch(id){const v=vidInfo(id),from=render.prev&&/^chat-/.test(render.pr
   <div class="row" style="margin-top:12px">${v.yt?`<a class="btn b-ghost" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<a class="btn b-ghost" href="#${v.reel.k}-notes" data-sch="${v.reel.k}:${v.reel.ch}">Open chapter: ${esc(SUB[v.reel.k].chapters[v.reel.ch])}</a>`}<a class="btn b-navy" href="#mini">More in Mini</a></div>
  </section>`)}
 /* ---------- Router ---------- */
-const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada'];
+const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more'];
 /* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
 (function(){
  let sx=0,sy=0,dx=0,t0=0,on=false,eng=false,pg=null,href=null,ind=null;
@@ -2441,7 +2464,7 @@ function render(){
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(/^watch-/.test(h))html=watch(h.slice(6));
- else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada}[h]();
+ else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
  stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;

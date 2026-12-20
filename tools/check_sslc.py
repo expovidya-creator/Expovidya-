@@ -20,8 +20,8 @@ def serve():
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
     h = functools.partial(Q, directory=ROOT)
-    socketserver.TCPServer.allow_reuse_address = True
-    s = socketserver.TCPServer(('127.0.0.1', PORT), h)
+    socketserver.ThreadingTCPServer.allow_reuse_address = True; socketserver.ThreadingTCPServer.daemon_threads = True
+    s = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), h)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s
 
@@ -30,7 +30,7 @@ def page(b, w, track='sslc', h='home'):
     ctx.add_init_script("try{if(!sessionStorage.getItem('seeded')){" + SEED % track + "sessionStorage.setItem('seeded','1')}}catch(e){}")
     p = ctx.new_page(); p.set_default_timeout(4000)
     p.on('pageerror', lambda e: errors.append(str(e)))
-    p.goto(f'http://127.0.0.1:{PORT}/index.html#{h}')
+    p.goto(f'http://127.0.0.1:{PORT}/index.html#{h}', wait_until='domcontentloaded', timeout=20000)
     p.wait_for_timeout(2600)
     return p
 
