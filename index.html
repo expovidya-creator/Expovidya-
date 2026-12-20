@@ -560,7 +560,7 @@ body.deg .reel .rlink[data-sch]{display:none}
 .evn table.cmp td[data-th]::before{content:attr(data-th);display:block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .evn table.cmp3 tr:not(.cmph){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.evn table.cmp3 td:first-child{grid-column:1/-1;margin:0}.evn table.cmp3 td[data-th]{margin:0}
 }
-.hcount{display:flex;flex-direction:column;align-items:flex-end;background:#111215;color:#fff;border-radius:14px;padding:8px 12px;text-decoration:none;line-height:1.1}.hcount strong{font:700 22px Poppins,sans-serif}.hcount span{font-size:11px;color:#D7DBE2}
+.hcount{display:flex;flex-direction:column;align-items:flex-end;background:var(--navy);color:var(--on);border-radius:14px;padding:8px 12px;text-decoration:none;line-height:1.1}.hcount strong{font:700 22px Poppins,sans-serif}.hcount span{font-size:11px;opacity:.8}
 .mrow{align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:14px 16px}
 .mric{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
 @media(max-width:900px){.mob{display:block}.mob.mrow{display:flex}}
@@ -1464,7 +1464,7 @@ function more(){
  const row=(h,t,v,cls)=>`<a href="#${h}"${cls?` class="${cls}"`:''}><span>${t}</span><span class="muted small">${v||''} ›</span></a>`;
  return shell('more',`<div class="top"><div><h1>More</h1></div></div>
  <a href="#profile" class="card row" style="text-decoration:none;gap:14px;flex-wrap:nowrap;color:inherit">${bigAvatar(P,48)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(u.name||'Student')}</strong><span class="small muted">My profile · progress · certificates</span></span><span class="muted">›</span></a>
- <div class="mtiles">${tile('help','Ask a doubt','help','#111215')}${tile('stream','Stream guide','compass','#A86400')}${tile('science-games','Science games','game','#137A5F')}${tile('friends','Friends','users','#6A4C9C')}${tile('profile-saved','Saved','save','#C2410C',st.saved.length||'')}${tile('notifications','Notifications','bell','#4B5563',nc||'')}</div>
+ <div class="mtiles">${tile('help','Ask a doubt','help','#334155')}${tile('stream','Stream guide','compass','#A86400')}${tile('science-games','Science games','game','#137A5F')}${tile('friends','Friends','users','#6A4C9C')}${tile('profile-saved','Saved','save','#C2410C',st.saved.length||'')}${tile('notifications','Notifications','bell','#4B5563',nc||'')}</div>
  <section class="card mlist">${row('profile-goals','Exam date',dl!==null&&dl>=0?dl+' days left':'Add date')}
   <div class="toggle"><span>Dark mode</span><input type="checkbox" class="sw" data-tt ${isDark()?'checked':''} aria-label="Dark mode"></div>
   ${row('profile-account','Settings')}${row('help-line','Help and support')}${row('pick','Change course')}
