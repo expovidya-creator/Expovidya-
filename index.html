@@ -44,10 +44,10 @@ var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(+
    LAYOUT: laptop = left sidebar; phone = top bar + bottom tabs. Same pages, same links. */
 :root{color-scheme:light dark;
 --bg:light-dark(#FAF6EE,#111215);--off:light-dark(#F3EEE3,#17191D);--lg:light-dark(#1A1C20,#C9CED6);--lgw:light-dark(#6B7280,#C9CED6);
---card:light-dark(#FFFCF6,#1C1F24);--ink:light-dark(#111215,#EEF0F2);
+--card:light-dark(#FDF8EF,#1C1F24);--ink:light-dark(#111215,#EEF0F2);
 --muted:light-dark(#454A52,#C4C8CE);--line:light-dark(#DDD6C8,#3A3F47);--soft:light-dark(#EEE8DC,#2A2E35);
 --navy:light-dark(#111215,#EEF0F2);--navy2:#2A2D33;--amber:light-dark(#111215,#EEF0F2);--on:light-dark(#FFFFFF,#111215);--silver:#C9CED6;--cream:light-dark(#F0E9DA,#262A30);--creamink:light-dark(#2A2D33,#E5E7EB);
---sci:#1F9D7A;--mat:#D18B0B;--soc:#E4572E;--ok:#1E8E5A;--bad:#C2402A}
+--sci:light-dark(#137A5F,#1F9D7A);--mat:light-dark(#A86400,#D18B0B);--soc:light-dark(#C2410C,#E4572E);--ok:#1E8E5A;--bad:#C2402A}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -546,6 +546,28 @@ body.shs-open{overflow:hidden}
 .projf{display:block;width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff}
 .projfull{height:calc(100dvh - 170px);margin-top:10px}
 body.deg .reel .rlink[data-sch]{display:none}
+/* More page */
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;text-align:center;min-height:44px}
+.mob{display:none}
+@media(max-width:640px){
+.evn table.cmp{display:block;overflow:visible;font-size:15px}.evn table.cmp>tbody,.evn table.cmp>thead{display:block}.evn table.cmp tr.cmph{display:none}
+.evn table.cmp tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.evn table.cmp td{display:block;border:0;padding:0;line-height:1.5}
+.evn table.cmp td:first-child{font:600 16px/1.35 Poppins,sans-serif;margin-bottom:4px}
+.evn table.cmp td[data-th]{background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px;border-top:3px solid var(--sci)}
+.evn.soc table.cmp td[data-th]{border-top-color:var(--soc)}.evn table.cmp td[data-th]:nth-child(odd){border-top-color:#6A4C9C}
+.evn table.cmp td[data-th]::before{content:attr(data-th);display:block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.evn table.cmp3 tr:not(.cmph){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.evn table.cmp3 td:first-child{grid-column:1/-1;margin:0}.evn table.cmp3 td[data-th]{margin:0}
+}
+.hcount{display:flex;flex-direction:column;align-items:flex-end;background:var(--navy);color:var(--on);border-radius:14px;padding:8px 12px;text-decoration:none;line-height:1.1}.hcount strong{font:700 22px Poppins,sans-serif}.hcount span{font-size:11px;opacity:.8}
+.mrow{align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:14px 16px}
+.mric{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+@media(max-width:900px){.mob{display:block}.mob.mrow{display:flex}}
+.mtic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.mtile .badge{position:absolute;top:8px;right:10px}
+.mlist{padding:4px 16px}.mlist>a,.mlist>.toggle{display:flex;justify-content:space-between;align-items:center;min-height:52px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.mlist>a:last-child{border-bottom:0}
+@media(min-width:600px){.mtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -694,7 +716,7 @@ const ic=(n,s=22,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 
 
 /* ---------- Content (sample content for the Class 10 prototype) ---------- */
 const SUB={
- science:{name:'Science',color:'var(--sci)',hex:'#1F9D7A',blurb:'Understand with 3D models, then learn to draw the diagrams.',
+ science:{name:'Science',color:'var(--sci)',hex:'#137A5F',blurb:'Understand with 3D models, then learn to draw the diagrams.',
   chapters:['Chemical reactions and equations','Acids, bases and salts','Metals and non-metals','Carbon and its compounds','Life processes','Control and coordination','How do organisms reproduce?','Heredity','Light: reflection and refraction','The human eye and the colourful world','Electricity','Magnetic effects of electric current','Our environment'],
   notes:`<h3>What is a chemical reaction?</h3><p>A chemical reaction happens when substances change into new substances with new properties. You can often spot one by a change in colour, a gas being given off, a change in temperature, or a solid (precipitate) forming.</p>
   <h3>Writing a chemical equation</h3><p>Write the reactants on the left, the products on the right, and an arrow between them. Then balance it so the number of atoms of each element is the same on both sides.</p>
@@ -704,7 +726,7 @@ const SUB={
   summary:['A chemical change makes new substances; look for colour, gas, heat or a precipitate.','Always balance equations: same atoms on both sides.','Five types to remember: combination, decomposition, displacement, double displacement, redox.','Oxidation = gain of oxygen; reduction = loss of oxygen.','Corrosion and rancidity are oxidation you see every day.'],
   videos:['How a reaction really happens — atoms swapping partners','Why iron rusts: a 3D zoom into a nail','Balancing equations in 60 seconds'],
   quiz:[['Which gas is released when zinc reacts with dilute hydrochloric acid?',['Oxygen','Hydrogen','Carbon dioxide','Chlorine'],1],['What is the pH of a neutral solution?',['0','5','7','14'],2],['Which part of the eye controls how much light enters?',['Retina','Lens','Iris','Cornea'],2],['What is the SI unit of electric current?',['Volt','Ohm','Watt','Ampere'],3],['Photosynthesis takes place in the…',['Mitochondria','Chloroplast','Nucleus','Ribosome'],1]]},
- maths:{name:'Maths',color:'var(--mat)',hex:'#D18B0B',blurb:'Learn each idea by playing with it, then practise solved steps.',
+ maths:{name:'Maths',color:'var(--mat)',hex:'#A86400',blurb:'Learn each idea by playing with it, then practise solved steps.',
   chapters:['Real numbers','Polynomials','Pair of linear equations in two variables','Quadratic equations','Arithmetic progressions','Triangles','Coordinate geometry','Introduction to trigonometry','Some applications of trigonometry','Circles','Areas related to circles','Surface areas and volumes','Statistics','Probability'],
   notes:`<h3>Real numbers</h3><p>Every whole number greater than 1 is either prime or can be written as a product of primes in exactly one way. This is the <strong>Fundamental Theorem of Arithmetic</strong>.</p>
   <h3>HCF and LCM using prime factors</h3><p>Break both numbers into primes. HCF takes the <em>smallest</em> power of each common prime. LCM takes the <em>greatest</em> power of every prime.</p>
@@ -713,7 +735,7 @@ const SUB={
   summary:['Every number above 1 has one unique prime factorisation.','HCF = smallest powers of common primes; LCM = greatest powers of all primes.','For two numbers: HCF × LCM = product of the numbers.','√2, √3, √5 are irrational — prove it by contradiction.'],
   videos:['Prime factor trees, built block by block','HCF and LCM as a game of matching bricks','Why √2 can never be a fraction'],
   quiz:[['What is the HCF of 12 and 18?',['3','6','12','36'],1],['What are the roots of x² − 5x + 6 = 0?',['1 and 6','2 and 3','−2 and −3','3 and 5'],1],['What is the 10th term of the AP 2, 5, 8, …?',['26','29','30','32'],1],['What is the value of sin 30°?',['1','√3/2','1/2','0'],2],['What is the probability of getting a head when tossing a fair coin once?',['1','1/4','1/2','0'],2]]},
- social:{name:'Social Science',color:'var(--soc)',hex:'#E4572E',blurb:'History, geography, civics and economics told as visual stories.',
+ social:{name:'Social Science',color:'var(--soc)',hex:'#C2410C',blurb:'History, geography, civics and economics told as visual stories.',
   chapters:['The advent of Europeans to India','The extension of the British rule','The impact of the British rule in India','Opposition to British rule in Karnataka and Wodeyars of Mysore','Social and religious reform movements','Public administration – an introduction','Challenges of India and their remedies','Social stratification','Work and economic life','India – geographical position and physical features','India – seasons','India – soils','India – forest resources','India – water resources','Economy and government','Bank transactions','The first war of Indian independence (1857)','The freedom struggle','India after independence',"World wars and India's role","India's foreign policy and global challenges",'World organisations','Collective behaviour and protests','Social challenges','India – land use and agriculture','India – mineral and power resources','India – transport and communication','India – major industries','India – natural disasters','Rural development','Public finance and budget','Entrepreneurship','Consumer education and protection'],
   notes:`<h3>Why Europeans came to India</h3><p>Spices, cotton cloth and other Indian goods were in great demand in Europe. When the old land routes became difficult, European nations searched for a sea route to India.</p>
   <h3>The sea route</h3><p>The Portuguese sailor <strong>Vasco da Gama</strong> reached Calicut in <strong>1498</strong>, opening a direct sea route from Europe to India. After the Portuguese came the Dutch, the English and the French.</p>
@@ -937,7 +959,10 @@ function forgot(){
 
 /* ---------- App shell ---------- */
 const NAV=[['home','Home','home'],['subjects','My subjects','book'],['mini','Mini','play'],['friends','Friends','users'],['notifications','Notifications','bell'],['papers','Previous papers','paper'],['stream','Stream guide','compass'],['help','Help','help'],['profile','Profile','user']];
-const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['profile','Profile','user']];
+const BNAV=[['home','Home','home'],['subjects','Subjects','book'],['mini','Mini','play'],['papers','Papers','paper'],['more','More','menu']];
+/* Phone bottom bar. SSLC: More collects everything that is not a tab (20 Dec 2026). Degree keeps Home, Mini, Profile. */
+const bnavFor=()=>DEG()?NAV.filter(n=>/^(home|mini|profile)$/.test(n[0])):BNAV;
+const MORE_ON=/^(more|profile|friends|notifications|stream|help)$/;
 const navFor=L=>DEG()?L.filter(n=>/^(home|mini|profile)$/.test(n[0])):L;
 function shell(active,body){
  return `<div class="app"><aside class="side"><a href="#home" style="text-decoration:none;padding:0 8px">${logo(true,32)}</a>
@@ -947,8 +972,10 @@ function shell(active,body){
   <a href="#logout" class="btn b-ghost">${ic('out',18)} Log out</a></aside>
  <div><header class="mtop"><a href="#home" style="text-decoration:none">${logo(true,26)}</a><div class="row" style="gap:6px">${DEG()?'':`<a href="#notifications" class="thm ib" aria-label="Notifications${notifCount()?', '+notifCount()+' new':''}">${ic('bell',20)}${notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a><a href="#friends" class="thm" aria-label="Friends">${ic('users',20)}</a>`}</div></header>
  <main class="main" id="main">${body}</main></div>
- <nav class="bnav" aria-label="Main">${navFor(BNAV).map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='subjects'&&active==='subjects')?'on':''}">${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
+ <nav class="bnav" aria-label="Main">${bnavFor().map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='more'&&MORE_ON.test(active))?'on':''}"${n[0]===active?' aria-current="page"':''}>${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
 }
+/* Phone home: exam countdown chip (the laptop shows it in the sidebar). */
+function hCount(){const d=daysLeft();return d!==null&&d>=0?`<a href="#profile-goals" class="hcount" aria-label="${d} days to your exam"><strong>${d}</strong><span>days to exam</span></a>`:`<a href="#profile-goals" class="hcount"><span>Set exam date</span></a>`}
 function daysLeft(){if(!st.exam)return null;const d=Math.ceil((new Date(st.exam)-new Date())/864e5);return d}
 function examCard(){
  const d=daysLeft();
@@ -972,7 +999,9 @@ function home(){
  const name=st.user?.name||'there';
  const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  return shell('home',`<div class="top"><div><span class="muted small">${gr}</span><h1>Hi ${esc(name)}</h1><span class="tagl" id="tagl" aria-live="polite">${esc(tagNow())}</span></div>
- <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div></div>
+ <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div>
+ <div class="mob">${hCount()}</div></div>
+ <a href="#help" class="mob card mrow"><span class="mric">${ic('help',20)}</span><span style="flex:1"><strong style="display:block">Ask a doubt</strong><span class="small muted">Stuck on something? Ask a teacher</span></span><span class="muted" aria-hidden="true">›</span></a>
  <section class="card cl"><div class="row between" style="margin-bottom:10px"><h2 style="font-size:17px">Continue learning</h2><a href="#subjects" class="small" style="font-weight:600">All subjects</a></div>
  <div class="grid g3">${['science','maths','social'].map(k=>subjCard(k)).join('')}</div></section>
  ${instCard()}
@@ -980,6 +1009,7 @@ function home(){
   ${planCard()}
   <section class="card" style="background:#111215;color:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px"><span class="pill" style="background:#C9CED6;color:#111215;align-self:flex-start">Memory game</span><h2 style="font-size:22px">5 new Science games</h2><p style="color:#E5E7EB" class="small">Label the eye and the heart, balance equations, a 60-second speed quiz, Sort it and Lab detective.</p><a class="btn" href="#science-games" style="margin-top:auto;background:#fff;color:#111215">Play now</a></section>
  </div>
+ <a href="#stream" class="mob card mrow"><span class="mric">${ic('compass',20)}</span><span style="flex:1"><strong style="display:block">Stream guide</strong><span class="small muted">Science, Commerce or Arts after Class 10?</span></span><span class="muted" aria-hidden="true">›</span></a>
  ${remCard()}
  <div class="grid g2">
   <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
@@ -1087,9 +1117,15 @@ function toggleSave(b){const k=b.dataset.save,I=savedInfo(k);if(!I)return;
  toast('Saved to your Profile → Saved')}
 function saveFiles(fs,quiet){if(!('caches' in window))return;caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')})}
 function loadEvn(){document.querySelectorAll('[data-evn]').forEach(el=>{const v=el.dataset.evn,f='content/'+(v.includes('/')?v:'science/'+v)+'.html';
- if(loadEvn.c[f]){el.innerHTML=loadEvn.c[f];return}
- fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected)el.innerHTML=t}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or saved before also work offline.</p>'})})}
+ if(loadEvn.c[f]){el.innerHTML=loadEvn.c[f];evnTables(el);return}
+ fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected){el.innerHTML=t;evnTables(el)}}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or saved before also work offline.</p>'})})}
 loadEvn.c={};
+/* Phone tables (20 Dec 2026): a table whose first row has 3+ headings gets labels on its cells, so on phones each row
+   becomes a card (CSS .cmp below). Laptops keep the normal table. Figure part tables (.hdfig) are left alone. */
+function evnTables(root){root.querySelectorAll('table').forEach(t=>{if(t.closest('.hdfig')||t.classList.contains('cmp'))return;
+ const rows=[...t.rows];if(rows.length<2)return;const hs=[...rows[0].cells];if(hs.length<3||!hs.every(c=>c.tagName==='TH'))return;
+ t.classList.add('cmp');if(hs.length===3)t.classList.add('cmp3');rows[0].classList.add('cmph');
+ rows.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(i>0&&hs[i])c.dataset.th=hs[i].textContent.trim()}))})}
 function saveOffline(id,quiet){if(!('caches' in window))return;if(id.startsWith('soc:')){id=id.slice(4);const fs=[socPdf(id)];(id==='full'?Object.values(SOC.ids).slice(0,16):id==='full2'?Object.values(SOC.ids).slice(16):SOC.pdf[id]&&id.startsWith('ch')?[id]:[]).forEach(c=>fs.push('content/social/'+c+'-chapter.html','content/social/'+c+'-notes.html'));
   caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/social\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')});return}
  const files=[sciPdf(id)];
@@ -1421,6 +1457,19 @@ function hqaHtml(x){const me=`<div class="hmsg me">${esc(x.q)}</div>`;
 function helpAsk(q){const k=st.hsub,x={k,q,wait:true};st.hqa.push(x);if(st.hqa.length>30)st.hqa.shift();rerender();hscroll();
  hixLoad().then(()=>{x.r=hixSearch(k,q);x.wait=false;logAct('doubt','Asked a '+SUB[k].name+' question')}).catch(()=>{x.err=true;x.wait=false}).finally(()=>{if(location.hash.startsWith('#help')){rerender();hscroll()}})}
 function hscroll(){const t=document.getElementById('hthread');if(!t)return;const me=t.querySelectorAll('.hmsg.me'),q=me[me.length-1];if(q)t.scrollTop=q.offsetTop-t.offsetTop-4}
+/* More page (phones' fifth tab): everything that is not a bottom tab, with labels, so nothing is hidden. */
+function more(){
+ const u=st.user||{},P=prof(),nc=notifCount(),dl=daysLeft();
+ const tile=(h,t,i,c,b)=>`<a href="#${h}" class="mtile"><span class="mtic" style="background:${c}">${ic(i,20,'#fff')}</span>${t}${b?`<span class="badge">${b}</span>`:''}</a>`;
+ const row=(h,t,v,cls)=>`<a href="#${h}"${cls?` class="${cls}"`:''}><span>${t}</span><span class="muted small">${v||''} ›</span></a>`;
+ return shell('more',`<div class="top"><div><h1>More</h1></div></div>
+ <a href="#profile" class="card row" style="text-decoration:none;gap:14px;flex-wrap:nowrap;color:inherit">${bigAvatar(P,48)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(u.name||'Student')}</strong><span class="small muted">My profile · progress · certificates</span></span><span class="muted">›</span></a>
+ <div class="mtiles">${tile('help','Ask a doubt','help','#334155')}${tile('stream','Stream guide','compass','#A86400')}${tile('science-games','Science games','game','#137A5F')}${tile('friends','Friends','users','#6A4C9C')}${tile('profile-saved','Saved','save','#C2410C',st.saved.length||'')}${tile('notifications','Notifications','bell','#4B5563',nc||'')}</div>
+ <section class="card mlist">${row('profile-goals','Exam date',dl!==null&&dl>=0?dl+' days left':'Add date')}
+  <div class="toggle"><span>Dark mode</span><input type="checkbox" class="sw" data-tt ${isDark()?'checked':''} aria-label="Dark mode"></div>
+  ${row('profile-account','Settings')}${row('help-line','Help and support')}${row('pick','Change course')}
+  <a href="#logout" style="color:var(--bad)"><span>Log out</span></a></section>`);
+}
 function profile(tab='overview'){
  const u=st.user||{},P=prof(),dl=daysLeft();
  if(sb&&sbUid&&st.fr.ok!==false)frLoad();const nf=myFriends().length;
@@ -1865,7 +1914,7 @@ const dayKey=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
 const totalCh=()=>Object.values(SUB).reduce((a,s)=>a+s.chapters.length,0);
 /* ---------- Badges, certificates and charts ---------- */
 const PC={teal:'#1F9D7A',gold:'#E5A823',coral:'#E4572E',plum:'#7B5EA7'};
-const SUBC={science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E'};
+const SUBC={science:'#137A5F',maths:'#A86400',social:'#C2410C'};
 if(!store.get('ucode',null))store.set('ucode',String(Math.floor(100000+Math.random()*900000)));
 const ucode=()=>store.get('ucode','000000');
 const grade=p=>p>=90?['A+','Outstanding',PC.teal]:p>=75?['A','Very good',PC.teal]:p>=60?['B','Good',PC.gold]:p>=40?['C','Needs practice',PC.coral]:['—','Just starting',PC.plum];
@@ -2377,7 +2426,7 @@ function watch(id){const v=vidInfo(id),from=render.prev&&/^chat-/.test(render.pr
   <div class="row" style="margin-top:12px">${v.yt?`<a class="btn b-ghost" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<a class="btn b-ghost" href="#${v.reel.k}-notes" data-sch="${v.reel.k}:${v.reel.ch}">Open chapter: ${esc(SUB[v.reel.k].chapters[v.reel.ch])}</a>`}<a class="btn b-navy" href="#mini">More in Mini</a></div>
  </section>`)}
 /* ---------- Router ---------- */
-const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada'];
+const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more'];
 /* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
 (function(){
  let sx=0,sy=0,dx=0,t0=0,on=false,eng=false,pg=null,href=null,ind=null;
@@ -2441,7 +2490,7 @@ function render(){
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(/^watch-/.test(h))html=watch(h.slice(6));
- else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada}[h]();
+ else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
  stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;
