@@ -550,6 +550,16 @@ body.deg .reel .rlink[data-sch]{display:none}
 .mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;text-align:center;min-height:44px}
 .mob{display:none}
+@media(max-width:640px){
+.evn table.cmp{display:block;overflow:visible;font-size:15px}.evn table.cmp>tbody,.evn table.cmp>thead{display:block}.evn table.cmp tr.cmph{display:none}
+.evn table.cmp tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.evn table.cmp td{display:block;border:0;padding:0;line-height:1.5}
+.evn table.cmp td:first-child{font:600 16px/1.35 Poppins,sans-serif;margin-bottom:4px}
+.evn table.cmp td[data-th]{background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px;border-top:3px solid var(--sci)}
+.evn.soc table.cmp td[data-th]{border-top-color:var(--soc)}.evn table.cmp td[data-th]:nth-child(odd){border-top-color:#6A4C9C}
+.evn table.cmp td[data-th]::before{content:attr(data-th);display:block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.evn table.cmp3 tr:not(.cmph){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.evn table.cmp3 td:first-child{grid-column:1/-1;margin:0}.evn table.cmp3 td[data-th]{margin:0}
+}
 .hcount{display:flex;flex-direction:column;align-items:flex-end;background:#111215;color:#fff;border-radius:14px;padding:8px 12px;text-decoration:none;line-height:1.1}.hcount strong{font:700 22px Poppins,sans-serif}.hcount span{font-size:11px;color:#D7DBE2}
 .mrow{align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:14px 16px}
 .mric{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
@@ -1107,9 +1117,15 @@ function toggleSave(b){const k=b.dataset.save,I=savedInfo(k);if(!I)return;
  toast('Saved to your Profile → Saved')}
 function saveFiles(fs,quiet){if(!('caches' in window))return;caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')})}
 function loadEvn(){document.querySelectorAll('[data-evn]').forEach(el=>{const v=el.dataset.evn,f='content/'+(v.includes('/')?v:'science/'+v)+'.html';
- if(loadEvn.c[f]){el.innerHTML=loadEvn.c[f];return}
- fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected)el.innerHTML=t}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or saved before also work offline.</p>'})})}
+ if(loadEvn.c[f]){el.innerHTML=loadEvn.c[f];evnTables(el);return}
+ fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{loadEvn.c[f]=t;if(el.isConnected){el.innerHTML=t;evnTables(el)}}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="muted small">This chapter could not load. Check your internet. Chapters you have opened or saved before also work offline.</p>'})})}
 loadEvn.c={};
+/* Phone tables (20 Dec 2026): a table whose first row has 3+ headings gets labels on its cells, so on phones each row
+   becomes a card (CSS .cmp below). Laptops keep the normal table. Figure part tables (.hdfig) are left alone. */
+function evnTables(root){root.querySelectorAll('table').forEach(t=>{if(t.closest('.hdfig')||t.classList.contains('cmp'))return;
+ const rows=[...t.rows];if(rows.length<2)return;const hs=[...rows[0].cells];if(hs.length<3||!hs.every(c=>c.tagName==='TH'))return;
+ t.classList.add('cmp');if(hs.length===3)t.classList.add('cmp3');rows[0].classList.add('cmph');
+ rows.slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{if(i>0&&hs[i])c.dataset.th=hs[i].textContent.trim()}))})}
 function saveOffline(id,quiet){if(!('caches' in window))return;if(id.startsWith('soc:')){id=id.slice(4);const fs=[socPdf(id)];(id==='full'?Object.values(SOC.ids).slice(0,16):id==='full2'?Object.values(SOC.ids).slice(16):SOC.pdf[id]&&id.startsWith('ch')?[id]:[]).forEach(c=>fs.push('content/social/'+c+'-chapter.html','content/social/'+c+'-notes.html'));
   caches.open('ev-offline').then(c=>Promise.all(fs.map(f=>fetch(f).then(r=>{if(r.ok)return c.put(f,r.clone()).then(()=>r.text()).then(t=>{(t.match(/content\/social\/img\/[\w.-]+/g)||[]).forEach(u=>fetch(u).then(x=>x.ok&&c.put(u,x)))})}).catch(()=>{})))).then(()=>{if(!quiet)toast('Saved — you can open this offline too')});return}
  const files=[sciPdf(id)];
