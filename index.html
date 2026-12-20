@@ -549,6 +549,11 @@ body.deg .reel .rlink[data-sch]{display:none}
 /* More page */
 .mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;text-align:center;min-height:44px}
+.mob{display:none}
+.hcount{display:flex;flex-direction:column;align-items:flex-end;background:#111215;color:#fff;border-radius:14px;padding:8px 12px;text-decoration:none;line-height:1.1}.hcount strong{font:700 22px Poppins,sans-serif}.hcount span{font-size:11px;color:#D7DBE2}
+.mrow{align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:14px 16px}
+.mric{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+@media(max-width:900px){.mob{display:block}.mob.mrow{display:flex}}
 .mtic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
 .mtile .badge{position:absolute;top:8px;right:10px}
 .mlist{padding:4px 16px}.mlist>a,.mlist>.toggle{display:flex;justify-content:space-between;align-items:center;min-height:52px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.mlist>a:last-child{border-bottom:0}
@@ -959,6 +964,8 @@ function shell(active,body){
  <main class="main" id="main">${body}</main></div>
  <nav class="bnav" aria-label="Main">${bnavFor().map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='more'&&MORE_ON.test(active))?'on':''}"${n[0]===active?' aria-current="page"':''}>${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
 }
+/* Phone home: exam countdown chip (the laptop shows it in the sidebar). */
+function hCount(){const d=daysLeft();return d!==null&&d>=0?`<a href="#profile-goals" class="hcount" aria-label="${d} days to your exam"><strong>${d}</strong><span>days to exam</span></a>`:`<a href="#profile-goals" class="hcount"><span>Set exam date</span></a>`}
 function daysLeft(){if(!st.exam)return null;const d=Math.ceil((new Date(st.exam)-new Date())/864e5);return d}
 function examCard(){
  const d=daysLeft();
@@ -982,7 +989,9 @@ function home(){
  const name=st.user?.name||'there';
  const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  return shell('home',`<div class="top"><div><span class="muted small">${gr}</span><h1>Hi ${esc(name)}</h1><span class="tagl" id="tagl" aria-live="polite">${esc(tagNow())}</span></div>
- <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div></div>
+ <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div>
+ <div class="mob">${hCount()}</div></div>
+ <a href="#help" class="mob card mrow"><span class="mric">${ic('help',20)}</span><span style="flex:1"><strong style="display:block">Ask a doubt</strong><span class="small muted">Stuck on something? Ask a teacher</span></span><span class="muted" aria-hidden="true">›</span></a>
  <section class="card cl"><div class="row between" style="margin-bottom:10px"><h2 style="font-size:17px">Continue learning</h2><a href="#subjects" class="small" style="font-weight:600">All subjects</a></div>
  <div class="grid g3">${['science','maths','social'].map(k=>subjCard(k)).join('')}</div></section>
  ${instCard()}
@@ -990,6 +999,7 @@ function home(){
   ${planCard()}
   <section class="card" style="background:#111215;color:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px"><span class="pill" style="background:#C9CED6;color:#111215;align-self:flex-start">Memory game</span><h2 style="font-size:22px">5 new Science games</h2><p style="color:#E5E7EB" class="small">Label the eye and the heart, balance equations, a 60-second speed quiz, Sort it and Lab detective.</p><a class="btn" href="#science-games" style="margin-top:auto;background:#fff;color:#111215">Play now</a></section>
  </div>
+ <a href="#stream" class="mob card mrow"><span class="mric">${ic('compass',20)}</span><span style="flex:1"><strong style="display:block">Stream guide</strong><span class="small muted">Science, Commerce or Arts after Class 10?</span></span><span class="muted" aria-hidden="true">›</span></a>
  ${remCard()}
  <div class="grid g2">
   <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>

@@ -68,11 +68,11 @@ def more(b):
 
 def home(b):
     p = page(b, 390)
-    ok(p.is_visible('main .mob a[href="#help"]'), 'phone home has Ask a doubt')
-    ok(p.is_visible('main .mob a[href="#stream"]'), 'phone home has Stream guide card')
+    ok(p.is_visible('main a.mob[href="#help"]'), 'phone home has Ask a doubt')
+    ok(p.is_visible('main a.mob[href="#stream"]'), 'phone home has Stream guide card')
     ok(p.is_visible('main .mob .hcount'), 'phone home has exam countdown')
     w = page(b, 1280)
-    ok(not w.is_visible('main .mob'), 'phone-only blocks hidden on laptop')
+    ok(w.evaluate("[...document.querySelectorAll('main .mob')].every(e=>!e.offsetParent)") and w.locator('main .mob').count()==3, 'phone-only blocks hidden on laptop')
 
 def tables(b):
     for w, phone in ((390, True), (1280, False)):
