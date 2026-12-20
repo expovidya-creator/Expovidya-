@@ -3,7 +3,7 @@
    Never cached: Supabase (sign-in, accounts, progress, chat, photos), analytics, YouTube, audio/video,
    anything sent with an Authorization header, and responses marked no-store/private.
    Pages are cached under their plain path, so sign-in links (?code=, #access_token) never end up in the cache. */
-const V='ev-v21';
+const V='ev-v22';
 const CORE=['./','index.html','offline.html','pwa.js','manifest.webmanifest','img/icon-96.png','img/icon-192.png','img/icon-512.png','img/icon-maskable-512.png','img/favicon-32.png','chemical-reactions-3d.html','chemical-reactions-3d-part2.html','lab-models-3d-part1.html','lab-models-3d-part2.html','science-games.html','stream-guide.html','degree/water-temperature-alarm.html','maths/lesson.html','maths/labs.js'];
 const PUBLIC_CDN=/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/; // public fonts and libraries only
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

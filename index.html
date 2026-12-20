@@ -44,10 +44,10 @@ var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(+
    LAYOUT: laptop = left sidebar; phone = top bar + bottom tabs. Same pages, same links. */
 :root{color-scheme:light dark;
 --bg:light-dark(#FAF6EE,#111215);--off:light-dark(#F3EEE3,#17191D);--lg:light-dark(#1A1C20,#C9CED6);--lgw:light-dark(#6B7280,#C9CED6);
---card:light-dark(#FFFCF6,#1C1F24);--ink:light-dark(#111215,#EEF0F2);
+--card:light-dark(#FDF8EF,#1C1F24);--ink:light-dark(#111215,#EEF0F2);
 --muted:light-dark(#454A52,#C4C8CE);--line:light-dark(#DDD6C8,#3A3F47);--soft:light-dark(#EEE8DC,#2A2E35);
 --navy:light-dark(#111215,#EEF0F2);--navy2:#2A2D33;--amber:light-dark(#111215,#EEF0F2);--on:light-dark(#FFFFFF,#111215);--silver:#C9CED6;--cream:light-dark(#F0E9DA,#262A30);--creamink:light-dark(#2A2D33,#E5E7EB);
---sci:#1F9D7A;--mat:#D18B0B;--soc:#E4572E;--ok:#1E8E5A;--bad:#C2402A}
+--sci:light-dark(#137A5F,#1F9D7A);--mat:light-dark(#A86400,#D18B0B);--soc:light-dark(#C2410C,#E4572E);--ok:#1E8E5A;--bad:#C2402A}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -694,7 +694,7 @@ const ic=(n,s=22,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 
 
 /* ---------- Content (sample content for the Class 10 prototype) ---------- */
 const SUB={
- science:{name:'Science',color:'var(--sci)',hex:'#1F9D7A',blurb:'Understand with 3D models, then learn to draw the diagrams.',
+ science:{name:'Science',color:'var(--sci)',hex:'#137A5F',blurb:'Understand with 3D models, then learn to draw the diagrams.',
   chapters:['Chemical reactions and equations','Acids, bases and salts','Metals and non-metals','Carbon and its compounds','Life processes','Control and coordination','How do organisms reproduce?','Heredity','Light: reflection and refraction','The human eye and the colourful world','Electricity','Magnetic effects of electric current','Our environment'],
   notes:`<h3>What is a chemical reaction?</h3><p>A chemical reaction happens when substances change into new substances with new properties. You can often spot one by a change in colour, a gas being given off, a change in temperature, or a solid (precipitate) forming.</p>
   <h3>Writing a chemical equation</h3><p>Write the reactants on the left, the products on the right, and an arrow between them. Then balance it so the number of atoms of each element is the same on both sides.</p>
@@ -704,7 +704,7 @@ const SUB={
   summary:['A chemical change makes new substances; look for colour, gas, heat or a precipitate.','Always balance equations: same atoms on both sides.','Five types to remember: combination, decomposition, displacement, double displacement, redox.','Oxidation = gain of oxygen; reduction = loss of oxygen.','Corrosion and rancidity are oxidation you see every day.'],
   videos:['How a reaction really happens — atoms swapping partners','Why iron rusts: a 3D zoom into a nail','Balancing equations in 60 seconds'],
   quiz:[['Which gas is released when zinc reacts with dilute hydrochloric acid?',['Oxygen','Hydrogen','Carbon dioxide','Chlorine'],1],['What is the pH of a neutral solution?',['0','5','7','14'],2],['Which part of the eye controls how much light enters?',['Retina','Lens','Iris','Cornea'],2],['What is the SI unit of electric current?',['Volt','Ohm','Watt','Ampere'],3],['Photosynthesis takes place in the…',['Mitochondria','Chloroplast','Nucleus','Ribosome'],1]]},
- maths:{name:'Maths',color:'var(--mat)',hex:'#D18B0B',blurb:'Learn each idea by playing with it, then practise solved steps.',
+ maths:{name:'Maths',color:'var(--mat)',hex:'#A86400',blurb:'Learn each idea by playing with it, then practise solved steps.',
   chapters:['Real numbers','Polynomials','Pair of linear equations in two variables','Quadratic equations','Arithmetic progressions','Triangles','Coordinate geometry','Introduction to trigonometry','Some applications of trigonometry','Circles','Areas related to circles','Surface areas and volumes','Statistics','Probability'],
   notes:`<h3>Real numbers</h3><p>Every whole number greater than 1 is either prime or can be written as a product of primes in exactly one way. This is the <strong>Fundamental Theorem of Arithmetic</strong>.</p>
   <h3>HCF and LCM using prime factors</h3><p>Break both numbers into primes. HCF takes the <em>smallest</em> power of each common prime. LCM takes the <em>greatest</em> power of every prime.</p>
@@ -713,7 +713,7 @@ const SUB={
   summary:['Every number above 1 has one unique prime factorisation.','HCF = smallest powers of common primes; LCM = greatest powers of all primes.','For two numbers: HCF × LCM = product of the numbers.','√2, √3, √5 are irrational — prove it by contradiction.'],
   videos:['Prime factor trees, built block by block','HCF and LCM as a game of matching bricks','Why √2 can never be a fraction'],
   quiz:[['What is the HCF of 12 and 18?',['3','6','12','36'],1],['What are the roots of x² − 5x + 6 = 0?',['1 and 6','2 and 3','−2 and −3','3 and 5'],1],['What is the 10th term of the AP 2, 5, 8, …?',['26','29','30','32'],1],['What is the value of sin 30°?',['1','√3/2','1/2','0'],2],['What is the probability of getting a head when tossing a fair coin once?',['1','1/4','1/2','0'],2]]},
- social:{name:'Social Science',color:'var(--soc)',hex:'#E4572E',blurb:'History, geography, civics and economics told as visual stories.',
+ social:{name:'Social Science',color:'var(--soc)',hex:'#C2410C',blurb:'History, geography, civics and economics told as visual stories.',
   chapters:['The advent of Europeans to India','The extension of the British rule','The impact of the British rule in India','Opposition to British rule in Karnataka and Wodeyars of Mysore','Social and religious reform movements','Public administration – an introduction','Challenges of India and their remedies','Social stratification','Work and economic life','India – geographical position and physical features','India – seasons','India – soils','India – forest resources','India – water resources','Economy and government','Bank transactions','The first war of Indian independence (1857)','The freedom struggle','India after independence',"World wars and India's role","India's foreign policy and global challenges",'World organisations','Collective behaviour and protests','Social challenges','India – land use and agriculture','India – mineral and power resources','India – transport and communication','India – major industries','India – natural disasters','Rural development','Public finance and budget','Entrepreneurship','Consumer education and protection'],
   notes:`<h3>Why Europeans came to India</h3><p>Spices, cotton cloth and other Indian goods were in great demand in Europe. When the old land routes became difficult, European nations searched for a sea route to India.</p>
   <h3>The sea route</h3><p>The Portuguese sailor <strong>Vasco da Gama</strong> reached Calicut in <strong>1498</strong>, opening a direct sea route from Europe to India. After the Portuguese came the Dutch, the English and the French.</p>
@@ -1865,7 +1865,7 @@ const dayKey=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
 const totalCh=()=>Object.values(SUB).reduce((a,s)=>a+s.chapters.length,0);
 /* ---------- Badges, certificates and charts ---------- */
 const PC={teal:'#1F9D7A',gold:'#E5A823',coral:'#E4572E',plum:'#7B5EA7'};
-const SUBC={science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E'};
+const SUBC={science:'#137A5F',maths:'#A86400',social:'#C2410C'};
 if(!store.get('ucode',null))store.set('ucode',String(Math.floor(100000+Math.random()*900000)));
 const ucode=()=>store.get('ucode','000000');
 const grade=p=>p>=90?['A+','Outstanding',PC.teal]:p>=75?['A','Very good',PC.teal]:p>=60?['B','Good',PC.gold]:p>=40?['C','Needs practice',PC.coral]:['—','Just starting',PC.plum];
