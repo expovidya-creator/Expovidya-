@@ -1,0 +1,57 @@
+/* Phone layout for the 3D model pages (chemical reactions + lab models).
+   Screens up to 700 px: one screen, no page scrolling.
+   Top bar (back, title) → reaction chips → the model fills the middle → Play bar →
+   a pull-up panel at the bottom. The panel always shows the current equation;
+   pull it up (or tap a tab) for "Count the atoms", "Steps" and "What you should know". */
+@media (max-width:700px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body.m3p .wrap{height:100dvh;display:flex;flex-direction:column;padding:0;max-width:none}
+  body.m3p header,body.m3p .lede,body.m3p footer{display:none}
+  body.m3p h1{display:none}
+
+  .m3bar{display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) 8px 0 4px;flex:none}
+  .m3bar a,.m3bar button{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--ink);font:500 26px/1 Inter,sans-serif;text-decoration:none;flex:none;cursor:pointer}
+  .m3bar strong{flex:1;font:600 16px/1.2 Poppins,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m3bar small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+
+  body.m3p .chips{flex:none;padding:6px 12px 8px;margin:0;scrollbar-width:none}
+  body.m3p .chips::-webkit-scrollbar{display:none}
+  body.m3p .chips button{min-height:38px;padding:6px 12px;font-size:13px}
+
+  body.m3p .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:0;border-left:0;border-right:0;margin-bottom:var(--m3peek,96px)}
+  body.m3p .fig{flex:1 1 auto;height:auto!important;min-height:180px}
+  body.m3p .hint{display:none}
+  body.m3p .side{top:10px;font-size:11px;padding:3px 10px}
+  body.m3p .opts{flex:none;padding:8px 10px 0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  body.m3p .opts button{min-height:36px;padding:4px 12px;font-size:13px}
+  body.m3p .ctl{flex:none;flex-wrap:nowrap;gap:8px;padding:8px 10px}
+  body.m3p .ctl button{padding:0 12px;min-height:44px}
+  body.m3p .ctl input{flex:1 1 auto;min-width:60px}
+  body.m3p .pct{width:auto;min-width:0;font-size:12px;max-width:6.5em;overflow:hidden;text-overflow:ellipsis}
+
+  /* pull-up panel */
+  .m3s{position:fixed;left:0;right:0;bottom:0;z-index:20;height:min(78dvh,640px);background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;transform:translateY(calc(100% - var(--m3peek,96px)));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  .m3s.open{transform:none}
+  .m3s.drag{transition:none}
+  .m3peek{flex:none;padding:6px 14px 8px;cursor:pointer;touch-action:none;user-select:none}
+  .m3grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 6px}
+  .m3peek .now,.m3peek .eq{padding:0;margin:0;min-height:0;text-align:center}
+  .m3peek .eq{font-size:17px;line-height:1.3}
+  .m3peek .now{font-size:16px;line-height:1.3}
+  .m3peek .eq+.type,.m3peek .now+.eq{font-size:13px;color:var(--mute);margin-top:2px}
+  .m3peek .type{margin:2px 0 0;font-size:13px}
+  .m3more{display:block;text-align:center;font:600 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
+  .m3tabs{flex:none;display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+  .m3tabs button{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:500 13px Inter,sans-serif;cursor:pointer}
+  .m3tabs button[aria-selected=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+  .m3body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px max(18px,env(safe-area-inset-bottom))}
+  .m3body .grid{display:block;margin:0}
+  .m3body .card{border:0;background:none;padding:0}
+  .m3body .card>h2{display:none}
+  .m3body .card[hidden],.m3body .legend[hidden]{display:none}
+  .m3body .legend{padding:4px 0 8px}
+  .m3body table{font-size:14px}
+  .m3dim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s}
+  .m3dim.on{opacity:1;pointer-events:auto}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){.m3s,.m3dim{transition:none}}
