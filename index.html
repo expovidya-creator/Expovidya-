@@ -47,7 +47,7 @@ var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(+
 --card:light-dark(#FDF8EF,#1C1F24);--ink:light-dark(#111215,#EEF0F2);
 --muted:light-dark(#454A52,#C4C8CE);--line:light-dark(#DDD6C8,#3A3F47);--soft:light-dark(#EEE8DC,#2A2E35);
 --navy:light-dark(#111215,#EEF0F2);--navy2:#2A2D33;--amber:light-dark(#111215,#EEF0F2);--on:light-dark(#FFFFFF,#111215);--silver:#C9CED6;--cream:light-dark(#F0E9DA,#262A30);--creamink:light-dark(#2A2D33,#E5E7EB);
---sci:light-dark(#137A5F,#1F9D7A);--mat:light-dark(#A86400,#D18B0B);--soc:light-dark(#C2410C,#E4572E);--ok:#1E8E5A;--bad:#C2402A}
+--sci:light-dark(#137A5F,#1F9D7A);--mat:light-dark(#A86400,#D18B0B);--soc:light-dark(#C2410C,#E4572E);--eng:light-dark(#A11D5B,#D9508F);--ok:#1E8E5A;--bad:#C2402A}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -738,6 +738,9 @@ const SUB={
   summary:['Every number above 1 has one unique prime factorisation.','HCF = smallest powers of common primes; LCM = greatest powers of all primes.','For two numbers: HCF × LCM = product of the numbers.','√2, √3, √5 are irrational — prove it by contradiction.'],
   videos:['Prime factor trees, built block by block','HCF and LCM as a game of matching bricks','Why √2 can never be a fraction'],
   quiz:[['What is the HCF of 12 and 18?',['3','6','12','36'],1],['What are the roots of x² − 5x + 6 = 0?',['1 and 6','2 and 3','−2 and −3','3 and 5'],1],['What is the 10th term of the AP 2, 5, 8, …?',['26','29','30','32'],1],['What is the value of sin 30°?',['1','√3/2','1/2','0'],2],['What is the probability of getting a head when tossing a fair coin once?',['1','1/4','1/2','0'],2]]},
+ english:{name:'English',color:'var(--eng)',hex:'#A11D5B',blurb:'Easy lessons with Kannada meanings, real exam questions and answer writing. Second language (31-E).',
+  chapters:["A Hero", "Grandma Climbs a Tree (poem)", "There’s a Girl by the Tracks!", "Quality of Mercy (poem)", "Gentleman of Rio en Medio", "I am the Land (poem)", "Dr. B. R. Ambedkar", "The Song of India (poem)", "The Concert", "Jazz Poem Two (poem)", "The Discovery", "Ballad of the Tempest (poem)", "Colours of Silence", "The Blind Boy (poem)", "Science and Hope of Survival", "Off to Outer Space Tomorrow Morning (poem)", "Narayanpur Incident (story)", "On Top of the World (story)", "A Great Martyr Ever Cherished (story)", "The Bird of Happiness (story)"],
+  notes:'',summary:[],videos:[],quiz:[]},
  social:{name:'Social Science',color:'var(--soc)',hex:'#C2410C',blurb:'History, geography, civics and economics told as visual stories.',
   chapters:['The advent of Europeans to India','The extension of the British rule','The impact of the British rule in India','Opposition to British rule in Karnataka and Wodeyars of Mysore','Social and religious reform movements','Public administration – an introduction','Challenges of India and their remedies','Social stratification','Work and economic life','India – geographical position and physical features','India – seasons','India – soils','India – forest resources','India – water resources','Economy and government','Bank transactions','The first war of Indian independence (1857)','The freedom struggle','India after independence',"World wars and India's role","India's foreign policy and global challenges",'World organisations','Collective behaviour and protests','Social challenges','India – land use and agriculture','India – mineral and power resources','India – transport and communication','India – major industries','India – natural disasters','Rural development','Public finance and budget','Entrepreneurship','Consumer education and protection'],
   notes:`<h3>Why Europeans came to India</h3><p>Spices, cotton cloth and other Indian goods were in great demand in Europe. When the old land routes became difficult, European nations searched for a sea route to India.</p>
@@ -844,13 +847,13 @@ function landing(){
   <div><h2>How it works</h2><p class="muted">Three steps. No confusing setup.</p></div>
   <div class="steps" style="display:flex;flex-direction:column;gap:22px">
    <div class="step"><h3 style="font-size:18px">Create your free account</h3><p class="muted small">Your name and email or phone. That's it.</p></div>
-   <div class="step"><h3 style="font-size:18px">Pick a subject</h3><p class="muted small">Science, Maths or Social Science. Every subject has Notes, Lesson summary, Videos and Tests.</p></div>
+   <div class="step"><h3 style="font-size:18px">Pick a subject</h3><p class="muted small">Science, Maths, Social Science or English. Every subject has Notes, Lesson summary, Videos and Tests.</p></div>
    <div class="step"><h3 style="font-size:18px">Learn a little every day</h3><p class="muted small">Follow today's plan, play a memory game, and track how well you know each chapter.</p></div>
   </div></div></section>
 
  <section class="band" id="available"><div class="wrap"><h2>What's available</h2><p class="muted" style="margin-bottom:22px">We're starting with Class 10 and adding more step by step.</p>
  <div class="grid g3">
-  ${['science','maths','social'].map(k=>`<div class="subj"><div class="hd" style="background:${SUB[k].color}"><span class="pill" style="background:#fff;color:#111215;align-self:flex-start">Available now</span><h3 style="font-size:22px">${SUB[k].name}</h3></div><div class="bd"><p class="muted small">${SUB[k].blurb}</p></div></div>`).join('')}
+  ${['science','maths','social','english'].map(k=>`<div class="subj"><div class="hd" style="background:${SUB[k].color}"><span class="pill" style="background:#fff;color:#111215;align-self:flex-start">Available now</span><h3 style="font-size:22px">${SUB[k].name}</h3></div><div class="bd"><p class="muted small">${SUB[k].blurb}</p></div></div>`).join('')}
  </div>
  <div class="grid g3" style="margin-top:18px">
   <div class="card"><span class="pill" style="background:var(--soft);border:1px solid var(--line)">Coming soon</span><h3 style="font-size:18px;margin-top:10px">PUC (1st and 2nd)</h3><p class="muted small">Science and Commerce streams.</p></div>
@@ -935,7 +938,7 @@ function pick(){const cur=st.pickSel||st.track||'';
   <div class="big"><h1 style="font-size:40px;margin-bottom:12px">One more step.</h1><p class="muted" style="max-width:30em">Tell us what you study, so ExpoVidya shows the right lessons for you.</p></div><p class="tiny big muted">You can change this later in Profile.</p></div>
  <div class="formwrap"><div class="f">
   <h2 style="font-size:28px">What do you study?</h2><p class="muted small">Hi ${esc(st.user?.name||'there')}, choose your course to continue.</p>
-  <div class="pklist" role="group" aria-label="Course">${opt('sslc','SSLC · Class 10','Karnataka board: Science, Maths, Social, Kannada, papers')}${opt('degree','Degree','BCom, BSc, BCA, engineering and more',true)}</div>
+  <div class="pklist" role="group" aria-label="Course">${opt('sslc','SSLC · Class 10','Karnataka board: Science, Maths, Social, English, Kannada, papers')}${opt('degree','Degree','BCom, BSc, BCA, engineering and more',true)}</div>
   <button class="btn b-navy" data-pickgo ${cur?'':'disabled'} style="width:100%">Continue</button>
  </div></div></div>`}
 /* Degree home: everything is coming soon; for now one hands-on project guide to explore. */
@@ -1001,9 +1004,9 @@ function instCard(help){return `<section class="card inst-hide-app ${help?'':'in
    in a subject, or mark a chapter done, that subject shows under "Continue learning". */
 const began=k=>!!(store.get('began',{})[k]||prog(k)>0||st.tests[k]||st.sqd?.[k]?.h?.length);
 function markBegan(k){const b=store.get('began',{});if(!b[k]){b[k]=Date.now();store.set('began',b)}}
-function learnCard(){const on=['science','maths','social'].filter(began);
- if(!on.length)return `<a href="#subjects" class="card exs"><span class="exs-t"><strong>Explore subjects</strong><span class="small muted">Pick a subject to start — notes, lessons, 3D models and tests.</span></span><span class="exs-d" aria-hidden="true">${['science','maths','social'].map(k=>`<i style="background:${SUB[k].color}">${SUB[k].name[0]}</i>`).join('')}</span><span class="btn b-navy exs-b">Explore ›</span></a>`;
- return `<section class="card cl"><div class="row between" style="margin-bottom:10px"><h2 style="font-size:17px">Continue learning</h2><a href="#subjects" class="small" style="font-weight:600">${on.length<3?'Explore more':'All subjects'}</a></div>
+function learnCard(){const on=['science','maths','social','english'].filter(began);
+ if(!on.length)return `<a href="#subjects" class="card exs"><span class="exs-t"><strong>Explore subjects</strong><span class="small muted">Pick a subject to start — notes, lessons, 3D models and tests.</span></span><span class="exs-d" aria-hidden="true">${['science','maths','social','english'].map(k=>`<i style="background:${SUB[k].color}">${SUB[k].name[0]}</i>`).join('')}</span><span class="btn b-navy exs-b">Explore ›</span></a>`;
+ return `<section class="card cl"><div class="row between" style="margin-bottom:10px"><h2 style="font-size:17px">Continue learning</h2><a href="#subjects" class="small" style="font-weight:600">${on.length<4?'Explore more':'All subjects'}</a></div>
  <div class="grid g3">${on.map(k=>subjCard(k)).join('')}</div></section>`}
 function home(){
  if(DEG())return degHome();
@@ -1022,7 +1025,7 @@ function home(){
  <a href="#stream" class="mob card mrow"><span class="mric">${ic('compass',20)}</span><span style="flex:1"><strong style="display:block">Stream guide</strong><span class="small muted">Science, Commerce or Arts after Class 10?</span></span><span class="muted" aria-hidden="true">›</span></a>
  ${remCard()}
  <div class="grid g2">
-  <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
+  <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social','english'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
   <section class="card"><div class="row between" style="margin-bottom:12px"><h2 style="font-size:20px">Previous year papers</h2><a href="#papers" class="small" style="font-weight:600">See all</a></div><div class="list">${PAPERS.slice(0,3).map(p=>`<a href="#read-paper-${p.f}"><span><strong>${p.s}</strong> · ${p.y} Exam ${p.e}</span><span class="tiny muted">Question paper</span></a>`).join('')}</div></section>
  </div>`);
 }
@@ -1069,7 +1072,13 @@ function subjCard(k){
 }
 const OPTS=[['notes','Notes','Full explanations in simple words','notes'],['summary','Lesson summary','Quick revision in 2 minutes','sum'],['videos','Videos','3D explainers and visual stories','video'],['tests','Tests','5-question practice with answers','test'],['games','Games','Quick memory games','game']];
 /* Science: the Videos option becomes the interactive 3D model page */
-const optFor=(k,o)=>{if(k==='social'){
+const optFor=(k,o)=>{if(k==='english')return {
+  notes:['notes','Lessons','Easy summary, hard words, past questions with answers','notes'],
+  videos:['videos','Practise','Grammar, who said this, and poems to memorise','edit'],
+  summary:['summary','Writing','Letters, essays, stories and more from past papers','sum'],
+  tests:['tests','Tests','10 questions per unit with your grade','test'],
+  games:['games','Exam map','All 38 questions and how to score in each','cal']}[o[0]];
+ if(k==='social'){
   if(o[0]==='notes')return ['notes','Notes','Exercise questions with full answers',o[3]];
   if(o[0]==='summary')return ['summary','Lesson','Full chapter with easy memory points',o[3]];
   if(o[0]==='videos')return ['videos','Videos','Watch the chapter as a video lesson',o[3]];
@@ -1098,6 +1107,16 @@ const SOC={ids:Object.fromEntries(Array.from({length:33},(_,i)=>[i,'ch'+(i+1)]))
  subj:['History','History','History','History','History','Political Science','Political Science','Sociology','Sociology','Geography','Geography','Geography','Geography','Geography','Economics','Business Studies','History','History','History','History','Political Science','Political Science','Sociology','Sociology','Geography','Geography','Geography','Geography','Geography','Economics','Economics','Business Studies','Business Studies'],vids:[{ch:0,src:'content/social/video/ch1-advent-of-europeans.mp4',poster:'content/social/img/ch1-cover.jpg',title:'The Advent of Europeans to India',len:'9 min 32 s',about:'Spice trade, Vasco da Gama, the European companies, Marthanda Varma, the Carnatic Wars, Plassey and Buxar.'}]};
 /* Maths (Karnataka SSLC Part 1 + Part 2, 14 chapters): interactive lesson pages in maths/ (lesson.html?ch=N, solutions view with &v=sol) */
 const MAT={ids:Object.fromEntries(Array.from({length:14},(_,i)=>[i,'ch'+(i+1)]))};
+/* English (Karnataka SSLC second language, 31-E): english/index.html shown inside the subject tabs, like Maths.
+   ENG.ids = lesson keys in english/data.js and part1.js, same order as SUB.english.chapters. st.engIn = where Practise and Writing open. */
+const ENG={ids:["hero", "grandma", "tracks", "mercy", "rio", "land", "ambedkar", "song", "concert", "jazz", "discovery", "ballad", "colours", "blind", "science", "space", "narayanpur", "dicky", "haneef", "bird"],tab:{notes:'lessons',videos:'practise',summary:'writing',tests:'tests',games:'map'}};
+st.engIn={videos:'practise',summary:'writing-letter'};
+function engView(ch,tab){const h=tab==='notes'?'lessons-'+ENG.ids[ch]:st.engIn[tab]||ENG.tab[tab],id='english-'+ch,d=st.done[id];
+ return `<iframe id="enf" src="english/index.html?e=1&t=${isDark()?'dark':'light'}#${h}" title="English: ${tab==='notes'?esc(SUB.english.chapters[ch]):optFor('english',[tab])[1]}" style="display:block;width:100%;height:${engView.h[h]||1200}px;border:0;background:transparent;color-scheme:normal"></iframe>${tab==='notes'?`<div class="row" style="flex-wrap:wrap"><button class="btn ${d?'b-navy':'b-ghost'}" data-done="${id}" aria-pressed="${!!d}">${d?'Done ✓':'Mark done'}</button>${ch<ENG.ids.length-1?`<button class="btn b-ghost" data-chip="${ch+1}">Next lesson ›</button>`:''}<a class="btn b-navy" href="#english-tests">Take the test ›</a></div>`:''}`}
+engView.h={};
+function engGo(h){const [a,b]=String(h).split('-');let t={lessons:'notes',tests:'tests',map:'games',writing:'summary'}[a]||'videos';
+ if(t==='notes'&&ENG.ids.includes(b))st.ch={...st.ch,english:ENG.ids.indexOf(b)};if(t==='videos'||t==='summary')st.engIn[t]=/^[a-z-]{1,30}$/.test(h)?h:ENG.tab[t];
+ if(location.hash==='#english-'+t)rerender();else location.hash='english-'+t;window.scrollTo(0,0)}
 function matView(ch,sol){const src=`maths/lesson.html?ch=${ch+1}${sol?'&v=sol':''}&t=${isDark()?'dark':'light'}`;
  return `<section class="card" style="padding:0;overflow:hidden"><div class="row between" style="padding:12px 16px;gap:10px;flex-wrap:wrap"><div><span class="tiny muted">Chapter ${ch+1} · ${ch<7?'Part 1':'Part 2'} · ${sol?'Exercise solutions':'Interactive lesson'}</span><h2 style="font-size:20px;margin-top:2px">${esc(SUB.maths.chapters[ch])}</h2></div><a class="btn b-ghost" href="${src}" target="_blank" rel="noopener" style="min-height:40px;padding:0 12px;font-size:13px">Open full screen ›</a></div><iframe id="mlf" src="${src}" title="Maths chapter ${ch+1}: ${sol?'solutions':'lesson'}" style="display:block;width:100%;height:${matView.h[ch+(sol?'s':'l')]||1400}px;border:0;border-top:1px solid var(--line,#DCDFE4)"></iframe></section>
  <div class="row" style="flex-wrap:wrap">${sol?`<a class="btn b-ghost" href="#maths-notes">Open the lesson</a>`:`<a class="btn b-ghost" href="#maths-summary">Exercise solutions ›</a>`}<a class="btn b-navy" href="#maths-tests">Take the test ›</a></div>`}
@@ -1164,7 +1183,9 @@ function learn(k,tab){
   :`<div class="card" style="text-align:center;padding:40px 20px"><h3 style="font-size:20px">Coming soon</h3><p class="muted small" style="margin:8px 0 16px">This chapter is being prepared.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`}
  if(k==='social'&&(tab==='notes'||tab==='summary')&&SOC.ids[ch]){const id=SOC.ids[ch],nt=tab==='notes',vid=SOC.vids.some(v=>v.ch===ch);
   body=`<article class="card"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><span class="tiny muted"><span style="color:var(--soc);font-weight:600">${SOC.subj[ch]}</span> · Chapter ${ch+1} · ${nt?'Exercise questions and answers':'Lesson with easy memory points'}</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[ch]}</h2></div><div class="row" style="gap:8px">${readBtn('soc-'+id)}${socDl(id,'Save')}</div></div><div class="evn soc" data-evn="social/${id}-${nt?'notes':'chapter'}"><p class="muted small">Loading…</p></div></article><div class="row" style="flex-wrap:wrap">${nt?`<a class="btn b-ghost" href="#social-summary">Read the lesson</a>`:`<a class="btn b-ghost" href="#social-notes">Exercise answers ›</a>`}${vid?`<a class="btn b-ghost" href="#social-videos">Watch the video</a>`:''}<a class="btn b-navy" href="#social-tests">Take the test ›</a></div>`}
+ if(k==='english') body=engView(ch,tab);
  if(k==='maths'&&(tab==='notes'||tab==='summary')) body=matView(ch,tab==='summary');
+ if(k==='english')return shell('subjects',`${backLink(k,s.name)}<div class="top"><h1>${s.name}</h1></div>${tabs}${tab==='notes'?chips:''}${body}`);
  const soon=`<div class="card" style="text-align:center;padding:40px 20px"><h3 style="font-size:20px">This chapter is being prepared</h3><p class="muted small" style="margin:8px 0 16px">Chapter 1 is ready to try now.</p><button class="btn b-navy" data-chip="0">Open chapter 1</button></div>`;
  if(tab==='notes'&&!body) body=ready?`<article class="card prose"><span class="tiny muted">Chapter 1 · Notes</span><h2 style="font-size:24px;margin-top:4px">${s.chapters[0]}</h2>${s.notes}<p class="tiny muted" style="margin-top:18px">Sample content for the prototype.</p></article><div class="row"><a class="btn b-ghost" href="#${k}-summary">Lesson summary ›</a><a class="btn b-navy" href="#${k}-tests">Take the test ›</a></div>`:soon;
  if(tab==='summary'&&!body) body=ready?`<article class="card"><span class="tiny muted">Chapter 1 · 2-minute revision</span><h2 style="font-size:24px;margin:4px 0 14px">${s.chapters[0]}</h2><ol style="padding-left:22px;display:flex;flex-direction:column;gap:10px">${s.summary.map(x=>`<li>${x}</li>`).join('')}</ol></article><div class="row"><a class="btn b-ghost" href="#${k}-notes">Read full notes</a><a class="btn b-navy" href="#${k}-tests">Test yourself ›</a></div>`:soon;
@@ -1255,6 +1276,13 @@ function sciGamesView(){return `<section class="card" style="padding:0;overflow:
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
  if(d.ev==='maths-h'){const f=document.getElementById('mlf');if(f){const h=Math.max(600,Math.ceil(d.h)+4);f.style.height=h+'px';const m=f.src.match(/ch=(\d+)/),sol=/v=sol/.test(f.src);if(m)matView.h[(+m[1]-1)+(sol?'s':'l')]=h}}
  if(d.ev==='maths-ch'&&typeof d.ch==='number'){st.ch={...st.ch,maths:Math.max(0,Math.min(13,d.ch))};const h='maths-'+(d.v==='sol'?'summary':'notes');if(location.hash.slice(1)===h)rerender();else location.hash=h;window.scrollTo(0,0)}
+ if(typeof d.ev==='string'&&d.ev.startsWith('eng-')){const f=document.getElementById('enf');if(!f||e.source!==f.contentWindow)return;
+  if(d.ev==='eng-h'){const h=Math.max(320,Math.ceil(d.h)+6);f.style.height=h+'px';engView.h[f.src.split('#')[1]]=h}
+  else if(d.ev==='eng-go')engGo(d.h);
+  else if(d.ev==='eng-top'){const y=f.getBoundingClientRect().top;if(y<0)window.scrollBy(0,y-90)}
+  else if(d.ev==='eng-save'){try{store.set('eng',JSON.parse(localStorage.getItem('ev-eng')))}catch(_){}}
+  else if(d.ev==='eng-test'&&d.n>0){const s5=Math.round(Math.min(d.s,d.n)/d.n*5),x=st.tests.english||{taken:0,best:0,last:0};x.taken++;x.last=s5;if(s5>=x.best)x.bestAt=Date.now();x.best=Math.max(x.best,s5);st.tests.english=x;store.set('tests',st.tests);logAct('test','English test · '+String(d.u).slice(0,30)+': '+d.s+'/'+d.n);if(s5>=4)toast('Great score! Your English certificate is in Profile.')}
+  return}
  if(d.ev==='stream-res'&&d.ch){store.set('streamRes',{ch:String(d.ch).slice(0,2),name:String(d.name||'').slice(0,40),top:(d.top||[]).slice(0,3),games:d.games||{},lang:d.lang==='kn'?'kn':'en',at:+d.at||Date.now()});logAct('stream','Stream guide: you are '+String(d.name||'')+(d.top&&d.top[0]?' · best match '+d.top[0].n:''));return}
  if(d.ev==='sci-games-h'){sciGamesView.h=Math.max(600,Math.ceil(d.h)+8);const f=document.getElementById('sgf');if(f)f.style.height=sciGamesView.h+'px'}
  if(d.ev==='sci-game'){logAct('game',d.text);try{store.set('sci-games',JSON.parse(localStorage.getItem('ev-sci-games')))}catch(_){}}});
@@ -1633,7 +1661,7 @@ function photoResize(file,cb){const r=new FileReader();r.onload=()=>{const img=n
 
 
 /* ---------- Friends ---------- */
-const NOTE_SHARE=Object.keys(SUB).flatMap(k=>[[k,'notes','Notes'],[k,'summary','Lesson summary']]);
+const NOTE_SHARE=Object.keys(SUB).flatMap(k=>k==='english'?[[k,'notes','Lessons']]:[[k,'notes','Notes'],[k,'summary','Lesson summary']]);
 /* ---------- Friends: find classmates by their unique @username, send / accept requests (Supabase) ----------
    Chat and study-together are not switched on yet. Everything goes through the friend functions in
    supabase/migrations/20261208120000_usernames_and_friends.sql; until those are added the page says so. */
@@ -1926,7 +1954,7 @@ const dayKey=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
 const totalCh=()=>Object.values(SUB).reduce((a,s)=>a+s.chapters.length,0);
 /* ---------- Badges, certificates and charts ---------- */
 const PC={teal:'#1F9D7A',gold:'#E5A823',coral:'#E4572E',plum:'#7B5EA7'};
-const SUBC={science:'#137A5F',maths:'#A86400',social:'#C2410C'};
+const SUBC={science:'#137A5F',maths:'#A86400',social:'#C2410C',english:'#A11D5B'};
 if(!store.get('ucode',null))store.set('ucode',String(Math.floor(100000+Math.random()*900000)));
 const ucode=()=>store.get('ucode','000000');
 const grade=p=>p>=90?['A+','Outstanding',PC.teal]:p>=75?['A','Very good',PC.teal]:p>=60?['B','Good',PC.gold]:p>=40?['C','Needs practice',PC.coral]:['—','Just starting',PC.plum];
@@ -1978,6 +2006,11 @@ const ART={
   <path d="M40 72c22-8 44-6 60 6v56c-16-12-38-14-60-6z" fill="#fff"/><path d="M160 72c-22-8-44-6-60 6v56c16-12 38-14 60-6z" fill="#F7F3FC"/><path d="M100 78v56" stroke="#7B5EA7" stroke-width="2"/>
   <g stroke="#B7A6D6" stroke-width="2" stroke-linecap="round"><path d="M52 88h36M52 98h30M52 108h34M112 88h36M118 98h30M114 108h34"/></g>
   <g fill="none" stroke="#7B5EA7" stroke-width="3" stroke-linecap="round"><path d="M88 46a16 16 0 0 1 24 0"/><path d="M80 36a28 28 0 0 1 40 0"/><path d="M72 26a40 40 0 0 1 56 0"/></g><circle cx="100" cy="56" r="5" fill="#E4572E"/>`,
+ english:`<defs><linearGradient id="en1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE8F0"/><stop offset="1" stop-color="#F0BDD3"/></linearGradient></defs>
+  <rect width="200" height="150" fill="url(#en1)"/><ellipse cx="100" cy="138" rx="66" ry="7" fill="#6E1440" opacity=".16"/>
+  <path d="M100 58C84 46 58 44 36 50v76c22-6 48-4 64 8z" fill="#fff"/><path d="M100 58c16-12 42-14 64-8v76c-22-6-48-4-64 8z" fill="#FFF6FA"/><path d="M100 58v76" stroke="#A11D5B" stroke-width="3"/>
+  <g stroke="#E3A5C0" stroke-width="3" stroke-linecap="round" fill="none"><path d="M48 66c14-2 28 0 40 5M48 80c14-2 28 0 40 5M48 94c14-2 28 0 40 5M112 71c10-4 20-6 30-6M112 85c8-3 14-5 22-5"/></g>
+  <path d="M168 22l10 8-42 58-14 8 4-16z" fill="#A11D5B"/><path d="M126 80l10 8-14 8z" fill="#2A2D33"/><path d="M168 22l10 8-6 8-10-8z" fill="#E5A823"/>`,
  papers:`<defs><linearGradient id="pa1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFF1F4"/><stop offset="1" stop-color="#D3D7DE"/></linearGradient></defs>
   <rect width="200" height="150" fill="url(#pa1)"/><ellipse cx="100" cy="140" rx="60" ry="7" fill="#1A1C20" opacity=".14"/>
   <rect x="62" y="40" width="80" height="96" rx="4" fill="#C4C9D1" transform="rotate(-8 102 88)"/><rect x="62" y="38" width="80" height="96" rx="4" fill="#E3E6EB" transform="rotate(4 102 86)"/>
@@ -1988,6 +2021,7 @@ const SHELF=[
  {k:'science',title:'Science',sub:'Physics, chemistry and biology',col:'#1F9D7A',href:'#science'},
  {k:'maths',title:'Maths',sub:'Numbers, algebra and geometry',col:'#D18B0B',href:'#maths'},
  {k:'social',title:'Social Science',sub:'History, geography, civics, economics',col:'#E4572E',href:'#social'},
+ {k:'english',title:'English',sub:'Second language: lessons and exam practice',col:'#A11D5B',href:'#english'},
  {k:'kannada',title:'Kannada',sub:'Audio lessons and stories',col:'#7B5EA7',href:'#kannada'},
  {k:'papers',title:'Previous papers',sub:'2025 board papers',col:'#4F5666',href:'#papers'}
 ];
@@ -2088,7 +2122,7 @@ function buildSearch(){
  PAPERS.forEach(p=>L.push({k:'papers',t:p.s+' question paper '+p.y+' Exam '+p.e,kind:'Previous paper',href:'read-paper-'+p.f}));
  return L;
 }
-const SCOL=k=>({science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E',kannada:'#7B5EA7'})[k]||'#4F5666';
+const SCOL=k=>({science:'#1F9D7A',maths:'#D18B0B',social:'#E4572E',kannada:'#7B5EA7',english:'#A11D5B'})[k]||'#4F5666';
 function searchHints(){return `<p class="small muted" style="margin-bottom:8px">Try searching</p><div class="chips" style="flex-wrap:wrap">${['Light','Acids','Quadratic','Trigonometry','Freedom movement','Soils','HCF'].map(w=>`<button data-shint="${w}">${w}</button>`).join('')}</div>`}
 function runSearch(q){
  const out=document.getElementById('sres');if(!out)return;q=q.trim().toLowerCase();
@@ -2478,7 +2512,7 @@ function render(){
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
  if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
- const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
+ const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social|english)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
  const inApp=needAuth||h==='pick'||h==='project';
  if(inApp&&!st.user){history.replaceState(null,'','#signin');h='signin'}
  else if(inApp&&h!=='pick'&&(pickDue()||!st.track)){history.replaceState(null,'','#pick');h='pick'}
@@ -2492,8 +2526,8 @@ function render(){
  else if(h==='forgot')html=forgot();
  else if(h==='newpw'&&sb&&st.user)html=newPw();
  else if(SUB[h])html=subject(h);
- else if(/^(science|maths|social)-/.test(h)){const [k,t]=h.split('-');html=learn(k,t)}
- else if(/^cert-(science|maths|social)$/.test(h)){const k=h.slice(5),t=st.tests[k];html=shell('profile',t&&t.best>=4?certView(st.user?.name||'Student',k,t.best,t.bestAt||Date.now(),['profile','Profile']):`${backLink('profile','Profile')}<section class="card"><h2 style="font-size:20px">Not earned yet</h2><p class="muted small">Score 4 or 5 in the ${SUB[k].name} test to earn this certificate.</p><a class="btn b-navy" href="#${k}-tests" style="margin-top:12px">Take the test</a></section>`)}
+ else if(/^(science|maths|social|english)-/.test(h)){const [k,t]=h.split('-');html=learn(k,t)}
+ else if(/^cert-(science|maths|social|english)$/.test(h)){const k=h.slice(5),t=st.tests[k];html=shell('profile',t&&t.best>=4?certView(st.user?.name||'Student',k,t.best,t.bestAt||Date.now(),['profile','Profile']):`${backLink('profile','Profile')}<section class="card"><h2 style="font-size:20px">Not earned yet</h2><p class="muted small">Score 4 or 5 in the ${SUB[k].name} test to earn this certificate.</p><a class="btn b-navy" href="#${k}-tests" style="margin-top:12px">Take the test</a></section>`)}
  else if(/^profile-(goals|account|friends|saved)$/.test(h))html=profile(h.slice(8));
  else if(/^kannada-/.test(h))html=kanPlayer(h.slice(8));
  else if(h==='help-line')html=help('line');
