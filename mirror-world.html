@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror World</title>
+<meta name="claude:search" content="Mirror World is a Class 10 Science and Maths thinking app by ExpoVidya. A student says what they believe, and the page runs a world on those beliefs beside the real world, so they can choose experiments and find where their thinking breaks. It also has a Bug hunt game with friend codes, exam answer practice and a record of changed ideas. Cream and charcoal look with green and orange worlds. Also known as a misconception simulator or predict-and-test lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF6EE,#111215);--card:light-dark(#FFFDF8,#1C1F24);--ink:light-dark(#111215,#EEF0F2);--mute:light-dark(#4A4F57,#BCC1C8);--line:light-dark(#DDD6C8,#3A3F47);--soft:light-dark(#EFE9DC,#262A30);--on:light-dark(#fff,#111215);
+--me:light-dark(#C2410C,#F0764F);--mebg:light-dark(#FBE3D3,#3A2118);--re:light-dark(#137A5F,#45C39C);--rebg:light-dark(#D5EDE3,#14352B);--gold:light-dark(#8F5600,#E9B04A);--goldbg:light-dark(#FBE9C6,#38290F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.in{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+header .in{display:flex;align-items:center;gap:6px;min-height:60px}
+header a{display:flex;align-items:center;min-height:44px;padding:0 10px;color:inherit;text-decoration:none;font-weight:500;border-radius:10px}header a.on{background:var(--soft)}
+header .lg{margin-right:auto;padding:0;gap:9px;font:600 18px Poppins,sans-serif}header .lg svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:420px){header .in{gap:0}header a{padding:0 7px;font-size:14.5px;white-space:nowrap}header .lg{font-size:16px;gap:7px}}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--on);border-radius:999px;padding:9px 20px;min-height:46px;font:600 15px/1.25 Poppins,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.g{background:none;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.m{color:var(--mute)}.s{font-size:14.5px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);text-decoration:none;font-weight:500}
+/* worlds */
+.ws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.w{border-radius:20px;overflow:hidden;background:var(--mebg)}.w.re{background:var(--rebg)}
+.w h3{font-size:16px;padding:12px 16px 0;color:var(--me)}.w.re h3{color:var(--re)}
+.w svg,.pic svg{display:block;width:100%;height:auto}
+.w dl{margin:0;padding:4px 16px 14px;display:grid;gap:2px}.w dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;margin:0 -8px;border-radius:8px}.w dt{color:var(--mute);font-size:14.5px}.w dd{margin:0;font-weight:600;text-align:right;font-size:15px}
+.w .df{background:var(--card)}
+svg text{fill:var(--ink);font:500 11px Inter,sans-serif}.sm{font-size:10px;fill:var(--mute)}.md{font-size:12px}.mt{font-size:9.5px;font-weight:600}.inb{fill:#fff;font-size:12px;font-weight:600}.lcd{fill:#0c2a1e!important;font:600 13px Poppins!important}
+.wire,.gap,.plate,.ray,.axis,.lray,.screen,.soil,.arr,.fil,.stem,.pst,.gr,.ant,.str,.cutl,.jar,.rib{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wire{stroke-width:3}.gap{stroke:var(--mebg);stroke-width:7;stroke-linecap:butt}.re .gap{stroke:var(--rebg)}.plate{stroke-width:3}.thick{stroke-width:7}
+.chg{fill:none;stroke:#F2B632;stroke-width:6.5;stroke-linecap:round;stroke-dasharray:0 16;animation:go 1s linear infinite}@keyframes go{to{stroke-dashoffset:-16}}
+.glow{fill:#FFC83D}.glass{fill:var(--card);stroke:var(--ink);stroke-width:2}.lit{fill:#FFC83D}.fil{stroke-width:1.6}.meter{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.beam{fill:#FFD766;opacity:.4}.lamp{fill:#FFC83D}.ray{stroke:#D99A12;stroke-width:3}.stem{stroke:#3E9B4F;stroke-width:13}.leaf{fill:#2F8443}.cutl{stroke:#8A5A34;stroke-width:5}.aux{fill:#D6249F;stroke:#fff;stroke-width:.8}.pot{fill:#B5562E}.pot2{fill:#CB6B3F}
+.axis{stroke-width:1.2;stroke-dasharray:4 4}.dot{fill:var(--ink)}.lray{stroke:#D99A12;stroke-width:1.8}.screen{stroke-width:4}.lens{fill:#8CC7E8;fill-opacity:.6;stroke:#2A7DA8;stroke-width:1.6}.card{fill:#111215;stroke:#fff;stroke-width:.6}.wax{stroke:#9C5BB5;stroke-linecap:butt}.flame{fill:#F08A1D}
+.pst{stroke:#2F8443}.pfl{fill:#D6249F}.soil{stroke:#8A5A34;stroke-width:4}
+.sbase{fill:#4A4F58}.span{fill:#8D949F}.slcd{fill:#A9E3C4}.dish{fill:#E9EDF2;stroke:#6B7280}.jar{fill:#8CC7E8;fill-opacity:.25;stroke:#2A7DA8}.lid{fill:#6B7280}.rib{stroke:#8D949F;stroke-width:6}.ash,.stone{fill:#fff;stroke:#9AA1AB}.arr{stroke-width:3}.flash{fill:#FFE9A8}.flash2{fill:#FFF6D8}.star{fill:#fff}
+.deer{fill:#B5743C}.ant{stroke:#7A4A22;stroke-width:2}.tig{fill:#F08A1D}.str{stroke:#111215;stroke-width:2.2}.deer~*,.tig~circle:not(.tig){fill:#111215}.gr{stroke:#2F8443;stroke-width:2.4}.bt{fill:#D9720F}.bd{fill:#9A5B2A}.bg{fill:#2F8443}.pois{fill:#8E2FB3}
+.c1{fill:#7CC5E6}.c2{fill:#3E97C2}.c3{fill:#26739A}.p1{fill:#F7B74A}.p2{fill:#E08E1B}.p3{fill:#B86C0B}.c1,.c2,.c3,.p1,.p2,.p3{stroke:#fff;stroke-width:1.2;stroke-linejoin:round}.off{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.bar0{fill:#3E97C2}.bar1{fill:#E08E1B}.bar2{fill:#2F8443}.die{fill:var(--card);stroke:var(--mute);stroke-width:1}.six{fill:#C2410C;stroke:#C2410C}.pip{fill:#fff}
+</style>
+<header><div class="in"><a class="lg" href="#home"><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M34 76C34 71 31 68 26 63C20 57 14 50 14 38C14 18 30 4 50 4C70 4 86 18 86 38C86 50 80 57 74 63C69 68 66 71 66 76M40.6 36L50 57L59.4 36M50 57V76M35 82H65M37 92H63M35 102H65"/></svg>Mirror World</a><a href="#hunt" data-n="hunt">Bug hunt</a><a href="#record" data-n="record">My record</a></div></header>
+<style>
+.hero{background:var(--ink);color:var(--on)}.hero .in{padding-block:clamp(26px,5vw,52px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,4vw,44px);align-items:center}
+.hero h1{font-size:clamp(32px,6vw,50px);line-height:1.05}.hero p{margin:14px 0 20px;max-width:46ch}.hero .btn{background:var(--on);color:var(--ink);border-color:var(--on)}
+.pic{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;color:var(--ink)}.pic>div{background:var(--mebg);padding-top:10px}.pic>div+div{background:var(--rebg)}.pic strong{display:block;text-align:center;font:600 14px Poppins,sans-serif;color:var(--me)}.pic div+div strong{color:var(--re)}
+.sec{padding-top:clamp(28px,4vw,44px)}.sec h2{font-size:clamp(23px,3.4vw,30px);margin-bottom:6px}.sec h2+p{margin-bottom:16px;max-width:64ch}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}.tl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none}.tl a>span{display:block;padding:12px 16px 16px}.tl strong{display:block;font:600 17px/1.25 Poppins,sans-serif;margin-bottom:4px}.tl .art{background:var(--rebg);padding:0!important}.tl .ma .art{background:var(--goldbg)}.tl .dn{color:var(--re);font-weight:600}
+.due{background:var(--goldbg);border-radius:20px;padding:16px 18px;margin-top:20px;justify-content:space-between}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 26px;margin:0;padding:0;list-style:none}.how li{border-top:3px solid var(--ink);padding:10px 0 14px}.how b{font-family:Poppins,sans-serif;display:block}
+/* flow */
+.pn{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);margin-top:14px}.pn h2{font-size:clamp(20px,3vw,24px);margin-bottom:8px}
+.op{display:grid;gap:10px;margin:14px 0}.op button,.ts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 15px;min-height:50px}.op button[aria-pressed=true]{border-color:var(--me);background:var(--mebg)}
+.cf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cf button{min-height:48px;border-radius:12px;border:1.5px solid var(--ink);background:none;font-weight:600;font-size:14.5px;padding:6px}
+.pg{display:flex;gap:6px;margin:4px 0 14px}.pg i{height:6px;flex:1;border-radius:9px;background:var(--line)}.pg i.on{background:var(--me)}
+.ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:12px 0 16px}.ts button{display:flex;gap:10px;align-items:center;font-weight:500;line-height:1.35}.ts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.ts em{margin-left:auto;font:600 13px Inter;flex:none;color:var(--mute)}.ts em.x{color:var(--me)}.ts em.ok{color:var(--re)}
+.vd{border-radius:14px;padding:13px 16px;margin-top:12px;font-weight:500;background:var(--soft)}.vd.x{background:var(--mebg)}.vd.ok{background:var(--rebg)}.vd.au{background:var(--goldbg)}
+.rl{border-top:1px solid var(--line);padding:12px 0 4px}.rl p{font-weight:600}.rl .op{margin:8px 0;gap:6px}.rl .op button{min-height:46px;padding:9px 13px;font-size:15px}
+textarea,input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-size:16px}textarea{min-height:150px;resize:vertical;margin:12px 0}
+.pt{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}.pt li{padding:10px 14px;border-radius:12px;background:var(--mebg)}.pt li.y{background:var(--rebg)}.pt b{display:block;font-size:14px}
+.code{font:700 clamp(28px,8vw,40px) Poppins,sans-serif;letter-spacing:.06em;margin:10px 0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.two .pn{margin:0}
+.lg2{list-style:none;margin:0;padding:0}.lg2 li{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 24px;padding:14px 0;border-top:1px solid var(--line)}.lg2 li>:first-child{grid-column:1/-1;font-size:14px;color:var(--mute)}.was{color:var(--me)}.now{color:var(--re);font-weight:600}
+.cb{display:grid;grid-template-columns:110px 1fr 92px;gap:12px;align-items:center;padding:7px 0}.cb div{height:16px;border-radius:9px;background:var(--soft);overflow:hidden}.cb i{display:block;height:100%;background:var(--re)}.cb span:last-child{text-align:right}
+.st{color:var(--gold);font-size:30px;letter-spacing:4px}
+</style>
+<main id="app" class="in" style="max-width:none;padding:0 0 40px"></main>
+<script src="mirror/worlds.js"></script>
+<script>
+{
+const q=new URLSearchParams(location.search),th=q.get('t');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;
+const KEY='ev-mirror',DAY=864e5,app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={done:{},log:[],conf:[],hunt:{n:0,best:0,stars:0},cur:null};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={...S,...o}}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}tell({ev:'mirror-save'})};
+const tell=m=>{if(q.has('app')&&parent!==window)try{parent.postMessage(m,location.origin)}catch(_){}};
+const W=id=>WORLDS.find(w=>w.id===id),R=w=>w.rules.map(x=>x.a),same=(w,a,b,i)=>JSON.stringify(w.run(a,i).v)===JSON.stringify(w.run(b,i).v);
+const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d},dayName=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const due=()=>WORLDS.filter(w=>S.done[w.id]&&S.done[w.id].next&&S.done[w.id].next<=Date.now());
+let H=null,RV=null,PL={w:0,j:0,k:null,code:''},focusTop=false;
+
+/* one world panel; other = the readings to compare with */
+const panel=(w,b,i,real,name,other)=>{const s=w.run(b,i),o=other&&Object.fromEntries(w.run(other,i).v);
+ return `<div class="w${real?' re':''}"><h3>${name}</h3>${w.svg(s.st)}<dl>${s.v.map(([k,v])=>`<div class="${o&&o[k]!==v?'df':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`};
+const back=(h='home',t='All worlds')=>`<a class="back" href="#${h}">‹ ${t}</a>`;
+
+function home(){
+ const p=W('plant'),d=due(),c=S.cur&&S.cur.step<9&&W(S.cur.id),pic=b=>p.svg(p.run(b,0).st).replace('viewBox="0 0 340 190"','viewBox="10 14 240 172"'),nw=WORLDS.find(w=>!S.done[w.id])||p;
+ return `<section class="hero"><div class="in"><div><h1>What if the world worked the way you think?</h1><p>Say what you believe. We build a world that follows your rules and run it next to the real one. Then you find the experiment that shows which rule is wrong.</p><a class="btn" href="#w-${(c||nw).id}">${c?'Continue: '+c.t:'Build my first world'}</a></div>
+ <div class="pic"><div><strong>A wrong idea</strong>${pic([0,0,1])}</div><div><strong>The real world</strong>${pic([1,0,1])}</div></div></div></section><div class="in">
+ ${d.length?`<div class="due row"><span><b>${d.length} world${d.length>1?'s':''} to visit again today.</b><br><span class="s">Old ideas can come back after a few days. A quick check keeps them away.</span></span><a class="btn" href="#again">Start the check</a></div>`:''}
+ <section class="sec"><h2>Choose a world</h2><p class="m">Class 10 Science and Maths. Each one takes about 5 minutes.</p><div class="tl">${WORLDS.map(w=>{const i={circuit:2,lens:1,peas:1,burn:1,double:2,coin:2}[w.id]||0;return `<a href="#w-${w.id}" class="${w.sub==='Maths'?'ma':''}"><span class="art re">${w.svg(w.run(R(w),i).st)}</span><span><strong>${w.t}</strong><span class="s m">${w.sub}, ${w.ch}</span>${S.done[w.id]?`<br><span class="s dn">Matched the real world</span>`:''}</span></a>`}).join('')}</div></section>
+ <section class="sec"><h2>How it makes you think</h2><p class="m">A normal test marks only your answer. Mirror World tests the idea behind it.</p><ul class="how"><li><b>Predict</b>Say what you believe, and how sure you are.</li><li><b>Test</b>Choose the experiment that could prove you wrong.</li><li><b>Repair</b>Change your own rules until your world matches.</li><li><b>Write</b>Answer the exam question in your own words.</li><li><b>Return</b>Check the idea again after 1, 3, 7 and 21 days.</li></ul></section></div>`;
+}
+
+/* ---------- the main journey ---------- */
+function start(id){const w=W(id);S.cur={id,step:0,b:w.rules.map(()=>null),b0:null,c:[],i:0,seen:[],ch:0,help:0,txt:'',chk:0};save()}
+function world(id){
+ const w=W(id);if(!S.cur||S.cur.id!==id)start(id);const C=S.cur,n=w.rules.length;let h=`<div class="in">${back()}<h1 style="font-size:clamp(28px,5vw,40px)">${w.t}</h1><p class="m" style="margin:8px 0 4px;max-width:62ch">${w.hook}</p>`;
+ if(C.step<n){const x=w.rules[C.step];
+  return h+`<section class="pn"><div class="pg" role="img" aria-label="Question ${C.step+1} of ${n}">${w.rules.map((_,k)=>`<i class="${k<=C.step?'on':''}"></i>`).join('')}</div><h2>${x.q}</h2><p class="s m">Choose what you really think. Nothing is marked here.</p><div class="op">${x.o.map((o,k)=>`<button data-b="${k}" aria-pressed="${C.b[C.step]===k}">${o}</button>`).join('')}</div>
+  <p class="s" style="font-weight:600">How sure are you? Tap one to go on.</p><div class="cf">${['Guessing','Fairly sure','Certain'].map((t,k)=>`<button data-c="${k}" ${C.b[C.step]===null?'disabled':''}>${t}</button>`).join('')}</div></section></div>`}
+ const real=R(w),i=C.i,eq=same(w,C.b,real,i),all=w.tests.every((_,k)=>same(w,C.b,real,k)),split=C.seen.some(k=>!same(w,C.b,real,k)),every=C.seen.length===w.tests.length;
+ if(C.step===n){
+  const cancel=w.id!=='plant'||(C.b0[0]===0&&C.b0[1]===1),wrong0=C.b.some((k,j)=>k!==real[j]);
+  let vd;if(!eq)vd=`<div class="vd x"><b>The worlds split here.</b> The rows marked in both worlds are different. One of your rules makes this happen. Which one?</div>`;
+  else if(all&&every)vd=`<div class="vd ok"><b>Your world now matches the real one in every experiment.</b></div>`;
+  else if(i===0)vd=`<div class="vd au"><b>Both worlds look the same.</b> Does that prove your ideas are right? Not yet. A wrong idea can still give a right answer. Choose an experiment that could catch you out.</div>`;
+  else vd=`<div class="vd"><b>No difference here.</b> This experiment cannot tell the two worlds apart. Try another.</div>`;
+  h+=`<section class="pn"><h2>${C.ch?'Test your repaired world':'Your world is running'}</h2><div class="ts">${w.tests.map((t,k)=>{const s=C.seen.includes(k),e=same(w,C.b,real,k);return `<button data-t="${k}" aria-pressed="${k===i}">${t}${s?`<em class="${e?'ok':'x'}">${e?'same':'split'}</em>`:''}</button>`}).join('')}</div>
+  <div class="ws" aria-live="polite">${panel(w,C.b,i,0,'Your world',real)}${panel(w,real,i,1,'The real world',C.b)}</div>${vd}${w.note?`<p class="s m" style="margin-top:10px">${w.note}</p>`:''}
+  ${all&&every?`<div class="row" style="margin-top:14px"><button class="btn" data-next>See why it works</button></div>`:''}</section>`;
+  if(split||C.ch){h+=`<section class="pn"><h2>Your rules</h2><p class="m">Find the rule that caused the split and change it. Your world will run again.</p>${w.rules.map((x,j)=>`<div class="rl"><p>${x.s}${C.help>j&&C.b[j]!==real[j]?' <span class="was">(look here)</span>':''}</p><div class="op">${x.o.map((o,k)=>`<button data-r="${j}-${k}" aria-pressed="${C.b[j]===k}">${o}</button>`).join('')}</div></div>`).join('')}${wrong0&&!C.help?`<button class="btn g" data-help style="margin-top:10px">I am stuck. Show me where to look</button>`:''}</section>`}
+  return h+'</div>'}
+ const wrong=w.rules.map((_,j)=>j).filter(j=>C.b0[j]!==real[j]);
+ if(C.step===n+1){
+  const hid=wrong.length&&same(w,C.b0,real,0),cn=hid&&(w.id!=='plant'||(C.b0[0]===0&&C.b0[1]===1));
+  h+=`<section class="pn"><h2>${wrong.length?`You repaired ${wrong.length} idea${wrong.length>1?'s':''}`:'Your ideas held up in every experiment'}</h2>
+  ${hid?`<div class="vd au" style="margin:6px 0 14px"><b>Right answer, wrong reason.</b> ${cn?w.cancel:'In the first experiment your plant did just what the real one did, so looking alone could not catch your wrong idea.'}</div>`:''}
+  ${w.rules.map((x,j)=>`<div class="rl"><p>${x.s}</p>${wrong.includes(j)?`<span class="s was">You thought: ${x.o[C.b0[j]]}</span><br>`:''}<span>${w.why[j]}</span></div>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn" data-next>Now write it for the exam</button></div></section>`;
+  return h+'</div>'}
+ const t=C.txt.toLowerCase(),got=w.exam.pts.map(p=>p[1].every(r=>r.test(t))),g=got.filter(Boolean).length;
+ if(C.step===n+2)return h+`<section class="pn"><p class="s m">Exam question, ${w.exam.m} marks</p><h2>${w.exam.q}</h2><textarea id="ans" aria-label="Your answer" placeholder="Write 2 or 3 sentences in your own words">${esc(C.txt)}</textarea>
+  ${C.chk?`<b>${g} of ${got.length} key points found</b><ul class="pt">${w.exam.pts.map((p,k)=>`<li class="${got[k]?'y':''}"><b>${got[k]?'Found':'Not found yet'}</b>${p[0]}</li>`).join('')}</ul><p class="s m" style="margin:10px 0">This check looks for key words, so it can miss a good sentence or accept a weak one. Compare your answer with the model answer too.</p><details><summary style="min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer">Show the model answer</summary><p style="padding:4px 0 12px">${w.exam.model}</p></details>`:''}
+  <div class="row"><button class="btn ${C.chk?'g':''}" id="chk" data-chk ${C.txt.trim().length<12?'disabled':''}>${C.chk?'Check again':'Check my answer'}</button>${C.chk?`<button class="btn" data-fin>Finish</button>`:`<button class="btn g" data-chk="1">I cannot start. Show the points</button>`}</div></section></div>`;
+ const next=WORLDS.find(x=>!S.done[x.id]);
+ return h+`<section class="pn"><h2>World complete</h2><p>${wrong.length?`You changed your own mind with evidence. That is what scientists do. It is saved in <a href="#record">My record</a>.`:'You were right, and now you have the evidence too.'}</p><p class="m" style="margin:8px 0 16px">Come back on ${dayName(S.done[id]?.next||Date.now()+DAY)} for a one-minute check, so the old idea does not return.</p>
+ <div class="row"><a class="btn" href="#hunt-${id}">Find a bug in this world</a>${next?`<a class="btn g" href="#w-${next.id}">Next: ${next.t}</a>`:''}<button class="btn g" data-redo>Start again</button></div></section></div>`;
+}
+function finish(){const C=S.cur,w=W(C.id),real=R(w),first=!S.done[w.id];
+ w.rules.forEach((x,j)=>{S.conf.push([C.c[j],C.b0[j]===real[j]?1:0]);if(C.b0[j]!==real[j])S.log.unshift({w:w.id,j,k:C.b0[j],c:C.c[j],at:Date.now()})});
+ S.conf=S.conf.slice(-300);S.log=S.log.slice(0,100);S.done[w.id]={at:Date.now(),lv:0,next:day0(Date.now())+DAY};C.step=9;save();
+ tell({ev:'mirror-done',text:'Mirror World: '+w.t+(first?'':' (again)')})}
+
+/* ---------- quick check after some days ---------- */
+const GAP=[1,3,7,21];
+function again(){
+ if(!RV){const d=due();if(!d.length)return `<div class="in">${back()}<section class="pn"><h2>Nothing to check today</h2><p class="m">Finished worlds come back here after 1, 3, 7 and 21 days.</p></section></div>`;
+  const w=d[0],l=S.log.filter(x=>x.w===w.id).map(x=>x.j),j=l.length?l[0]:Math.floor(Math.random()*w.rules.length);RV={id:w.id,j,o:w.rules[j].o.map((_,k)=>k).sort(()=>Math.random()-.5),p:null}}
+ const w=W(RV.id),x=w.rules[RV.j],ok=RV.p===x.a;
+ return `<div class="in">${back()}<section class="pn"><p class="s m">${w.t}</p><h2>${x.q}</h2><div class="op">${RV.o.map(k=>`<button data-a="${k}" ${RV.p!==null?'disabled':''} aria-pressed="${RV.p===k}">${x.o[k]}</button>`).join('')}</div>
+ ${RV.p===null?'':`<div class="vd ${ok?'ok':'x'}"><b>${ok?'Still right.':'The old idea came back. That is normal.'}</b> ${w.why[RV.j]}</div><div class="row" style="margin-top:14px">${ok?'':`<a class="btn" href="#w-${w.id}" data-re="${w.id}">Run this world again</a>`}<button class="btn ${ok?'':'g'}" data-more>${due().length?'Next check':'Finish'}</button></div>`}</section></div>`;
+}
+
+/* ---------- bug hunt: a world with one hidden wrong rule ---------- */
+/* friend code: 4 letters for topic, rule, option + a check letter. It hides the answer from a quick look only. */
+const AB='BCDFGHJKLMNPQRSTVWXYZ',cd=(n,s)=>AB[((n+s)%21+21)%21];
+const enc=(t,j,k)=>{const s=Math.floor(Math.random()*21);return cd(s,0)+cd(t,s*5+3)+cd(j*4+k,s*2+7)+cd(t*3+j*5+k,s)};
+const dec=c=>{c=String(c).toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4)return null;const v=[...c].map(x=>AB.indexOf(x));if(v.includes(-1))return null;const f=x=>((x%21)+21)%21,s=v[0],t=f(v[1]-s*5-3),m=f(v[2]-s*2-7),j=m>>2,k=m&3,w=WORLDS[t];
+ return w&&w.rules[j]&&w.rules[j].o[k]&&k!==w.rules[j].a&&f(t*3+j*5+k+s)===v[3]?{t,j,k}:null};
+function newHunt(t,j,k,fr){const w=WORLDS[t],b=R(w);if(j==null){j=Math.floor(Math.random()*w.rules.length);const o=w.rules[j].o.map((_,x)=>x).filter(x=>x!==w.rules[j].a);k=o[Math.floor(Math.random()*o.length)]}b[j]=k;H={t,j,k,b,i:null,seen:[],miss:0,won:0,fr:!!fr,say:''}}
+function hunt(){
+ if(!H)return `<div class="in"><section class="sec"><h1 style="font-size:clamp(30px,5vw,42px)">Bug hunt</h1><p class="m" style="margin:10px 0 18px;max-width:60ch">One rule of this world has been secretly broken, and the real world is not shown. Run experiments, spot what is impossible, and name the broken rule. The fewer experiments you use, the more stars you get.</p>
+ <div class="row"><button class="btn" data-hn>Give me a broken world</button><span class="m s">${S.hunt.n?`${S.hunt.n} bug${S.hunt.n>1?'s':''} found, ${S.hunt.stars} stars`:''}</span></div></section>
+ <section class="sec two"><div class="pn"><h2>Got a code from a friend?</h2><p class="m s">Type the 4 letters to enter the world they broke.</p><div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Friend's code" placeholder="4 letters"><button class="btn" data-hc>Enter</button></div><p id="cerr" class="s was" role="alert" style="margin-top:8px"></p></div>
+ <div class="pn"><h2>Break a world for a friend</h2><p class="m s">Plant one wrong rule. To fool a friend you must know what people get wrong.</p><div class="row" style="margin-top:12px"><a class="btn g" href="#break">Plant a bug</a></div></div></section></div>`;
+ const w=WORLDS[H.t],i=H.i,n=H.seen.length,st=stars();
+ return `<div class="in">${back('hunt','Bug hunt').replace('class="back"','class="back" data-hq')}<h1 style="font-size:clamp(26px,5vw,38px)">${w.t}</h1><p class="m" style="margin:6px 0 0">${H.fr?'Your friend broke one rule here.':'One rule here is broken.'} Experiments used: <b>${n}</b></p>
+ <section class="pn"><h2>${H.won?'Compare the two worlds':'Choose an experiment'}</h2><div class="ts">${w.tests.map((t,k)=>`<button data-ht="${k}" aria-pressed="${k===i}">${t}${H.seen.includes(k)?'<em>done</em>':''}</button>`).join('')}</div>
+ ${i===null?`<p class="m">Think first. Which experiment would tell you the most?</p>`:`<div class="ws" aria-live="polite">${panel(w,H.b,i,0,'The broken world',H.won?R(w):null)}${H.won?panel(w,R(w),i,1,'The real world',H.b):''}</div>`}</section>
+ ${H.won?`<section class="pn"><span class="st" role="img" aria-label="${H.won} of 3 stars">${'★'.repeat(H.won)}${'☆'.repeat(3-H.won)}</span><h2>Found it</h2><p><b>The broken rule was:</b> ${w.rules[H.j].o[H.k]}.</p><p style="margin:8px 0 16px"><b>In the real world:</b> ${w.why[H.j]}</p><div class="row"><button class="btn" data-hn>Another broken world</button><a class="btn g" href="#break">Break one for a friend</a></div></section>`
+ :n?`<section class="pn"><h2>Which rule is broken?</h2><p class="m s">Tap the wrong idea this world is running on. Use what you know about the real world.</p>${H.say?`<div class="vd x" role="alert">${H.say}</div>`:''}${w.rules.map((x,j)=>`<div class="rl"><p>${x.s}</p><div class="op">${x.o.map((o,k)=>`<button data-hg="${j}-${k}">${o}</button>`).join('')}</div></div>`).join('')}</section>`:''}</div>`;
+}
+/* fewest experiments that can separate this bug from every other one */
+const need=()=>{const w=WORLDS[H.t];for(let i=0;i<w.tests.length;i++){let c=0;w.rules.forEach((x,j)=>x.o.forEach((_,k)=>{if(k!==x.a){const b=R(w);b[j]=k;if(same(w,b,H.b,i))c++}}));if(c===1)return 1}return 2};
+const stars=()=>Math.max(1,3-Math.max(0,H.seen.length-need()-1)-H.miss);
+function guess(j,k){const w=WORLDS[H.t];
+ if(j===H.j&&k===H.k){H.won=stars();S.hunt.n++;S.hunt.stars+=H.won;save();tell({ev:'mirror-done',text:'Mirror World: found the bug in “'+w.t+'”'});return}
+ H.miss++;const x=w.rules[j];if(k===x.a){H.say='That rule is true in the real world, so it cannot be the bug. Look for the wrong idea.';return}
+ const b=R(w);b[j]=k;const d=H.seen.find(i=>!same(w,b,H.b,i));H.say=d!=null?`Not that one. If it were, “${w.tests[d]}” would have shown something different.`:'Not that one, though it fits what you have seen so far. Run one more experiment to tell them apart.'}
+function brk(){const w=WORLDS[PL.w],x=w.rules[PL.j];
+ return `<div class="in">${back('hunt','Bug hunt')}<h1 style="font-size:clamp(28px,5vw,40px)">Plant a bug</h1><section class="pn"><h2>Which world?</h2><div class="ts">${WORLDS.map((y,k)=>`<button data-pw="${k}" aria-pressed="${k===PL.w}">${y.t}</button>`).join('')}</div><h2>Which wrong idea should run it?</h2>${w.rules.map((x,j)=>`<div class="rl"><p>${x.s}</p><div class="op">${x.o.map((o,k)=>k===x.a?'':`<button data-pk="${j}-${k}" aria-pressed="${PL.k===k&&PL.j===j}">${o}</button>`).join('')}</div></div>`).join('')}</section>
+ ${PL.code?`<section class="pn" id="cd"><h2>Send this to your friend</h2><div class="code">${PL.code}</div><p class="m s">They open Mirror World, go to Bug hunt and type the code.</p><div class="row" style="margin-top:12px"><button class="btn" data-cp>Copy message</button><span id="cpd" class="s now" role="status"></span></div></section>`:''}</div>`}
+
+/* ---------- record ---------- */
+function record(){const c=[0,1,2].map(k=>S.conf.filter(x=>x[0]===k)),n=S.conf.length;
+ const row=(t,a)=>{const p=a.length?Math.round(a.filter(x=>x[1]).length/a.length*100):0;return `<div class="cb"><span>${t}</span><div><i style="width:${p}%"></i></div><span class="s">${a.length?a.filter(x=>x[1]).length+' of '+a.length:'none yet'}</span></div>`};
+ const cw=c[2].filter(x=>!x[1]).length;
+ return `<div class="in"><section class="sec"><h1 style="font-size:clamp(30px,5vw,42px)">Things I used to believe</h1><p class="m" style="margin:10px 0 18px;max-width:60ch">Every line here is a time you changed your mind because of evidence. A longer list means more learning, not more mistakes.</p>
+ ${S.log.length?`<ul class="lg2">${S.log.map(l=>{const w=W(l.w);if(!w||!w.rules[l.j])return '';const x=w.rules[l.j];return `<li><span>${w.t} (${dayName(l.at)}${l.c===2?', I was certain':''})</span><span><span class="was">Before: </span>${esc(x.o[l.k]??'')}</span><span><span class="now">Now: </span>${x.o[x.a]}</span></li>`}).join('')}</ul>`:`<div class="pn"><p>Nothing here yet. Finish a world and any idea you change will be saved here.</p><div class="row" style="margin-top:12px"><a class="btn" href="#home">Choose a world</a></div></div>`}</section>
+ <section class="sec"><h2>Do you know what you know?</h2><p class="m">How often your first answer was right, by how sure you felt.</p>${row('Guessing',c[0])}${row('Fairly sure',c[1])}${row('Certain',c[2])}${n>=6?`<div class="vd au">${cw?`You were certain ${cw} time${cw>1?'s':''} and the experiment said no. Those are the best ideas to revise first, because you would not have thought to check them.`:c[2].length?'When you feel certain, you have been right every time so far.':'You have not said “Certain” yet. Notice which ideas you could defend with an experiment.'}</div>`:''}</section>
+ ${Object.keys(S.done).length?`<section class="sec"><h2>Next checks</h2>${WORLDS.filter(w=>S.done[w.id]).map(w=>`<div class="cb" style="grid-template-columns:1fr auto"><span>${w.t}</span><span class="s">${S.done[w.id].next?(S.done[w.id].next<=Date.now()?'<b>today</b>':dayName(S.done[w.id].next)):'all checks done'}</span></div>`).join('')}</section>`:''}
+ <p class="s m" style="padding-top:28px">Your record is saved on this device.</p></div>`}
+
+function draw(top){let h=location.hash.slice(1)||'home',o='';
+ if(h.startsWith('w-')&&W(h.slice(2)))o=world(h.slice(2));
+ else if(h.startsWith('hunt-')){const t=WORLDS.findIndex(w=>w.id===h.slice(5));if(t>=0)newHunt(t);history.replaceState(null,'','#hunt');h='hunt';o=hunt()}
+ else o=h==='hunt'?hunt():h==='break'?brk():h==='record'?record():h==='again'?again():home();
+ app.innerHTML=o;document.querySelectorAll('[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n===h));
+ if(top){scrollTo(0,0);tell({ev:'mirror-top'})}size()}
+const size=()=>tell({ev:'mirror-h',h:document.body.scrollHeight});
+addEventListener('hashchange',()=>{if(location.hash==='#again')RV=null;draw(1)});
+/* redraw, then keep keyboard focus on the same button */
+const re=(sel)=>{draw();const e=sel&&document.querySelector(sel);if(e)e.focus({preventScroll:true})};
+app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t||t.disabled)return;const d=t.dataset,C=S.cur,w=C&&W(C.id),has=k=>k in d;
+ if(has('b')){C.b[C.step]=+d.b;save();re(`[data-b="${d.b}"]`)}
+ else if(has('c')){C.c[C.step]=+d.c;C.step++;if(C.step===w.rules.length){C.b0=C.b.slice();C.seen=[0];C.i=0}save();draw(1)}
+ else if(has('t')){C.i=+d.t;if(!C.seen.includes(C.i))C.seen.push(C.i);save();re(`[data-t="${d.t}"]`)}
+ else if(has('r')){const [j,k]=d.r.split('-').map(Number);if(C.b[j]===k)return;const keep=C.i;C.b[j]=k;C.ch++;C.help=0;C.seen=[keep];save();draw();document.querySelector('.ws').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(has('help')){C.help=9;save();re()}
+ else if(has('next')){C.step++;save();draw(1)}
+ else if(has('chk')){C.chk=1;save();re('#ans')}
+ else if(has('fin')){finish();draw(1)}
+ else if(has('redo')){start(C.id);draw(1)}
+ else if(has('a')){RV.p=+d.a;const x=S.done[RV.id],ok=RV.p===W(RV.id).rules[RV.j].a;x.lv=ok?x.lv+1:0;x.next=x.lv>=GAP.length?0:day0(Date.now())+GAP[x.lv]*DAY;save();draw()}
+ else if(has('re')){start(d.re)}
+ else if(has('more')){RV=null;if(due().length)draw(1);else location.hash='home'}
+ else if(has('hn')){const p=H?H.t:-1;let n;do n=Math.floor(Math.random()*WORLDS.length);while(n===p);newHunt(n);if(location.hash!=='#hunt')location.hash='hunt';draw(1)}
+ else if(has('hq')){H=null;e.preventDefault();draw(1)}
+ else if(has('hc')){const v=dec(document.getElementById('code').value);if(v){newHunt(v.t,v.j,v.k,1);draw(1)}else document.getElementById('cerr').textContent='That code does not open a world. Check the 4 letters.'}
+ else if(has('ht')){H.i=+d.ht;if(!H.won&&!H.seen.includes(H.i))H.seen.push(H.i);H.say='';re(`[data-ht="${d.ht}"]`)}
+ else if(has('hg')){const [j,k]=d.hg.split('-').map(Number);guess(j,k);draw(H.won);const v=document.querySelector('.vd.x');if(v)v.scrollIntoView({block:'center'})}
+ else if(has('pw')){PL={w:+d.pw,j:0,k:null,code:''};re(`[data-pw="${d.pw}"]`)}
+ else if(has('pk')){const [j,k]=d.pk.split('-').map(Number);PL={...PL,j,k,code:enc(PL.w,j,k)};draw();document.getElementById('cd').scrollIntoView({block:'center'})}
+ else if(has('cp')){const o=document.getElementById('cpd');navigator.clipboard.writeText(`I broke one rule of science in Mirror World. Can you find it? Code: ${PL.code}`).then(()=>o.textContent='Copied',()=>o.textContent='Could not copy. Send the 4 letters yourself.')}
+});
+app.addEventListener('input',e=>{if(e.target.id==='ans'){S.cur.txt=e.target.value.slice(0,3000);document.getElementById('chk').disabled=S.cur.txt.trim().length<12;save()}});
+app.addEventListener('keydown',e=>{if(e.target.id==='code'&&e.key==='Enter')app.querySelector('[data-hc]').click()});
+app.addEventListener('toggle',size,true);addEventListener('resize',size);if(document.fonts)document.fonts.ready.then(size);
+window.mirror={enc,dec};draw();
+}
+</script>
+</body>
+</html>
