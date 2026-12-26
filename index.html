@@ -1023,6 +1023,7 @@ function home(){
   <section class="card" style="background:#111215;color:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px"><span class="pill" style="background:#C9CED6;color:#111215;align-self:flex-start">Memory game</span><h2 style="font-size:22px">5 new Science games</h2><p style="color:#E5E7EB" class="small">Label the eye and the heart, balance equations, a 60-second speed quiz, Sort it and Lab detective.</p><a class="btn" href="#science-games" style="margin-top:auto;background:#fff;color:#111215">Play now</a></section>
  </div>
  <a href="#stream" class="mob card mrow"><span class="mric">${ic('compass',20)}</span><span style="flex:1"><strong style="display:block">Stream guide</strong><span class="small muted">Science, Commerce or Arts after Class 10?</span></span><span class="muted" aria-hidden="true">›</span></a>
+ <a href="#mirror" class="card mrow"><span class="mric">${ic('bulb',20)}</span><span style="flex:1"><strong style="display:block">Mirror World</strong><span class="small muted">See a world that runs on your ideas, and find what is wrong with it</span></span><span class="muted" aria-hidden="true">›</span></a>
  ${remCard()}
  <div class="grid g2">
   <section class="card"><h2 style="font-size:20px;margin-bottom:14px">How well you know each subject</h2>${['science','maths','social','english'].map(k=>`<div style="margin-bottom:14px"><div class="row between small"><span>${SUB[k].name}</span><strong>${prog(k)}%</strong></div><div class="bar" style="margin-top:6px"><i style="width:${prog(k)}%;background:${SUB[k].color}"></i></div></div>`).join('')}<p class="tiny muted">Mark chapters as done inside each subject to see this grow.</p></section>
@@ -1379,6 +1380,14 @@ function papers(){
  </div></details>`}).join('')}
  <p class="tiny muted" style="margin-top:12px">Source: Karnataka School Examination and Assessment Board (KSEAB), SSLC question papers.</p></section>`);
 }
+/* Mirror World (27 Dec 2026): mirror-world.html in a frame that grows with its content. The student's beliefs run as a world beside the real one.
+   The page saves in localStorage 'ev-mirror'; this copies it to the account and logs finished worlds. */
+function mirror(){return shell('subjects',`<section class="card" style="padding:0;overflow:hidden"><iframe id="mwf" src="mirror-world.html?app=1&t=${isDark()?'dark':'light'}" title="Mirror World" allow="clipboard-write" style="display:block;width:100%;height:${mirror.h||900}px;border:0"></iframe></section>`)}
+window.addEventListener('message',e=>{const f=document.getElementById('mwf'),d=e.data;if(e.origin!==location.origin||!f||e.source!==f.contentWindow||!d)return;
+ if(d.ev==='mirror-h'){mirror.h=Math.max(500,Math.ceil(d.h)+4);f.style.height=mirror.h+'px'}
+ else if(d.ev==='mirror-top'){const y=f.getBoundingClientRect().top;if(y<0)window.scrollBy(0,y-90)}
+ else if(d.ev==='mirror-save'){clearTimeout(mirror.s);mirror.s=setTimeout(()=>{try{store.set('mirror',JSON.parse(localStorage.getItem('ev-mirror')))}catch(_){}},1200)}
+ else if(d.ev==='mirror-done')logAct('game',String(d.text).slice(0,120))});
 /* Stream guide (15 Dec 2026): stream-guide.html in a full-height frame. Kannada / English, read aloud, quiz, "Try a day" games,
    character card, best streams, path map, compare, myths. It gets the student's real test levels (1–5) and sends the result back to save. */
 function subjLv(k){const h=(st.sqd[k]&&st.sqd[k].h)||[];if(!h.length)return 0;const cs=[...new Set(h.map(x=>x.c))];
@@ -1504,7 +1513,7 @@ function more(){
  const row=(h,t,v,cls)=>`<a href="#${h}"${cls?` class="${cls}"`:''}><span>${t}</span><span class="muted small">${v||''} ›</span></a>`;
  return shell('more',`<div class="top"><div><h1>More</h1></div></div>
  <a href="#profile" class="card row" style="text-decoration:none;gap:14px;flex-wrap:nowrap;color:inherit">${bigAvatar(P,48)}<span style="flex:1;min-width:0"><strong style="display:block;font-size:17px">${esc(u.name||'Student')}</strong><span class="small muted">My profile · progress · certificates</span></span><span class="muted">›</span></a>
- <div class="mtiles">${tile('help','Ask a doubt','help','#334155')}${tile('stream','Stream guide','compass','#A86400')}${tile('science-games','Science games','game','#137A5F')}${tile('friends','Friends','users','#6A4C9C')}${tile('profile-saved','Saved','save','#C2410C',st.saved.length||'')}${tile('notifications','Notifications','bell','#4B5563',nc||'')}</div>
+ <div class="mtiles">${tile('help','Ask a doubt','help','#334155')}${tile('stream','Stream guide','compass','#A86400')}${tile('mirror','Mirror World','bulb','#A11D5B')}${tile('science-games','Science games','game','#137A5F')}${tile('friends','Friends','users','#6A4C9C')}${tile('profile-saved','Saved','save','#C2410C',st.saved.length||'')}${tile('notifications','Notifications','bell','#4B5563',nc||'')}</div>
  <section class="card mlist">${row('profile-goals','Exam date',dl!==null&&dl>=0?dl+' days left':'Add date')}
   <div class="toggle"><span>Dark mode</span><input type="checkbox" class="sw" data-tt ${isDark()?'checked':''} aria-label="Dark mode"></div>
   ${row('profile-account','Settings')}${row('help-line','Help and support')}${row('pick','Change course')}
@@ -2472,7 +2481,7 @@ function watch(id){const v=vidInfo(id),from=render.prev&&/^chat-/.test(render.pr
   <div class="row" style="margin-top:12px">${v.yt?`<a class="btn b-ghost" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<a class="btn b-ghost" href="#${v.reel.k}-notes" data-sch="${v.reel.k}:${v.reel.ch}">Open chapter: ${esc(SUB[v.reel.k].chapters[v.reel.ch])}</a>`}<a class="btn b-navy" href="#mini">More in Mini</a></div>
  </section>`)}
 /* ---------- Router ---------- */
-const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more'];
+const APP=['home','subjects','mini','friends','notifications','papers','stream','mirror','help','profile','kannada','more'];
 /* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
 (function(){
  let sx=0,sy=0,dx=0,t0=0,on=false,eng=false,pg=null,href=null,ind=null;
@@ -2536,7 +2545,7 @@ function render(){
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(/^watch-/.test(h))html=watch(h.slice(6));
- else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more}[h]();
+ else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,mirror,help,profile,kannada,more}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
  stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;
