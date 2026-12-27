@@ -74,10 +74,11 @@ const SIX=[1,0,2,1,0,1,3,1,0,1];
 window.WORLDS=[
 {id:'plant',sub:'Science',ch:'Control and coordination',t:'Why plants bend to light',
  hook:'A shoot bends towards the light. Almost every student knows that. But do you know why?',
+ first:"Plants make a growth hormone called auxin. It helps the shoot grow.",
  rules:[
-  {s:'Where auxin goes',q:'Light falls on a young shoot from one side. Where does the hormone auxin collect?',a:1,o:['On the bright side, facing the light','On the shaded side, away from the light','It stays equal on both sides']},
-  {s:'What auxin does',q:'What does auxin do to the cells of the shoot?',a:0,o:['It makes them grow longer','It slows them down, so they stay short']},
-  {s:'Where auxin is made',q:'Where does the shoot get this auxin from?',a:1,o:['It comes up from the roots','It is made at the tip of the shoot']}],
+  {s:"Where auxin goes",q:"Light comes from one side. Which side gets more auxin?",a:1,o:["The bright side", "The dark side", "Both sides get the same"]},
+  {s:"What auxin does",q:"What does auxin do to the cells?",a:0,o:["Makes them long", "Keeps them short"]},
+  {s:"Where auxin is made",q:"Where is auxin made?",a:1,o:["In the roots", "At the tip of the shoot"]}],
  tests:['Shine light from the left and look','Shine light from the left and measure auxin','Cut off the tip, then shine light','Cut off the tip and put auxin paste on the left, in the dark'],
  run(b,i){const g=b[1]?-1:1,src=b[2]===0;let aL=0,aR=0;
   if(i<2||(i===2&&src)){[aL,aR]=b[0]===0?[8,2]:b[0]===1?[2,8]:[5,5]}
@@ -88,17 +89,18 @@ window.WORLDS=[
   const v=[['Shoot',way]];if(i===1)v.push(['Auxin on the bright side',aL>aR?'more':aL<aR?'less':'equal'],['Auxin on the shaded side',aR>aL?'more':aR<aL?'less':'equal']);if(i===3)v.push(['Auxin on the bare side',aR?'some, from below':'none']);
   return{v,st}},
  svg:plant,
- why:['Auxin moves to the shaded side of the shoot.','Auxin makes shoot cells grow longer. The shaded side becomes longer than the bright side, so the shoot is pushed over towards the light.','Auxin is made at the shoot tip. Cut the tip off and the shoot has almost no auxin to bend with.'],
- cancel:'You had two wrong ideas, and they cancelled each other out. “Auxin goes to the bright side” and “auxin slows growth” together still bend the plant towards the light. A one-mark question would have given you full marks.',
+ why:["Auxin moves to the dark side.", "Auxin makes cells long. The dark side grows longer, so the plant bends to the light.", "Auxin is made at the tip. No tip means no bending."],
+ cancel:'You had two wrong ideas, and they cancelled each other out. “Auxin goes to the bright side” and “auxin keeps cells short” together still bend the plant towards the light. A one-mark question would have given you full marks.',
  exam:{m:3,q:'How does phototropism occur in a plant shoot?',pts:[['Auxin is made at the shoot tip',[/auxin/,/\btip|top of/]],['Auxin collects on the shaded side',[/auxin|hormone/,/shad|dark|away from (the )?(light|sun)|opposite/]],['Cells there grow longer, so the shoot bends towards light',[/long|elongat|grow(s|th)? (more|fast)|faster/,/bend|towards|turn/]]],
   model:'Auxin is made at the shoot tip. When light comes from one side, auxin moves to the shaded side of the shoot. The cells on the shaded side grow longer than the cells on the bright side, so the shoot bends towards the light.'}},
 
 {id:'circuit',sub:'Science',ch:'Electricity',t:'What a bulb does to current',
  hook:'Switch on, and the bulb glows. It would glow in a world where bulbs “eat” current too.',
+ first:"Current is the flow of charge in a wire. An ammeter measures it.",
  rules:[
-  {s:'Current after a bulb',q:'1 ampere of current goes into a bulb. How much comes out on the other side?',a:2,o:['Less than 1 A, because the bulb uses some up','Nothing. It all becomes light and heat','1 A, exactly the same']},
-  {s:'Two bulbs in parallel',q:'You add a second bulb on its own branch (parallel). What does the battery do?',a:0,o:['It gives more current, so each branch gets its full share','It gives the same current, and the two bulbs share it']},
-  {s:'Two bulbs in series',q:'You add a second bulb on the same path (series). What happens to the current?',a:1,o:['No change. A battery always pushes the same current','It becomes smaller, because the resistance is more']}],
+  {s:"Current after a bulb",q:"1 A of current goes into a bulb. How much comes out?",a:2,o:["Less than 1 A", "Zero", "1 A, the same"]},
+  {s:"Two bulbs, two paths",q:"Two bulbs, each on its own path (parallel). How bright are they?",a:0,o:["Both are fully bright", "Both are dim"]},
+  {s:"Two bulbs, one path",q:"Two bulbs on one path (series). What happens to the current?",a:1,o:["It stays the same", "It becomes less"]}],
  tests:['Connect one bulb and look','One bulb, with an ammeter on each side','Two bulbs in series','Two bulbs in parallel'],
  run(b,i){const k=[.5,0,1][b[0]];
   if(i<2){const v=[['Bulb',bright(1)]];if(i)v.push(['Ammeter before the bulb','1 A'],['Ammeter after the bulb',k+' A']);return{v,st:{i,I:1,k}}}
@@ -109,17 +111,18 @@ window.WORLDS=[
   else if(i===2)o=flow('M156 160H50V60H99',I)+flow('M131 60H209',I*k)+flow('M241 60H290V160H184',I*k*k)+bulb(115,60,I)+bulb(225,60,I*k)+amm(50,110,I);
   else o=flow('M156 160H50V104',2*I)+flow('M50 104H154',I)+flow('M50 104V40H154',I)+flow('M186 104H290',I*k)+flow('M186 40H290V104',I*k)+flow('M290 104V160H184',2*I*k)+bulb(170,40,I)+bulb(170,104,I)+amm(50,134,2*I);
   return box(o+cell)},
- why:['Current is not used up. The same number of charges leave the bulb as enter it. What the bulb takes is energy.','In parallel each bulb gets the full battery voltage, so each takes its full current. The battery supplies the total.','In series the resistances add up. More resistance with the same voltage means less current (I = V/R).'],
+ why:["A bulb uses energy, not current. The same current comes out.", "In parallel, each bulb gets full voltage. So both are fully bright.", "In series, resistance adds up. More resistance means less current."],
  cancel:'Your bulb lit up just like the real one, so a “will it glow?” question could not catch your wrong idea.',
  exam:{m:3,q:'Why are the bulbs in a house connected in parallel and not in series?',pts:[['In parallel every bulb gets the same full voltage',[/parallel|each|every/,/voltage|potential|220|volt/]],['In parallel each has its own path, so if one fails the others work',[/fail|fuse|break|broke|off|damage|stop|switch/,/other|rest|whole|all|own|separate|independent/]],['In series resistance adds up, so current falls and bulbs are dim',[/series/,/resistance|current|dim/]]],
   model:'In parallel, every bulb gets the full supply voltage of 220 V. Each bulb has its own path, so if one fails or is switched off, the others keep working. In series the resistances add up, so the current is smaller, the bulbs are dim, and the whole circuit stops if one bulb fails.'}},
 
 {id:'lens',sub:'Science',ch:'Light: reflection and refraction',t:'Half a lens, half a picture?',
  hook:'A candle, a convex lens and a sharp picture on a screen. Now cover half the lens.',
+ first:"A convex lens can make a picture of a candle on a screen.",
  rules:[
-  {s:'Covering half the lens',q:'You cover the top half of a convex lens with black paper. What happens to the picture on the screen?',a:1,o:['Half of the picture disappears','The whole picture stays, but it is dimmer','Nothing changes at all']},
-  {s:'Moving the candle closer',q:'You move the candle from 2F to a point between 2F and F. How does the picture change?',a:0,o:['Bigger, and it forms farther from the lens','Smaller, and it forms closer to the lens']},
-  {s:'Candle inside F',q:'Now the candle is between F and the lens. What does the screen show?',a:1,o:['A picture of the candle, as before','No picture. You must look through the lens to see one']}],
+  {s:"Half the lens covered",q:"You cover half the lens. What happens to the picture?",a:1,o:["Half the picture goes away", "Full picture, but less bright", "No change"]},
+  {s:"Candle comes closer",q:"You move the candle from 2F towards F. What happens to the picture?",a:0,o:["It becomes bigger", "It becomes smaller"]},
+  {s:"Candle very close",q:"You put the candle very close, inside F. What is on the screen?",a:1,o:["A picture of the candle", "No picture"]}],
  tests:['Candle at 2F','Candle between 2F and F','Candle between F and the lens','Candle at 2F, top half of the lens covered'],
  run(b,i){const st={u:[20,15,6,20][i],img:true,v:20,m:1,cov:i===3};
   if(i===1)Object.assign(st,b[1]?{v:15,m:.5}:{v:30,m:2});
@@ -128,17 +131,18 @@ window.WORLDS=[
   st.k=b.join('')+i;
   return{v:st.img?[['Picture size',i===2?(st.m>1?'very big':'very small'):st.m===1?'same as the candle':st.m>1?'twice the candle':'half the candle'],['Distance from the lens',st.v===20?'at 2F':st.v>20?'beyond 2F':'inside 2F'],...(i===3?[['How it looks',st.half?'only half is there':st.dim?'whole, but dimmer':'whole and just as bright']]:[])]:[['Screen','blank']],st}},
  svg:lens,
- why:['Light from every point of the candle passes through every part of the lens. Half the lens still makes the whole picture, only with less light.','As the object comes closer to F, the image moves away and grows.','Inside F the rays spread out after the lens, so they never meet on a screen. The image is virtual: big, upright, and seen only through the lens.'],
+ why:["Every part of the lens makes the full picture. Half the lens gives less light, so it is less bright.", "When the candle comes closer to F, the picture becomes bigger and goes farther away.", "Inside F, the light rays spread out and do not meet. So the screen is blank."],
  cancel:'At 2F your world and the real world make the same picture, so that experiment could not catch your wrong idea.',
  exam:{m:3,q:'One half of a convex lens is covered with black paper. Will it produce a complete image of the object? Explain.',pts:[['Yes, a complete image is formed',[/yes|complete|whole|full/]],['Rays from every point pass through the uncovered half',[/ray|light/,/uncover|other half|remaining|part|every|open/]],['The image is less bright',[/dim|less bright|bright|intens|faint/]]],
   model:'Yes. A complete image is formed. Light rays from every point of the object still pass through the uncovered half of the lens and meet to form the whole image. The image is only less bright, because less light passes through the lens.'}},
 
 {id:'peas',sub:'Science',ch:'Heredity',t:'The dwarf that came back',
  hook:'Cross a tall pea plant with a dwarf one. The dwarf plants vanish. Where did they go?',
+ first:"Mendel crossed tall pea plants with short (dwarf) pea plants.",
  rules:[
-  {s:'Tall × dwarf',q:'A pure tall pea plant is crossed with a pure dwarf one. What are their young plants like?',a:2,o:['All medium, because the two mix like paint','Half of them tall and half dwarf','All tall']},
-  {s:'The dwarf factor',q:'What has happened to the dwarf factor inside a tall plant from this cross?',a:0,o:['It is hidden, but still there to be passed on','The tall factor has destroyed it']},
-  {s:'What 3 : 1 means',q:'These plants are self-pollinated and the ratio is 3 tall : 1 dwarf. One plant gives just 4 seeds. What grows?',a:1,o:['Always exactly 3 tall and 1 dwarf','Often 3 and 1, but it can be 4 and 0, or 2 and 2']}],
+  {s:"Tall × dwarf",q:"Pure tall × pure dwarf. What are the baby plants like?",a:2,o:["All medium", "Half tall, half dwarf", "All tall"]},
+  {s:"The dwarf gene",q:"The baby plants are all tall. What happened to the dwarf gene?",a:0,o:["It is hiding inside", "It is gone forever"]},
+  {s:"What 3 : 1 means",q:"The ratio is 3 tall : 1 dwarf. If you grow only 4 seeds, what do you get?",a:1,o:["Always 3 tall and 1 dwarf", "It can change each time"]}],
  tests:['Cross pure tall × pure dwarf','Self-pollinate the tall ones, grow 400 plants','Self-pollinate, grow 10 families of 4 seeds','Cross a first-generation plant with a dwarf'],
  run(b,i){const bl=b[0]===0,lost=b[1]===1;let v,st;
   if(i===0){const p=bl?'MMMMMMMM':b[0]===1?'TDTDTDTD':'TTTTTTTT';return{v:[['First generation',bl?'all medium':b[0]===1?'half tall, half dwarf':'all tall']],st:{i,p}}}
@@ -151,17 +155,18 @@ window.WORLDS=[
   else{const n=p.length;if(i===0||i===3)o=tx(20,24,i?'First generation × dwarf':'Pure tall × pure dwarf','md','start');else o=tx(20,24,'Each plant here stands for 25','md','start');
    o+=[...p].map((c,j)=>pea(r(24+j*(292/(n-1))),150,c,n>8?1.1:1.5)).join('')+soil(151)}
   return box(o)},
- why:['Factors do not mix like paint. One tall factor is enough to make the plant tall, so all the young plants are tall.','The dwarf factor (t) is still inside every Tt plant. When two t factors meet, a dwarf plant appears again.','3 : 1 is what you get on average in a large number of plants. Every seed is a separate chance, so a family of 4 can be different.'],
+ why:["Tall is dominant. One tall gene is enough to make the plant tall.", "The dwarf gene (t) hides inside. It can come back in the next generation.", "3 : 1 is for many plants. With only 4 seeds, the result can change."],
  cancel:'The first cross looked right in your world, so that experiment alone could not catch your wrong idea.',
  exam:{m:3,q:'How do Mendel’s experiments show that traits may be dominant or recessive?',pts:[['Pure tall crossed with pure dwarf gave all tall plants in F1',[/tall/,/all|only|f1|first/]],['Dwarf plants appeared again in F2, about 3 : 1',[/f2|second|self/,/3 ?: ?1|quarter|one.fourth|1\/4|dwarf|short/]],['So tall is dominant, and dwarf is recessive and was hidden in F1',[/dominant/,/recessive|hidden/]]],
   model:'Mendel crossed pure tall (TT) pea plants with pure dwarf (tt) plants. All the F1 plants were tall (Tt). When F1 plants were self-pollinated, the F2 plants were tall and dwarf in the ratio 3 : 1. The dwarf trait was hidden in F1 but not lost, so tallness is the dominant trait and dwarfness is the recessive trait.'}},
 
 {id:'burn',sub:'Science',ch:'Chemical reactions and equations',t:'Is ash lighter?',
  hook:'Magnesium burns with a white flash and leaves white ash. Is the ash lighter or heavier?',
+ first:"Magnesium burns in air and becomes white ash (magnesium oxide).",
  rules:[
-  {s:'What joins the metal',q:'What happens to magnesium when it burns in air?',a:1,o:['The metal alone turns into ash. The air does nothing','Oxygen from the air joins with it']},
-  {s:'Do gases have mass',q:'Do gases like oxygen and carbon dioxide add to the mass?',a:0,o:['Yes. A gas has mass, just like a solid','No. Gases are so light that they weigh nothing']},
-  {s:'What happens to atoms',q:'A reaction gives out light and heat. What happens to the atoms?',a:1,o:['Some of them are used up to make the light and heat','None are lost. They only join in new ways']}],
+  {s:"What joins the metal",q:"What happens when magnesium burns?",a:1,o:["Only the metal changes. Air does nothing", "Oxygen from air joins the metal"]},
+  {s:"Gas and weight",q:"Does a gas have weight?",a:0,o:["Yes", "No"]},
+  {s:"What happens to atoms",q:"What happens to atoms in a chemical reaction?",a:1,o:["Some atoms are lost", "No atoms are lost"]}],
  tests:['Burn magnesium and look','Weigh it: 24 g of magnesium, burnt in an open dish','Weigh it inside a sealed jar of oxygen','Weigh it: 100 g of limestone, heated in an open dish'],
  run(b,i){const j=b[0]===1,g=b[1]===0,l=b[2]===0?5:0;
   if(i===0)return{v:[['You see','bright white flame, white ash']],st:{i}};
@@ -170,17 +175,18 @@ window.WORLDS=[
  svg({i,x,y}){if(i===0)return box(`<circle cx="170" cy="76" r="62" class="flash"/><circle cx="170" cy="80" r="36" class="flash2"/><path d="M170 28l10 34 30-14-18 30 34 10-34 10 8 20h-60l8-20-34-10 34-10-18-30 30 14z" class="star"/>`+ash(170)+dish(170)+`<path d="M90 142h160" class="soil"/>`);
   const c=i===3?[stone(88),ash(252)]:[ribbon(88),ash(252)];
   return box(scale(88,x,'Before',c[0]+dish(88)+(i===2?jar(88):''))+`<path d="M158 100h22m-7-6 7 6-7 6" class="arr"/>`+scale(252,y,'After',c[1]+dish(252)+(i===2?jar(252):'')))},
- why:['Oxygen joins the metal: 2Mg + O₂ → 2MgO. So 24 g of magnesium takes 16 g of oxygen and becomes 40 g of ash.','Gases have mass. Limestone becomes lighter on heating only because its carbon dioxide floats away: 100 g → 56 g of solid + 44 g of gas.','Atoms are never lost in a chemical reaction. In a sealed jar nothing can enter or leave, so the mass stays the same. This is the law of conservation of mass.'],
+ why:["Oxygen joins the metal: 2Mg + O₂ → 2MgO. So the ash is heavier than the metal.", "Yes. Oxygen is a gas, but it adds weight to the ash.", "Atoms only change partners. None are lost. This is why we balance equations."],
  cancel:'The flame and the ash look the same in both worlds. Only a weighing balance could catch your wrong idea.',
  exam:{m:2,q:'What is a balanced chemical equation? Why should chemical equations be balanced?',pts:[['The number of atoms of each element is the same on both sides',[/atom/,/same|equal/]],['Because mass is neither created nor destroyed (law of conservation of mass)',[/mass|atom|matter/,/conserv|created|destroy|lost/]]],
   model:'In a balanced chemical equation, the number of atoms of each element is the same on both sides. Equations must be balanced because of the law of conservation of mass: mass can neither be created nor destroyed in a chemical reaction.'}},
 
 {id:'forest',sub:'Science',ch:'Our environment',t:'The forest without tigers',
  hook:'Tigers do not eat grass. So if all the tigers go, is the grass safe?',
+ first:"Deer eat grass. Tigers eat deer. This is a food chain.",
  rules:[
-  {s:'Energy passed on',q:'The grass holds 10,000 units of energy. How much is passed on to the deer that eat it?',a:1,o:['Nearly all of it','About one tenth','About half']},
-  {s:'If the tigers go',q:'All the tigers are removed. What happens to the grass after some years?',a:2,o:['No change, because tigers do not eat grass','It grows thicker, because the forest is safer','It is eaten away, because the deer become too many']},
-  {s:'Poison in the chain',q:'A little pesticide that does not break down is sprayed on the grass. Whose body has the most of it, for each kilogram?',a:0,o:['The tiger','The grass, because it was sprayed there','All the same']}],
+  {s:"Energy passed on",q:"Grass has 10,000 units of energy. How much goes to the deer?",a:1,o:["Almost all", "Only about 10%", "About half"]},
+  {s:"No tigers",q:"All the tigers are gone. What happens to the grass?",a:2,o:["No change", "More grass", "Very little grass is left"]},
+  {s:"Poison in the chain",q:"Poison is sprayed on the grass. After some time, who has the most poison in the body?",a:0,o:["The tiger", "The grass", "All have the same"]}],
  tests:['Walk through the forest','Measure the energy at each level','Remove all the tigers and wait','Test for pesticide in each body'],
  run(b,i){if(i===0)return{v:[['You see','grass, deer and a tiger']],st:{i,d:4,g:40,t:1}};
   if(i===1){const f=[.9,.1,.5][b[0]],a=10000*f,c=a*f,n=x=>Math.round(x).toLocaleString('en-IN');return{v:[['Grass','10,000 units'],['Deer',n(a)+' units'],['Tiger',n(c)+' units']],st:{i,a:[c,a,10000],s:[n(c),n(a),'10,000']}}}
@@ -189,7 +195,7 @@ window.WORLDS=[
  svg({i,d,g,t,h,a,s,p}){if(i===1)return box(['Tiger','Deer','Grass'].map((n,j)=>lev(24+j*50,a[j]/10000*232,['bt','bd','bg'][j],n,s[j])).join(''));
   if(i===3)return box(['Tiger','Deer','Grass'].map((n,j)=>{let o=tx(78,44+j*52,n,'md','end');for(let k=0;k<p[j];k++)o+=`<circle cx="${96+(k%25)*9.4}" cy="${26+j*52+Math.floor(k/25)*9.4}" r="3.2" class="pois"/>`;return o}).join(''));
   return box((t?tiger(170,48,1.7):tx(170,46,'no tigers','md'))+rep(deer,d,112,d>6?1.15:1.35)+grass(g,176,h))},
- why:['Only about 10% of the energy at one level reaches the next. The rest is used for living and lost as heat. That is why food chains are short and tigers are few.','With no tigers, the deer increase and eat the grass bare. Then the deer starve too. Every level depends on the others.','This poison does not break down. It collects and becomes more concentrated at each level, so the top of the chain has the most. This is biological magnification.'],
+ why:["Only about 10% goes to the next level. This is the 10% law.", "No tigers means too many deer. They eat up the grass.", "Poison collects at each level. The top animal gets the most."],
  cancel:'The forest looked perfectly normal in your world. Only a measurement or a long wait could catch your wrong idea.',
  note:'The numbers show the pattern. They are not measurements from one real forest.',
  exam:{m:3,q:'What will happen if we kill all the organisms in one trophic level?',pts:[['The level below it will increase',[/below|lower|deer|herbivore|prey|previous/,/increas|more|grow|many/]],['The level above it will have no food and will decrease',[/above|higher|next|carnivore|depend/,/die|starv|decreas|food|less/]],['The balance of the ecosystem is disturbed',[/balance|ecosystem|disturb|chain|collapse/]]],
@@ -197,10 +203,11 @@ window.WORLDS=[
 
 {id:'double',sub:'Maths',ch:'Surface areas and volumes',t:'Double the box',
  hook:'Every side of a box is made twice as long. So does it hold twice as much?',
+ first:"We make a box bigger and see what changes.",
  rules:[
-  {s:'Paint on the outside',q:'Every side of a box is doubled. How much paint do you need for the outside now?',a:1,o:['2 times','4 times']},
-  {s:'What it holds',q:'Every side of a box is doubled. How much water can it hold now?',a:2,o:['2 times','4 times','8 times']},
-  {s:'Only the height',q:'Only the height of a box is doubled. How much can it hold now?',a:0,o:['2 times','4 times','8 times']}],
+  {s:"Paint outside",q:"Every side of a box is made double. How much paint do you need?",a:1,o:["2 times", "4 times"]},
+  {s:"Water inside",q:"Every side of a box is made double. How much water can it hold?",a:2,o:["2 times", "4 times", "8 times"]},
+  {s:"Only the height",q:"Only the height is made double. How much can it hold?",a:0,o:["2 times", "4 times", "8 times"]}],
  tests:['Measure one side with a ruler','Paint the outside, count the squares','Fill it with small cubes','Double only the height, then fill it'],
  run(b,i){if(i===0)return{v:[['Side','1 unit → 2 units']],st:{i}};
   if(i===1){const n=[12,24][b[0]];return{v:[['Squares painted','6 → '+n],['Bare squares',24-n?String(24-n):'none']],st:{i,n}}}
@@ -210,17 +217,18 @@ window.WORLDS=[
   if(i===1)return box(paint1(30,84)+o+paint(168,22,36,n/2));
   if(i===3){let e='';for(let k=0;k<n-2;k++)e+=cube(236+(k%2)*48,136-Math.floor(k/2)*42,24,1);return box(cube(40,86,32,1)+o+cube(152,102,32,1)+cube(152,70,32,1)+e+(n>2?tx(280,24,'no room','sm'):''))}
   return box(cube(30,84,36,1)+o+block(168,22,36,i?n:8)+(i?'':tx(61,166,'1 unit','md')+tx(230,184,'2 units','md')))},
- why:['Area grows as side × side: 2 × 2 = 4 times. Each face becomes 4 squares, and 6 faces make 24.','Volume grows as side × side × side: 2 × 2 × 2 = 8 times.','Only one of the three measurements doubled, so the volume is 2 × 1 × 1 = 2 times.'],
+ why:["Area = side × side. So 2 × 2 = 4 times.", "Volume = side × side × side. So 2 × 2 × 2 = 8 times.", "Only one side is double. So the volume is 2 times."],
  cancel:'With a ruler, your box and the real box look the same. Only filling or painting it could catch your wrong idea.',
  exam:{m:2,q:'The radius of a sphere is doubled. How many times will its volume become? Show how.',pts:[['Uses volume = 4/3 πr³ with 2r',[/r\^?3|r³|cube|2r|\(2r\)/]],['The volume becomes 8 times',[/\b8\b|eight/]]],
   model:'Volume of a sphere = 4/3 πr³. With radius 2r, the volume = 4/3 π(2r)³ = 8 × 4/3 πr³. So the volume becomes 8 times.'}},
 
 {id:'coin',sub:'Maths',ch:'Probability',t:'The coin with no memory',
  hook:'Five heads in a row. Your friend says, “Tails is due now.” Is it?',
+ first:"Probability tells us how likely something is.",
  rules:[
-  {s:'After five heads',q:'A fair coin has shown 5 heads in a row. What about the next toss?',a:2,o:['Tails is more likely, because it is due','Heads is more likely, because it is on a streak','Heads and tails are still equally likely']},
-  {s:'Two coins together',q:'You toss two coins together. What is the chance of getting one head and one tail?',a:0,o:['1/2','1/3']},
-  {s:'What 1/6 means',q:'The probability of a six on a die is 1/6. What happens in 6 throws?',a:1,o:['A six comes exactly once','A six may come once, many times, or not at all']}],
+  {s:"After 5 heads",q:"You got heads 5 times in a row. What is more likely next?",a:2,o:["Tails", "Heads", "Both are equal"]},
+  {s:"Two coins",q:"You toss 2 coins. What is the chance of one head and one tail?",a:0,o:["1/2", "1/3"]},
+  {s:"Six on a die",q:"The chance of a 6 is 1/6. You throw 6 times. What happens?",a:1,o:["6 comes exactly once", "It can change each time"]}],
  tests:['Toss one coin 1,000 times','Look only at the toss after 5 heads in a row','Toss two coins together 1,000 times','Throw a die 6 times, for 10 rounds'],
  run(b,i){if(i===0)return{v:[['Heads','about 500 of 1,000'],['Tails','about 500 of 1,000']],st:{i,a:[['Heads',500],['Tails',500]],m:600}};
   if(i===1){const h=[20,80,50][b[0]];return{v:[['Next toss is heads','about '+h+' of 100'],['Next toss is tails','about '+(100-h)+' of 100']],st:{i,a:[['Heads',h],['Tails',100-h]],m:100}}}
@@ -228,7 +236,7 @@ window.WORLDS=[
   const s=b[2]===0?SIX.map(()=>1):SIX;return{v:[['Sixes in each round',s.join(' ')]],st:{i,s}}},
  svg({i,a,m,s}){if(i<3)return box(bars(a,m));
   return box(tx(170,18,'10 rounds of 6 throws (sixes are filled)','md')+s.map((n,j)=>{const at=new Set([[],[(j*2+1)%6],[(j+1)%6,(j+4)%6],[0,2,5]][n]);return Array.from({length:6},(_,k)=>die(14+j*32,34+k*20,at.has(k))).join('')+tx(21.5+j*32,172,n,'md')}).join(''))},
- why:['A coin has no memory. Each toss is a fresh start, so the chance is 1/2 every time.','There are four equally likely results: HH, HT, TH and TT. Two of the four are one of each, so the chance is 2/4 = 1/2.','Probability tells you what happens in the long run. In a few throws, the result can be quite different.'],
+ why:["A coin does not remember. Every toss is 1/2 and 1/2.", "There are 4 results: HH, HT, TH, TT. Two of them have one head and one tail. 2/4 = 1/2.", "1/6 is for many throws. In 6 throws you may get a 6 once, twice or not at all."],
  cancel:'Over 1,000 tosses your coin also gave about half heads. You had to look at the right tosses to catch your wrong idea.',
  note:'These are typical results worked out from each rule, so your own coin will not give exactly these numbers.',
  exam:{m:2,q:'Two coins are tossed together. Find the probability of getting exactly one head.',pts:[['Lists all four outcomes: HH, HT, TH, TT',[/ht/,/th/]],['Gives 2/4 = 1/2',[/2 ?\/ ?4|1 ?\/ ?2|half|0\.5/]]],
