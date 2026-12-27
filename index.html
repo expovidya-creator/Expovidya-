@@ -616,8 +616,10 @@ function sbToUser(u){const m=u.user_metadata||{};return{name:m.name||m.full_name
 async function cloudLoad(u){
  const owner=(()=>{try{return JSON.parse(localStorage.getItem('ev-owner'))}catch(_){return null}})();
  if(owner&&owner!==u.id)wipeLocal();
+ const rp=()=>{try{return JSON.parse(localStorage.getItem('ev-redpen'))}catch(_){return null}},rpL=rp(); // Red Pen saves on its own page, so keep the newer copy
  const {data,error}=await sb.from('user_data').select('key,value');if(error)throw error;
- if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}})}
+ if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}});
+  if(rpL&&(rpL.t||0)>((rp()||{}).t||0)){try{localStorage.setItem('ev-redpen',JSON.stringify(rpL))}catch(_){}setTimeout(()=>cloudPush('redpen',rpL),2500)}}
  else{sbUid=u.id;Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>{const key=k.slice(3);if(!LOCAL_ONLY.includes(key)){try{pend[key]=JSON.parse(localStorage.getItem(k))}catch(_){}}});await cloudFlush()}
  localStorage.setItem('ev-owner',JSON.stringify(u.id));
 }
