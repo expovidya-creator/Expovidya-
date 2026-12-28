@@ -48,3 +48,10 @@
 .xsure{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;margin:4px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.xsure span{flex:1 1 140px;font-weight:600}
 .xall{align-self:flex-start}.xempty{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.xempty p{margin:0}
 @media(prefers-reduced-motion:reduce){.xhist{transition:none}.xhist:hover{transform:none}}
+
+/* Elite question sets (see exoLock in index.html) */
+.xlock{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.xlock::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--wm,none);z-index:1}
+.xcover .xlock{filter:blur(22px)}
+.xelite{margin-bottom:16px}
+@media print{.xlock{display:none!important}}

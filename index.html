@@ -1536,7 +1536,7 @@ function profile(tab='overview'){
   <p class="small" style="opacity:.9">${P.school||P.city?esc([P.school,P.city].filter(Boolean).join(', '))+' · ':''}Learning since ${dmy(store.get('joined',Date.now()))}</p></div></div>
   <div class="row" style="gap:10px"><a class="pchip" href="#profile-friends" style="text-decoration:none;color:#fff">${ic('users',16,'#fff')} ${nf} friend${nf===1?'':'s'}</a><span class="pchip">${starRow(cardStars().s,16)} ${cardStars().s} of 5 stars</span><span class="pchip">${ic('timer',16,'#fff')} ${streak(st.log)}-day streak</span><span class="pchip">${ic('test',16,'#fff')} ${certs(myData()).length} certificate${certs(myData()).length===1?'':'s'}</span>${dl!==null&&dl>=0?`<span class="pchip">${dl} days to exam</span>`:''}</div></section>`;
  let body='';
- if(tab==='overview')body=profOverview(P);
+ if(tab==='overview')body=(DEG()?'':eliteCard())+profOverview(P);
  if(tab==='goals')body=profGoals(P);
  if(tab==='account')body=profAccount(P,u);
  if(tab==='friends')body=profFriends();
@@ -2528,7 +2528,7 @@ function render(){
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
- if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
+ if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;st.elite=null;st.elShow=false;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
  const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social|english)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
  const inApp=needAuth||h==='pick'||h==='project';
  if(inApp&&!st.user){history.replaceState(null,'','#signin');h='signin'}
@@ -2822,7 +2822,7 @@ function exoSteps(D){
 const EXO_SUBJ=[['science',/\b(science|physics|chemistry|biology)\b/i],['maths',/\b(maths?|mathematics)\b/i],['social',/\b(social( science| studies)?|history|geography|civics|economics|sociology)\b/i],['english',/\benglish\b/i]];
 const exoSubj=q=>(EXO_SUBJ.find(x=>x[1].test(q))||[null])[0];
 /* A code is two letters and two numbers, or has a dash and a number, or follows the word "code". The code itself is never shown back on screen. */
-function exoCodeIn(q){const t=q.trim(),m=t.match(/^code[\s:]+([a-z0-9-]{4,24})$/i)||t.match(/^((?!ch)[a-z]{2}\d{2})$/i)||t.match(/^([a-z]{2,}[a-z0-9]*(?:-[a-z0-9]+)+)$/i);return m&&(/^code/i.test(t)||/\d/.test(m[1]))?m[1].toUpperCase():null}
+function exoCodeIn(q){const t=q.trim(),m=t.match(/^code[\s:]+([a-z0-9-]{4,24})$/i)||t.match(/^((?!ch)[a-z]{2}\d{2}|[a-z]{4}\s?\d{3})$/i)||t.match(/^([a-z]{2,}[a-z0-9]*(?:-[a-z0-9]+)+)$/i);return m&&(/^code/i.test(t)||/\d/.test(m[1]))?m[1].replace(/\s/g,'').toUpperCase():null}
 const EXO_RX={
  danger:/\b(kill(ing)? myself|suicid\w*|end (my|this) life|want to die|wanna die|hurt(ing)? myself|harm(ing)? myself|self.?harm|cut(ting)? myself|(don.?t|do not) want to live|no reason to live|better off dead)\b/i,
  abuse:/\b((beats?|hits?|beating|hitting|hurts?|hurting|abus\w+|touch(es|ed|ing)?|harass\w*|bully\w*|bullies|threaten\w*|blackmail\w*) me|being (bullied|abused|harassed))\b/i,
@@ -2895,13 +2895,34 @@ function exoImpHtml(t){
  return `${head}<p class="small muted">There is no marked list for ${esc(s.name)} yet. These are textbook questions from this chapter, with solutions.</p><div class="xq">${pick.map(e=>exoQ(e.q,e.a,0,e.sec)).join('')}</div>`}
 function exoQ(q,a,m,note,find){const top=`<span>${m?`<b class="xm">${+m} mark${m>1?'s':''}</b> `:''}${esc(q)}${note?` <small class="muted">${esc(note)}</small>`:''}</span>`;
  return a?`<details><summary>${top}</summary><p class="hans">${esc(a)}</p></details>`:`<div class="xqn">${top}${find?`<button type="button" class="xchip" data-exofind="${esc(find)}" data-q="${esc(q)}">Look in the notes</button>`:''}</div>`}
+/* Elite sets: no selecting, copying, printing or right-click; the student's username is drawn across the text; hidden when the app loses focus.
+   A website cannot fully block a phone's screenshot, so the username is what discourages sharing. */
+function exoLock(h){const n='@'+(prof().username||'student'),x=n.replace(/[&<>"']/g,''),svg=`<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120"><text x="8" y="78" transform="rotate(-20 105 60)" font-family="sans-serif" font-size="15" font-weight="700" fill="#808080" fill-opacity=".34">${x}</text></svg>`;
+ return `<div class="xlock" style="--wm:url(&quot;data:image/svg+xml,${encodeURIComponent(svg).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))}&quot;)">${h}</div>`}
+const xCover=on=>document.documentElement.classList.toggle('xcover',!!on&&!!document.querySelector('.xlock'));
+document.addEventListener('visibilitychange',()=>xCover(document.hidden));
+for(const e of['blur','pagehide'])window.addEventListener(e,()=>xCover(true));
+for(const e of['focus','pageshow','pointerdown'])window.addEventListener(e,()=>{if(!document.hidden)xCover(false)});
+for(const e of['copy','cut','contextmenu','dragstart','selectstart'])document.addEventListener(e,v=>{const n=v.target.nodeType===1?v.target:v.target.parentElement,s=getSelection();
+ if(n?.closest?.('.xlock')||(e==='copy'&&document.querySelector('.xlock')&&s&&!s.isCollapsed&&[...document.querySelectorAll('.xlock')].some(l=>s.containsNode(l,true))))v.preventDefault()},true);
+document.addEventListener('keydown',e=>{if(!document.querySelector('.xlock'))return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&(k==='p'||k==='s'))e.preventDefault();
+ if(k==='printscreen'||(e.metaKey&&e.shiftKey)){xCover(true);setTimeout(()=>{if(document.hasFocus())xCover(false)},1500)}},true);
+/* Elite codes in the student's own profile. Kept in memory only, never saved on the device or in their synced data. */
+function eliteLoad(){if(!sb||!sbUid||(st.elite&&st.elite.u===sbUid&&Date.now()-st.elite.at<6e4))return;const u=sbUid;st.elite={u,at:Date.now(),L:st.elite?.u===u?st.elite.L:null};
+ sb.rpc('my_elite_codes').then(({data,error})=>{if(sbUid!==u)return;const was=JSON.stringify(st.elite.L);st.elite.L=error?null:data;if(JSON.stringify(st.elite.L)!==was&&location.hash==='#profile')rerender()},()=>{})}
+function eliteCard(){eliteLoad();const E=st.elite;if(!sbUid||!E||E.u!==sbUid||!E.L?.length)return'';
+ return `<section class="card xelite"><div class="row between"><h2 style="font-size:20px">My Elite codes</h2><button type="button" class="btn b-ghost" data-elshow aria-expanded="${!!st.elShow}">${st.elShow?'Hide':'Show'}</button></div>
+ <p class="small muted">Type a code in EXO to open its questions. Codes work only with an Elite account.</p>${st.elShow?`<div class="xlock" style="margin-top:10px"><div class="list">${E.L.map(c=>`<div class="li row between"><span>${esc(c.title.split(':')[0])}</span><strong style="letter-spacing:.06em">${esc(c.code)}</strong></div>`).join('')}</div></div>`:''}</section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-elshow]')){st.elShow=!st.elShow;const y=scrollY;render();window.scrollTo(0,y)}});
 async function exoCode(c){
  if(!sb||!sbUid)return `<strong>Please sign in to use a code.</strong><p>Codes work only with your ExpoVidya account and the internet.</p>`;
  const{data,error}=await sb.rpc('exo_open_code',{p_code:c});
- if(error){const m=String(error.message||'');if(/too_many/.test(m))return `<strong>Too many wrong codes.</strong><p>Please wait an hour and try again.</p>`;
+ if(error){const m=String(error.message||'');if(/elite_only/.test(m))return `<strong>This is for Elite students.</strong><p>Question sets open only for accounts with an active Elite plan.</p>`;
+  if(/too_many/.test(m))return `<strong>Too many wrong codes.</strong><p>Please wait an hour and try again.</p>`;
   if(error.code==='PGRST202'||/could not find the function/i.test(m))return `<strong>Question codes are not switched on yet.</strong><p>They are coming soon. You can still ask me for important questions by chapter.</p>`;throw error}
  if(!data||!data.questions?.length)return `<strong>I don't know that code.</strong><p>Check the spelling with the person who gave it to you. It may also have ended.</p>`;
- return `<strong>${esc(data.title||'Your questions')}</strong><p class="small muted">${data.questions.length} question${data.questions.length>1?'s':''}</p><div class="xq">${data.questions.map(x=>exoQ(x.q,x.a,x.m)).join('')}</div>`}
+ return `<strong>${esc(data.title||'Your questions')}</strong><p class="small muted">${data.questions.length} question${data.questions.length>1?'s':''}</p><p class="small muted">Only for you. Please don't copy or share. Your username is marked on it.</p>${exoLock(`<div class="xq">${data.questions.map(x=>exoQ(x.q,x.a,x.m)).join('')}</div>`)}`}
 /* Hints about question codes stay hidden until the owner adds codes: then set this to true. Typing a code works either way. */
 const EXO_CODES=false;
 const EXO_HELP=`<strong>Hi, I'm EXO, your study helper.</strong><p>You can ask me:</p><ul><li>a doubt, like “Why is the small intestine long?”</li><li>“How am I studying?” for your EXO Score</li><li>“What should I study today?”</li><li>“Important questions on electricity”</li>${EXO_CODES?'<li>or type a question code</li>':''}</ul>`;
