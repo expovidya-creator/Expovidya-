@@ -15,7 +15,7 @@
   - No test taken: no score is shown.
 - **Next steps:** 3 actions, ordered by how many score points are being lost.
 - **Important questions** by chapter: `content/help/important.json` (358, from our notes and English lessons). Maths has no marked list, so textbook questions are shown and labelled as such.
-- **Question codes:** `exo_open_code` in Supabase. Codes and questions are never in the website files. 10 wrong tries an hour. Migration `20261227090000_exo_question_codes.sql` is NOT applied.
+- **Question codes:** `exo_open_code` in Supabase. Codes and questions are never in the website files. 10 wrong tries an hour. Migration `20261227090000_exo_question_codes.sql` applied 28 Dec 2026.
 - **Safety:** messages about self-harm, abuse or stress get a caring reply and Indian helplines before anything else, and are not logged.
 - Chat is kept only until the page is closed. Not sent anywhere.
 

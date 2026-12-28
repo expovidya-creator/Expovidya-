@@ -1,5 +1,5 @@
--- EXO question codes (27 Dec 2026). NOT APPLIED until the owner approves.
--- Two private tables the website cannot read, and one function that opens a set only for the right code.
+-- EXO question codes (27 Dec 2026). APPLIED to production on 28 Dec 2026 with the owner's approval.
+-- Three private tables the website cannot read, and one function that opens a set only for the right code.
 -- Nothing existing is changed. Rollback: supabase/manual/rollback_exo_question_codes.sql
 
 create table if not exists public.exo_codes (
