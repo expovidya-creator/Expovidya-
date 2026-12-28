@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Pen</title>
+<meta name="claude:search" content="Red Pen is a Class 10 exam answer-writing app by ExpoVidya for Karnataka SSLC Science, Social Science and Maths. The student becomes the teacher: they mark a sample answer line by line, see the board marks, fix the answer to full marks, remember key words, then write their own in a notebook and mark it. There is also a 10-minute test. It looks like a ruled answer sheet with red ink on a cream page. Also known as a mark-the-answer game or answer writing practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF6EE,#111215);--card:light-dark(#FFFDF8,#1C1F24);--ink:light-dark(#111215,#EEF0F2);--mute:light-dark(#4A4F57,#BCC1C8);--line:light-dark(#DDD6C8,#3A3F47);--soft:light-dark(#EFE9DC,#262A30);--on:light-dark(#fff,#111215);
+--red:light-dark(#C8102E,#FF7384);--redbg:light-dark(#FBE1E3,#3B1A20);--ok:light-dark(#137A5F,#45C39C);--okbg:light-dark(#D9EFE6,#14352B);--paper:light-dark(#fff,#1A1D22);--rule:light-dark(#C9DDF0,#33414F);--pen:light-dark(#1B3A8C,#A9C1FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}p{margin:0}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.in{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header .in{display:flex;align-items:center;min-height:58px;gap:10px}header a{text-decoration:none;display:flex;align-items:center;min-height:44px}
+header .lg{font:600 18px Poppins,sans-serif;gap:9px}header svg{width:25px;height:27px;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}header .bk{margin-left:auto;color:var(--mute);font-size:14.5px}
+main{padding-bottom:48px}.m{color:var(--mute)}.s{font-size:14.5px}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--on);border-radius:999px;padding:10px 22px;min-height:50px;font:600 16px/1.25 Poppins,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.r{background:light-dark(#C8102E,#E0384F);border-color:transparent;color:#fff}.btn.g{background:none;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* answer sheet */
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 0 var(--line),0 14px 30px -20px #0006;position:relative;overflow:hidden;margin:14px 0}
+.sheet::before{content:"";position:absolute;inset:0 auto 0 46px;width:2px;background:light-dark(#F0A3AD,#7A3541);z-index:1}
+.ln{display:grid;grid-template-columns:46px 1fr auto;align-items:center;width:100%;min-height:54px;border:0;border-bottom:1.5px solid var(--rule);background:none;text-align:left;padding:0}
+.ln .t{font:400 18px/1.35 Kalam,"Comic Sans MS",cursive;color:var(--pen);padding:9px 8px 7px 14px}
+.ln .k{width:26px;height:26px;margin:0 auto;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;color:#fff}.ln .k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ln[aria-pressed=true]{background:light-dark(#FFF3F4,#2B1A1E)}.ln[aria-pressed=true] .k{background:light-dark(#C8102E,#E0384F);border-color:transparent}
+.ln .mk{font:700 21px/1 Kalam,cursive;color:var(--red);margin-right:12px;min-width:36px;height:36px;border:2.5px solid var(--red);border-radius:50%;display:grid;place-items:center;padding-top:3px;animation:pop .3s both}.ln .mk.z{border-color:var(--line);color:var(--mute)}
+.ln .y{color:var(--ok);background:none;border:0}.ln .n{color:var(--red);background:none;border:0}
+.ln .w{grid-column:2/-1;font-size:14.5px;padding:0 12px 9px 14px;color:var(--mute)}.ln.zero .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:1.5px;opacity:.85}
+.ln.new{background:var(--okbg)}@keyframes pop{from{transform:scale(1.6);opacity:0}}
+.q{font:600 clamp(18px,4.6vw,22px)/1.35 Poppins,sans-serif;margin:4px 0 6px}
+.st{display:flex;gap:8px;margin:6px 0 16px;padding:0;list-style:none}.st li{flex:1;border-top:4px solid var(--line);padding-top:6px;font-size:14px;color:var(--mute)}.st li.on{border-color:var(--red);color:var(--ink);font-weight:600}
+.tot{display:flex;align-items:center;gap:14px;background:var(--redbg);border-radius:14px;padding:12px 16px;margin:12px 0}.tot>b{flex:none;font:700 30px/1 Kalam,cursive;color:var(--red);white-space:nowrap;padding-top:6px}.tot.f{background:var(--okbg)}.tot.f>b{color:var(--ok)}
+.ch{display:grid;gap:9px;margin:12px 0}.ch button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 15px;min-height:52px}.ch button:disabled{opacity:1;cursor:default;border-color:light-dark(#EDB4BA,#6A2C37);background:var(--redbg)}.ch span{display:block;font-size:14.5px;font-weight:600;color:var(--red);margin-top:3px}
+.ck{display:grid;gap:8px;margin:12px 0}.ck button{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;min-height:52px}.ck i{width:26px;height:26px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center;color:#fff}.ck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.ck [aria-pressed=true]{border-color:var(--ok);background:var(--okbg)}.ck [aria-pressed=true] i{background:light-dark(#137A5F,#1F9D7A);border-color:transparent}.ck em{font:700 17px Kalam,cursive;color:var(--red)}
+.kw{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 18px;padding:0;list-style:none;counter-reset:k}.kw li{background:light-dark(#FFF1B8,#4A3C10);border-radius:5px;padding:9px 13px;font:700 18px/1.3 Kalam,cursive;counter-increment:k}.kw li::before{content:counter(k) ". ";font-weight:400}
+.ck2{background:var(--ink);color:var(--on);border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin:14px 0}.ck2 b{font:700 34px/1 Poppins,sans-serif;font-variant-numeric:tabular-nums}
+.tq{padding:0;margin:0;list-style:none;counter-reset:t}.tq li{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:26px 1fr auto;gap:8px;counter-increment:t;font-weight:500}.tq li::before{content:counter(t) "."}.tq span{color:var(--red);font-weight:600;white-space:nowrap}
+.pr{margin-top:22px}.pr div{height:12px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:7px}.pr i{display:block;height:100%;background:light-dark(#C8102E,#E0384F);border-radius:9px}
+.tt{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:1.5px solid var(--ink);border-radius:18px;padding:14px 18px;margin-top:18px}
+/* home */
+.hero{padding:clamp(14px,3vw,28px) 0 4px}.hero h1{font-size:clamp(30px,7.4vw,44px);line-height:1.08}.hero p{margin:10px 0 0;max-width:46ch}
+.how{background:var(--soft);border-radius:18px;padding:16px 18px;margin:22px 0}.how h2{font-size:18px;margin-bottom:8px}.how div{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}.how b{font-family:Poppins,sans-serif;white-space:nowrap}.how span.d{display:flex;flex-wrap:wrap;gap:5px}.how i{width:12px;height:12px;border-radius:50%;background:light-dark(#C8102E,#E0384F)}
+.fl{display:flex;gap:8px;margin:12px 0}.fl button{border:1.5px solid var(--line);background:none;border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;font-size:15px}.fl [aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none}.li strong{font-weight:600;line-height:1.35}.li .a{font-size:14px;color:var(--mute)}.li .z{grid-row:1/3;grid-column:2;font:700 19px/1 Kalam,cursive;color:var(--red);border:2px solid var(--red);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;padding-top:4px}.li .z.d{color:var(--ok);border-color:var(--ok)}
+.due{background:var(--okbg);border-radius:18px;padding:14px 18px;margin-top:18px;justify-content:space-between}
+</style>
+<header><div class="in"><a class="lg" href="#home"><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M34 76C34 71 31 68 26 63C20 57 14 50 14 38C14 18 30 4 50 4C70 4 86 18 86 38C86 50 80 57 74 63C69 68 66 71 66 76M40.6 36L50 57L59.4 36M50 57V76M35 82H65M37 92H63M35 102H65"/></svg>Red Pen</a><a class="bk" id="bk" href="index.html#papers" hidden>Back to ExpoVidya</a></div></header>
+<main><div class="in" id="app"></div></main>
+<script src="red/questions.js"></script>
+<script>
+{
+const P=new URLSearchParams(location.search),app=document.getElementById('app'),KEY='ev-redpen',DAY=864e5,GAP=[1,3,7,21];
+/* same light/dark choice as the ExpoVidya site */
+try{const t=P.get('t')||(P.has('app')?JSON.parse(localStorage.getItem('ev-theme')||'null'):null);if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(_){}
+if(P.has('app'))document.getElementById('bk').hidden=false;
+let S={done:{},f:'All'};try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={...S,...o,done:o.done||{}}}catch(_){}
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const n=x=>x===0?'0':(x>=1?Math.floor(x):'')+(x%1?'½':''),sum=a=>a.reduce((x,y)=>x+y[1],0),Q=id=>RED.find(q=>q.id===id);
+const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 6"/></svg>',cross='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return +d},due=()=>RED.filter(q=>S.done[q.id]?.next&&S.done[q.id].next<=Date.now());
+let C=null,all=0;
+const begin=(id,step=0)=>C={id,step,tk:[],chk:0,hide:0,clue:0,add:mix(Q(id).add.map((_,i)=>i)),got:[],bad:[],pt:[]};
+const name=q=>q.s==='Social'?'Social Science':q.s,words=q=>`<ol class="kw">${q.key.map(k=>`<li>${k}</li>`).join('')}</ol>`;
+let T=null,_=0;
+const steps=k=>`<ol class="st">${['Mark it','Fix it','Write it'].map((t,i)=>`<li class="${i<=k?'on':''}" ${i===k?'aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
+const line=(x,extra='')=>`<div class="ln ${x[1]?'':'zero'} ${extra}"><span></span><span class="t">${x[0]}</span><span class="mk ${x[1]?'':'z'}">${n(x[1])}</span></div>`;
+
+function home(){const d=due(),l=RED.filter(q=>S.f==='All'||q.s===S.f),dn=RED.filter(q=>S.done[q.id]),c=dn.length,mg=dn.reduce((a,q)=>a+S.done[q.id].got,0),mt=dn.reduce((a,q)=>a+q.m,0),few=S.f==='All'&&!all,nx=RED.find(q=>!S.done[q.id])||RED[0];
+ return `<section class="hero"><h1>Today, you are the teacher.</h1><p class="m">Give marks to a student’s answer. You will learn how to get full marks in yours.</p>
+ <div class="sheet" aria-hidden="true">${line(['They bring good rain.',.5])}${line(['Forests are very useful to us.',0])}${line(['They control soil erosion.',.5])}</div>
+ <a class="btn r" href="#q-${nx.id}">${c?'Next answer':'Start marking'}</a></section>
+ ${c?`<div class="pr"><b>You finished ${c} of ${RED.length}.</b> Your marks: ${n(mg)} out of ${mt}<div role="img" aria-label="${c} of ${RED.length} finished"><i style="width:${c/RED.length*100}%"></i></div></div>`:''}
+ ${d.length?`<div class="due row"><span><b>Write again today</b><br><span class="s">${d.length} answer${d.length>1?'s':''} to remember</span></span><a class="btn" href="#w-${d[0].id}">Start</a></div>`:''}
+ <div class="tt"><span><b>10-minute test</b><br><span class="s m">4 small questions. Write in your notebook.</span></span><a class="btn g" href="#test">Start</a></div>
+ <section class="how"><h2>How many points should I write?</h2><div>${[[2,4],[3,6],[4,8]].map(([m,p])=>`<b>${m} marks</b><span class="d" aria-hidden="true">${'<i></i>'.repeat(p)}</span><span>${p} points</span>`).join('')}</div><p class="s m" style="margin-top:12px">This is for most Social Science answers. Each point gets ½ mark. In Science, each part of the question has its own marks. In Maths, each step gets marks, so never skip a step.</p></section>
+ <section><h2 style="font-size:22px">Questions from real papers</h2><div class="fl" role="group" aria-label="Choose subject">${['All','Science','Social','Maths'].map(f=>`<button data-f="${f}" aria-pressed="${S.f===f}">${f}</button>`).join('')}</div>
+ ${(few?l.slice(0,8):l).map(q=>{const r=S.done[q.id];return `<a class="li" href="#q-${q.id}"><strong>${q.q}</strong><span class="a">${name(q)}. Asked in ${q.yr.join(', ')}${q.sim?'. Same type in '+q.sim.join(', '):''}</span><span class="z ${r?'d':''}" aria-label="${r?'You got '+n(r.got)+' out of '+q.m:q.m+' marks'}">${r?n(r.got)+'/'+q.m:q.m+' M'}</span></a>`}).join('')}${few?`<div style="border-top:1px solid var(--line);padding:16px 0"><button class="btn g" data-all>Show all ${RED.length} questions</button></div>`:''}</section>
+ <p class="s m" style="border-top:1px solid var(--line);padding-top:16px">Science and Social Science marks follow the board’s 2025 key answer. Maths step marks are a guide. A teacher can also accept other correct points. The sample answers were written for practice.</p>`}
+
+function mark(){const q=Q(C.id),b=sum(q.ans),ok=q.ans.filter((x,i)=>!!x[1]===C.tk.includes(i)).length;
+ return `${steps(0)}<p class="s m">${name(q)}, ${q.m} marks</p><h1 class="q">${q.q}</h1>
+ ${C.chk?`<div class="tot" role="status"><b>${n(b)} / ${q.m}</b><span>${q.g?'This answer gets about':'The board gives'} ${n(b)} out of ${q.m}.<br>You marked ${ok} of ${q.ans.length} lines correctly.</span></div>`:`<p class="m">Tap the lines that should <b>get marks</b>.</p>`}
+ <div class="sheet">${q.ans.map((x,i)=>{const on=C.tk.includes(i);if(!C.chk)return `<button class="ln" data-l="${i}" aria-pressed="${on}"><span class="k">${on?tick:''}</span><span class="t">${x[0]}</span></button>`;const r=!!x[1]===on;return `<div class="ln ${x[1]?'':'zero'}"><span class="k ${r?'y':'n'}" role="img" aria-label="${r?'You were right':'You were wrong'}">${r?tick:cross}</span><span class="t">${x[0]}</span><span class="mk ${x[1]?'':'z'}">${n(x[1])}</span><span class="w">${x[2]}</span></div>`}).join('')}</div>
+ ${C.chk?`<p style="margin-bottom:14px"><b>Remember:</b> ${q.rule}</p><button class="btn r" data-go="1">Fix this answer</button>`:`<button class="btn r" data-chk>Check my marking</button>`}`}
+
+function fix(){const q=Q(C.id),now=sum(q.ans)+C.got.reduce((a,i)=>a+q.add[i][1],0),full=now===q.m;
+ return `${steps(1)}<h1 class="q">${q.q}</h1><div class="tot ${full?'f':''}" role="status"><b>${n(now)} / ${q.m}</b><span>${full?'<strong>Full marks!</strong> This answer is complete now.':`${n(q.m-now)} mark${q.m-now>1?'s':''} missing. Tap the lines to add.`}</span></div>
+ ${full?'':`<div class="ch">${C.add.filter(i=>!C.got.includes(i)).map(i=>`<button data-a="${i}" ${C.bad.includes(i)?'disabled':''}>${q.add[i][0]}${C.bad.includes(i)?`<span>${q.add[i][2]}</span>`:''}</button>`).join('')}</div>`}
+ <div class="sheet">${q.ans.filter(x=>x[1]).map(x=>line(x)).join('')}${C.got.map(i=>line(q.add[i],'new')).join('')}</div>
+ ${full?`<button class="btn r" data-go="2">Now write it myself</button>`:''}`}
+
+function write(){const q=Q(C.id),g=Math.min(q.m,C.pt.reduce((a,i)=>a+q.pts[i][1],0));
+ if(!C.hide)return `${steps(2)}<h1 class="q">${q.q}</h1><p class="m">${q.s==='Maths'?'Remember these steps.':'Remember these words. Each word is one point.'} Say them two times.</p>${words(q)}<button class="btn r" data-hide>Hide them. I will write</button>`;
+ if(!C.chk)return `${steps(2)}<p class="s m">${q.m} marks</p><h1 class="q">${q.q}</h1><div class="how" style="margin:14px 0"><h2>Take your notebook</h2><p>Write the answer now.<br>${q.rule}</p></div>${C.clue?words(q):''}<div class="row"><button class="btn r" data-chk>I finished writing</button>${C.clue?'':'<button class="btn g" data-clue>Give me a clue</button>'}</div>`;
+ return `${steps(2)}<h1 class="q">${q.q}</h1><p class="m">Look at your notebook. Tap the points you wrote. Your own words are fine.</p><div class="ck">${q.pts.map((p,i)=>{const on=C.pt.includes(i);return `<button data-p="${i}" aria-pressed="${on}"><i>${on?tick:''}</i><span>${p[0]}</span><em>${n(p[1])}</em></button>`}).join('')}</div>
+ <div class="tot ${g===q.m?'f':''}" role="status"><b>${n(g)} / ${q.m}</b><span>${g===q.m?'Full marks! Very good.':g?'Good. Learn the points you missed.':'Tap the points you wrote.'}</span></div><button class="btn r" data-fin>Save my marks</button>`}
+
+function end(){const q=Q(C.id),r=S.done[q.id],nx=RED.find(x=>!S.done[x.id]),d=due();
+ return `<section class="hero"><h1>You got ${n(r.got)} out of ${q.m}</h1><p>${r.got===q.m?'Full marks. You can write this in the exam.':'You missed some points. Read them once now:'}</p></section>
+ ${r.got<q.m?`<div class="sheet">${q.pts.filter((_,i)=>!C.pt.includes(i)).map(x=>line(x)).join('')}</div>`:''}
+ <p class="m" style="margin:14px 0 18px">${r.next?'We will ask you again '+(r.next-day0()<=DAY*1.5?'tomorrow':'on '+new Date(r.next).toLocaleDateString(undefined,{day:'numeric',month:'long'}))+', so you do not forget.':'You have finished all the checks for this answer.'}</p>
+ <div class="row">${d.length?`<a class="btn r" href="#w-${d[0].id}">Next one to remember</a>`:nx?`<a class="btn r" href="#q-${nx.id}">Next answer</a>`:''}<a class="btn g" href="#home">All questions</a></div>`}
+
+/* 10-minute test: 4 questions of 2 or 3 marks, written in the notebook, then ticked one by one */
+function newTest(){const p=mix(RED.filter(q=>q.m<4)),pick=['Science','Social','Maths'].map(s=>p.find(q=>q.s===s));pick.push(p.find(q=>!pick.includes(q)));T={q:pick,end:0,i:-1,pt:pick.map(()=>[]),fin:0}}
+const got=k=>Math.min(T.q[k].m,T.pt[k].reduce((a,i)=>a+T.q[k].pts[i][1],0)),clock=()=>{const s=Math.max(0,Math.ceil((T.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function test(){if(!T)newTest();const tm=T.q.reduce((a,q)=>a+q.m,0);
+ if(T.fin){const g=T.q.reduce((a,_,k)=>a+got(k),0);return `<section class="hero"><h1>You got ${n(g)} out of ${tm}</h1><p>${g===tm?'Full marks. Very good!':'These need more practice:'}</p></section>${T.q.map((q,k)=>got(k)<q.m||g===tm?`<a class="li" href="#q-${q.id}"><strong>${q.q}</strong><span class="a">${name(q)}</span><span class="z ${got(k)===q.m?'d':''}">${n(got(k))}/${q.m}</span></a>`:'').join('')}<div class="row" style="margin-top:18px"><button class="btn r" data-tnew>New test</button><a class="btn g" href="#home">All questions</a></div>`}
+ if(!T.end)return `<section class="hero"><h1>10-minute test</h1><p class="m">You get 4 questions for ${tm} marks. Keep your notebook and pen ready. The time starts when you press Start.</p></section><button class="btn r" style="margin-top:18px" data-tgo>Start</button>`;
+ if(T.i<0)return `<div class="ck2"><span id="tl">Time left</span><b id="ck" role="timer">${clock()}</b></div><ol class="tq">${T.q.map(q=>`<li><div>${q.q}</div><span>${q.m} M</span></li>`).join('')}</ol><button class="btn r" data-tend>I finished. Check marks</button>`;
+ const q=T.q[T.i];return `<p class="s m">Question ${T.i+1} of 4</p><h1 class="q">${q.q}</h1><p class="m">Tap the points you wrote.</p><div class="ck">${q.pts.map((p,i)=>{const on=T.pt[T.i].includes(i);return `<button data-tp="${i}" aria-pressed="${on}"><i>${on?tick:''}</i><span>${p[0]}</span><em>${n(p[1])}</em></button>`}).join('')}</div><div class="tot ${got(T.i)===q.m?'f':''}" role="status"><b>${n(got(T.i))} / ${q.m}</b><span>marks for this answer</span></div><button class="btn r" data-tnext>${T.i<3?'Next':'See my marks'}</button>`}
+setInterval(()=>{const e=document.getElementById('ck');if(e&&T){e.textContent=clock();if(T.end<=Date.now())document.getElementById('tl').textContent='Time is up. Stop writing.'}},500);
+
+function draw(top){if(location.hash==='#test'){C=null;app.innerHTML=test();if(top)scrollTo(0,0);return}if(T&&(T.fin||!T.end))T=null;const m=location.hash.match(/^#([qw])-(\w+)$/);let h;
+ if(m&&Q(m[2])){const k=m[1]+m[2];if(!C||C.k!==k){begin(m[2],m[1]==='w'?2:0);C.k=k}h=[mark,fix,write,end][C.step]()}else{C=null;h=home()}
+ app.innerHTML=h;if(top)scrollTo(0,0)}
+const re=s=>{draw();const e=document.querySelector(s);if(e)e.focus({preventScroll:true})},flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+addEventListener('hashchange',()=>draw(1));
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+ if('hide'in d){C.hide=1;draw(1)}
+ else if('clue'in d){C.clue=1;draw()}
+ else if('all'in d){all=1;draw()}
+ else if('tnew'in d){newTest();draw(1)}
+ else if('tgo'in d){T.end=Date.now()+6e5;draw(1)}
+ else if('tend'in d){T.i=0;draw(1)}
+ else if('tp'in d){T.pt[T.i]=flip(T.pt[T.i],+d.tp);re(`[data-tp="${d.tp}"]`)}
+ else if('tnext'in d){if(T.i<3)T.i++;else T.fin=1;draw(1)}
+ else if('f'in d){S.f=d.f;save();re(`[data-f="${d.f}"]`)}
+ else if('l'in d){C.tk=flip(C.tk,+d.l);re(`[data-l="${d.l}"]`)}
+ else if('chk'in d){C.chk=1;draw(1)}
+ else if('go'in d){C.step=+d.go;C.chk=0;draw(1)}
+ else if('a'in d){const i=+d.a,ok=Q(C.id).add[i][1];ok?C.got.push(i):C.bad.push(i);draw();const x=document.querySelector(ok?'.tot':`[data-a="${i}"]`);if(x)x.scrollIntoView({block:'nearest'})}
+ else if('p'in d){C.pt=flip(C.pt,+d.p);re(`[data-p="${d.p}"]`)}
+ else if('fin'in d){const q=Q(C.id),g=Math.min(q.m,C.pt.reduce((a,i)=>a+q.pts[i][1],0)),o=S.done[q.id],full=g===q.m;let lv=o&&o.next&&o.next<=Date.now()?(full?o.lv+1:0):0;S.done[q.id]={got:g,lv,at:Date.now(),next:lv>=GAP.length?0:day0()+GAP[lv]*DAY};save();C.step=3;draw(1)}});
+draw();
+}
+</script>
+</body>
+</html>

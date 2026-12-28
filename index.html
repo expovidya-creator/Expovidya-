@@ -571,6 +571,15 @@ body.deg .reel .rlink[data-sch]{display:none}
 .mtile .badge{position:absolute;top:8px;right:10px}
 .mlist{padding:4px 16px}.mlist>a,.mlist>.toggle{display:flex;justify-content:space-between;align-items:center;min-height:52px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.mlist>a:last-child{border-bottom:0}
 @media(min-width:600px){.mtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Red Pen card */
+.rpc{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#C8102E;color:#fff;border-radius:22px;padding:18px 20px;text-decoration:none;overflow:hidden;box-shadow:0 12px 26px -14px rgba(200,16,46,.75);min-width:0}
+.rpt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.rpt strong{font:600 24px/1.15 Poppins,sans-serif}.rps{font-size:15px;line-height:1.4}
+.rpn{background:#fff;color:#A60D26;font-size:13px;font-weight:700;border-radius:99px;padding:2px 11px}.rpb{background:#fff;color:#111215;font:600 15px/1 Poppins,sans-serif;border-radius:99px;padding:14px 18px;margin-top:8px}
+.rpc svg{width:132px;flex:none;margin:0 -8px 0 0}.rpc:focus-visible{outline:3px solid #111215;outline-offset:3px}
+.rpk{fill:none;stroke:#C8102E;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:rpk .35s .35s both}.k2{animation-delay:.75s}.k3{animation-delay:1.15s}.rpm{transform-box:fill-box;transform-origin:center;animation:rpm .35s 1.6s both}
+@keyframes rpk{from{stroke-dashoffset:1;opacity:0}}@keyframes rpm{from{transform:scale(1.7);opacity:0}}
+@media(max-width:360px){.rpc svg{width:104px}}@media(min-width:901px){.rpc{padding:20px 28px}.rpc svg{width:138px;margin-right:6px}}
+@media(prefers-reduced-motion:reduce){.rpk,.rpm{animation:none}}
 </style>
 <link rel="stylesheet" href="exo.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -606,7 +615,7 @@ async function googleGo(b){if(!GOOGLE_ON){try{const j=await (await fetch(SB_URL+
  if(b)b.disabled=true;wantPick();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE(),queryParams:{prompt:'select_account'}}});if(error){if(b)b.disabled=false;toast(niceErr(error))}}
 const sb=(/(\.github\.io|expovidya\.com)$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(sb)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{GOOGLE_ON=!!j?.external?.google}).catch(()=>{});
-const LOCAL_ONLY=['user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','snd','msnd','rem-s'];
+const LOCAL_ONLY=['exoh','user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','snd','msnd','rem-s'];
 const SITE=()=>location.origin+location.pathname;
 let sbUid=null,pT=null;const pend={};
 function cloudPush(k,v){if(!sb||!sbUid||LOCAL_ONLY.includes(k))return;pend[k]=v;clearTimeout(pT);pT=setTimeout(cloudFlush,700)}
@@ -617,8 +626,10 @@ function sbToUser(u){const m=u.user_metadata||{};return{name:m.name||m.full_name
 async function cloudLoad(u){
  const owner=(()=>{try{return JSON.parse(localStorage.getItem('ev-owner'))}catch(_){return null}})();
  if(owner&&owner!==u.id)wipeLocal();
+ const rp=()=>{try{return JSON.parse(localStorage.getItem('ev-redpen'))}catch(_){return null}},rpL=rp(); // Red Pen saves on its own page, so keep the newer copy
  const {data,error}=await sb.from('user_data').select('key,value');if(error)throw error;
- if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}})}
+ if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}});
+  if(rpL&&(rpL.t||0)>((rp()||{}).t||0)){try{localStorage.setItem('ev-redpen',JSON.stringify(rpL))}catch(_){}setTimeout(()=>cloudPush('redpen',rpL),2500)}}
  else{sbUid=u.id;Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>{const key=k.slice(3);if(!LOCAL_ONLY.includes(key)){try{pend[key]=JSON.parse(localStorage.getItem(k))}catch(_){}}});await cloudFlush()}
  localStorage.setItem('ev-owner',JSON.stringify(u.id));
 }
@@ -1017,6 +1028,7 @@ function home(){
  <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div>
  <div class="mob">${hCount()}</div></div>
  <a href="#help" class="mob card mrow"><span class="mric">${ic('help',20)}</span><span style="flex:1"><strong style="display:block">Ask a doubt</strong><span class="small muted">Stuck on something? Ask a teacher</span></span><span class="muted" aria-hidden="true">›</span></a>
+ ${redCard()}
  ${learnCard()}
  ${instCard()}
  <div class="grid g2">
@@ -1368,12 +1380,16 @@ function initKan(){
  const R=[1,1.25,1.5,.75];let ri=0;sp.addEventListener('click',()=>{ri=(ri+1)%R.length;a.playbackRate=R[ri];sp.textContent=R[ri]+'×'});
  sk.addEventListener('input',()=>{seeking=true;cur.textContent=kFmt(sk.value)});sk.addEventListener('change',()=>{a.currentTime=+sk.value;seeking=false});
 }
+/* Red Pen: highlighted card on Home and Previous papers */
+function redCard(){return `<a href="red-pen.html?app=1" class="rpc"><span class="rpt"><span class="rpn">New</span><strong>Red Pen</strong><span class="rps">Be the teacher. Learn how to get full marks.</span><span class="rpb">Start marking ›</span></span>
+ <svg viewBox="8 0 134 140" aria-hidden="true"><g transform="rotate(7 75 65)"><rect x="22" y="8" width="108" height="122" rx="5" fill="#fff"/><path d="M42 8v122" stroke="#F0A3AD" stroke-width="2"/><path d="M22 38h108M22 62h108M22 86h108M22 110h108" stroke="#C9DDF0" stroke-width="1.5"/><path d="M50 31q8-7 15 0t15 0 9-1M50 55q7-7 13 0t13 0 13 0M50 79q8-7 15 0t11-1" fill="none" stroke="#1B3A8C" stroke-width="2.6" stroke-linecap="round"/><path class="rpk" d="M100 30l5 6 11-13" pathLength="1"/><path class="rpk k2" d="M100 54l5 6 11-13" pathLength="1"/><path class="rpk k3" d="M100 78l5 6 11-13" pathLength="1"/><g class="rpm"><circle cx="106" cy="107" r="17" fill="#fff" stroke="#C8102E" stroke-width="3"/><text x="106" y="112.5" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="15" fill="#C8102E">3/3</text></g></g></svg></a>`}
 function papers(){
  const pb='min-height:40px;padding:0 12px;font-size:13px';
  const years=[...new Set(PAPERS.map(p=>p.y))];
  const row=p=>`<div class="li" style="background:var(--card)"><span style="min-width:0;display:flex;gap:10px;align-items:flex-start"><span class="dotc" style="background:${SCOL(p.k)};flex:none;margin-top:6px"></span><span style="min-width:0"><strong>${esc(p.s)}</strong><span class="tiny muted" style="display:block">Code ${p.c} · ${p.d} · ${p.m} marks</span></span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="#read-paper-${p.f}" style="${pb}">Open</a>${saveBtn('paper-'+p.f,'Save','b-ghost',true)}</span></div>`;
  const isOpen=(k,def)=>k in PAPOPEN?PAPOPEN[k]:def;
  return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board · SSLC</span><h1>Previous year papers</h1></div></div>
+ ${redCard()}
  <section class="card"><p class="muted small" style="margin-bottom:14px">Real KSEAB board question papers, arranged year by year. Tap a year to open it, then tap Exam 1 (March/April) or Exam 2 (May). Save a paper to find it in Profile → Saved. Step-by-step solutions are coming soon.</p>
  ${years.map((y,yi)=>{const yp=PAPERS.filter(p=>p.y===y),exs=[...new Set(yp.map(p=>p.e))];return `<details class="pyr" data-pk="y${y}"${isOpen('y'+y,false)?' open':''}><summary><span class="pyr-t">SSLC ${y}</span><span class="pyr-n">${yp.length} paper${yp.length>1?'s':''}</span><span class="pyr-c" aria-hidden="true"></span></summary><div class="pyr-b">
  ${exs.map(e=>{const ep=yp.filter(p=>p.e===e);return `<details class="pex" data-pk="y${y}e${e}"${isOpen('y'+y+'e'+e,false)?' open':''}><summary><span><strong>Exam ${e}</strong> <span class="muted">· ${PAPER_EXAM[e]||''} ${y}</span></span><span class="pyr-n">${ep.length}</span><span class="pyr-c" aria-hidden="true"></span></summary><div class="list">${ep.map(row).join('')}</div></details>`}).join('')}
@@ -2473,7 +2489,7 @@ function watch(id){const v=vidInfo(id),from=render.prev&&/^chat-/.test(render.pr
   <div class="row" style="margin-top:12px">${v.yt?`<a class="btn b-ghost" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<a class="btn b-ghost" href="#${v.reel.k}-notes" data-sch="${v.reel.k}:${v.reel.ch}">Open chapter: ${esc(SUB[v.reel.k].chapters[v.reel.ch])}</a>`}<a class="btn b-navy" href="#mini">More in Mini</a></div>
  </section>`)}
 /* ---------- Router ---------- */
-const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more','exo'];
+const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more','exo','exo-history'];
 /* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
 (function(){
  let sx=0,sy=0,dx=0,t0=0,on=false,eng=false,pg=null,href=null,ind=null;
@@ -2512,7 +2528,7 @@ function render(){
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
- if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
+ if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
  const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social|english)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
  const inApp=needAuth||h==='pick'||h==='project';
  if(inApp&&!st.user){history.replaceState(null,'','#signin');h='signin'}
@@ -2537,13 +2553,13 @@ function render(){
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(/^watch-/.test(h))html=watch(h.slice(6));
- else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more,exo:exoPage}[h]();
+ else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more,exo:exoPage,'exo-history':exoHistory}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
  stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;
  initShelf();initReels();loadEvn();initKan();initPdf();
  if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
- document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h==='exo'?'EXO':h.replace('-',' ')));
+ document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h==='exo'?'EXO':h==='exo-history'?'EXO history':h.replace('-',' ')));
  if(scrollTop&&!render.keep)window.scrollTo(0,0);
  render.keep=false;
  if(!scrollTop)document.getElementById(h)?.scrollIntoView();
@@ -2894,35 +2910,75 @@ const EXO_SAFE=`<strong>I'm sorry this is happening. It is not your fault.</stro
 const exoStress=()=>`<strong>That sounds hard. Many students feel this before exams.</strong><p>Put the book down for five minutes, drink some water and breathe slowly. Then do one small thing, like one page or one question.</p><p>Tell someone at home or a teacher how you feel. If it stays heavy, Tele-MANAS (14416) is a free helpline where you can talk to someone.</p><div class="xchips">${exoAskB('What should I study today?','Give me one small step')}</div>`;
 
 /* Order matters: safety first, then codes, then what the student wants. */
-async function exoAnswer(q,only){
+async function exoAnswer(q,only,quiet){
  if(only){await hixLoad();const[k,ch]=only.split('|'),L=HIX[k].filter(e=>e.ch===+ch);L._idf=HIX[k]._idf;L._avg=HIX[k]._avg;HIX.one=L;const r=hixSearch('one',q);delete HIX.one;return r.length?{r,near:1}:{h:`<p>I couldn't find a clear answer to this in the chapter notes. Please read the chapter or ask your teacher.</p>${exoGo(k+(k==='maths'?'-notes':'-summary'),'Open the chapter',k+':'+(ch-1))}`}}
  if(EXO_RX.danger.test(q))return{h:EXO_CARE};
  if(EXO_RX.abuse.test(q))return{h:EXO_SAFE};
  const c=exoCodeIn(q);if(c)return{h:await exoCode(c)};
  if(EXO_RX.hello.test(q))return{h:/thank|^\s*ok/i.test(q)?'<p>Happy to help. Ask me anything from your subjects.</p>':EXO_HELP};
  if(/[\u0C80-\u0CFF]/.test(q)&&!/[a-z]{3}/i.test(q))return{h:'<p class="kn">ಸದ್ಯಕ್ಕೆ ನನಗೆ ಇಂಗ್ಲಿಷ್ ಪ್ರಶ್ನೆಗಳು ಮಾತ್ರ ಅರ್ಥವಾಗುತ್ತವೆ.</p><p>For now I understand questions in English only.</p>'};
- if(EXO_RX.score.test(q)&&!/improve|increase|boost/i.test(q))return{h:exoScoreHtml()};
- if(EXO_RX.imp.test(q)){await Promise.all([hixLoad(),exoImp()]);return{h:exoImpHtml(exoTopic(q))}}
+ if(EXO_RX.score.test(q)&&!/improve|increase|boost/i.test(q))return{h:exoScoreHtml(),keep:1,tag:'My score'};
+ if(EXO_RX.imp.test(q)){await Promise.all([hixLoad(),exoImp()]);const t=exoTopic(q);return{h:exoImpHtml(t),tag:t&&t.k||'Exam questions'}}
  if(EXO_RX.stress.test(q))return{h:exoStress()};
- if(EXO_RX.steps.test(q))return{h:exoStepsHtml(exoData(),'Your next 3 steps')};
- if(EXO_RX.tips.test(q))return{h:exoTipsHtml(q)};
+ if(EXO_RX.steps.test(q))return{h:exoStepsHtml(exoData(),'Your next 3 steps'),keep:1,tag:'Next steps'};
+ if(EXO_RX.tips.test(q))return{h:exoTipsHtml(q),keep:1,tag:'Study tips'};
  if(/^\s*(who|what)('?s| is| are)\b.*\b(now|right now|currently|latest|these days)\b/i.test(q))return{h:"<p>I don't know today's news. My answers come from your Class 10 notes, so please check a newspaper or ask your teacher.</p>"};
- await hixLoad();const k=exoSubj(q),r=exoFind(q,k);if(r.length){logAct('doubt','Asked EXO a '+SUB[r[0].e.s].name+' question');return{r}}
+ await hixLoad();const k=exoSubj(q),r=exoFind(q,k);if(r.length){if(!quiet)logAct('doubt','Asked EXO a '+SUB[r[0].e.s].name+' question');return{r}}
  return{h:`<strong>I couldn't find this in ExpoVidya notes.</strong><p>Try the main word from the topic, like “refraction” or “Non-cooperation movement”. I only answer from your Class 10 notes.</p><div class="xchips">${exoAskB('Important questions','Important questions')}${exoAskB('What can you do','What can you do?')}</div>`}}
-function exoAsk(q,only){q=q.trim().slice(0,400);if(!q)return;const x={q,wait:true};st.exo.push(x);if(st.exo.length>30)st.exo.shift();exoPaint();
- exoAnswer(q,only).then(a=>Object.assign(x,a)).catch(()=>{x.h="<p>I couldn't open that right now. Check your internet and try again.</p>"}).finally(()=>{x.wait=false;exoPaint()})}
-const exoMsg=x=>x.r?hqaHtml({k:x.r[0].e.s,q:x.q,r:x.r})+(x.near?'<p class="tiny muted" style="margin:0">This is the closest part of the chapter notes. It may not be the full answer.</p>':''):`<div class="hmsg me">${exoCodeIn(x.q)?'Question code':esc(x.q)}</div><div class="hmsg bot">${x.wait?'Looking…':x.h}</div>`;
+function exoAsk(q,only){q=q.trim().slice(0,400);if(!q)return;const x={q,only,at:Date.now(),wait:true};st.exo.push(x);if(st.exo.length>30)st.exo.shift();exoPaint();
+ exoAnswer(q,only).then(a=>{Object.assign(x,a);exoSave(x)}).catch(()=>{x.h="<p>I couldn't open that right now. Check your internet and try again.</p>"}).finally(()=>{x.wait=false;exoPaint()})}
+const exoMsg=x=>x.r?hqaHtml({k:x.r[0].e.s,q:x.q,r:x.r})+(x.near?'<p class="tiny muted" style="margin:0">This is the closest part of the chapter notes. It may not be the full answer.</p>':''):`<div class="hmsg me">${exoCodeIn(x.q)?'Question code':esc(x.q)}</div><div class="hmsg bot">${x.wait?'Looking…':x.h}${x.old?`<p class="tiny muted">Answer from ${exoDay(x.old)}, ${exoTime(x.old)}. Ask again for today's.</p>`:''}</div>`;
 function exoPaint(){const t=document.getElementById('xthread');if(!t)return;t.innerHTML=st.exo.map(exoMsg).join('');const me=t.querySelectorAll('.hmsg.me'),l=me[me.length-1];
  if(l)window.scrollTo({top:l.getBoundingClientRect().top+scrollY-84,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+
+/* ---------- History: kept on this device only (key ev-exoh is in LOCAL_ONLY), cleared on log out ----------
+   [{id, at, items:[{q, only, at, tag, h?}]}], newest first. h is kept only for answers that change with time (score, next steps, tips);
+   other answers are read again from the notes. Messages about self-harm, abuse or stress, greetings and codes are never saved. */
+const EXO_KEEP={chats:60,items:30};
+const exoLog=()=>{const l=store.get('exoh',[]);return Array.isArray(l)?l:[]};
+const exoPrivate=q=>EXO_RX.danger.test(q)||EXO_RX.abuse.test(q)||EXO_RX.stress.test(q)||EXO_RX.hello.test(q)||!!exoCodeIn(q);
+function exoSave(x){if(exoPrivate(x.q)||!st.user)return;const L=exoLog();if(!st.exoId)st.exoId='c'+x.at.toString(36)+Math.random().toString(36).slice(2,6);
+ let c=L.find(y=>y.id===st.exoId);if(!c){c={id:st.exoId,items:[]};L.push(c)}
+ c.at=Date.now();c.items.push({q:x.q,...(x.only?{only:x.only}:{}),at:x.at,tag:x.r?x.r[0].e.s:x.tag||exoSubj(x.q)||'',...(x.keep?{h:x.h}:{})});c.items=c.items.slice(-EXO_KEEP.items);
+ store.set('exoh',L.sort((a,b)=>b.at-a.at).slice(0,EXO_KEEP.chats))}
+function exoNew(){st.exo=[];st.exoId=null}
+async function exoOpen(id){const c=exoLog().find(x=>x.id===id);if(!c)return;st.exoId=id;const L=st.exo=c.items.map(i=>({q:i.q,only:i.only,at:i.at,...(i.h?{h:i.h,old:i.at}:{wait:true})}));location.hash='exo';
+ for(const x of L.filter(x=>x.wait)){try{Object.assign(x,await exoAnswer(x.q,x.only,true))}catch(_){x.h="<p>I couldn't open this answer right now. Check your internet and try again.</p>"}x.wait=false}
+ if(st.exo===L||st.exoId===id)exoPaint()}
+const exoTime=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+const exoDay=t=>{const d=Math.round((dayKey(Date.now())-dayKey(t))/DAY);return d===0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+/* Icon from the owner's design: yellow, purple and black layers with a clock. */
+const exoHistBtn=()=>`<a class="xhist" href="#exo-history" aria-label="EXO history"><svg viewBox="0 0 424 424" aria-hidden="true"><defs><clipPath id="xhc"><rect width="424" height="424" rx="122"/></clipPath></defs><g clip-path="url(#xhc)"><path fill="#FBE7A1" d="M0 0h424v424H0z"/><path fill="#9B82F6" d="M0 132C0 84 38 50 82 54l274 27c40 4 68 36 68 76v267H0z"/><path fill="#000" d="M0 238c0-40 30-66 68-70l274-26c44-4 82 28 82 74v208H0z"/></g><g transform="translate(-2 -52)" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M167 292a50 50 0 1 1 5 38"/><path d="m148 279 19 17 19-15"/><path d="M214 277v28l17 14"/></g></svg><span>History</span></a>`;
+const exoPill=t=>t?`<span class="xpill" style="--c:${SUB[t]?SUB[t].hex:'#6B4FD8'}">${esc(SUB[t]?SUB[t].name:t)}</span>`:'';
+function exoRow(c){const n=c.items.length,ask=st.exoDel===c.id,cur=c.id===st.exoId,show=c.items.slice(-3).reverse(),when=`${exoDay(c.at)}, ${exoTime(c.at)}`;
+ return `<li class="xc${cur?' cur':''}"><div class="xn"><i class="xdot"></i><button type="button" class="xopen" data-exoopenc="${esc(c.id)}"><strong>${esc(when)}</strong><small>${cur?'Open now · ':''}${n} question${n>1?'s':''}</small></button>
+ ${ask?'':`<button type="button" class="xdel" data-exodel="${esc(c.id)}" aria-label="Delete chat from ${esc(when)}">${ic('trash',20)}</button>`}</div>
+ ${ask?`<div class="xsure" role="alert"><span>Delete this chat?</span><button type="button" class="btn b-navy" data-exodelyes="${esc(c.id)}">Delete</button><button type="button" class="btn b-ghost" data-exodelno>Keep</button></div>`:''}
+ <div class="xbr" style="--c:${SUB[show[0].tag]?SUB[show[0].tag].hex:'#6B4FD8'}"><svg class="xb1" viewBox="0 0 20 22" aria-hidden="true"><path d="M1 0c0 14 18 8 18 22"/></svg><i class="xbl"></i><svg class="xb2" viewBox="0 0 20 22" aria-hidden="true"><path d="M19 0c0 14-18 8-18 22"/></svg>
+ ${show.map(i=>`<button type="button" class="xqr" data-exoopenc="${esc(c.id)}" style="--c:${SUB[i.tag]?SUB[i.tag].hex:'#6B4FD8'}"><i class="xsd"></i><span>${esc(i.q)}</span>${exoPill(i.tag)}</button>`).join('')}${n>3?`<small class="xmore">and ${n-3} more</small>`:''}</div></li>`}
+function exoHistory(){const L=exoLog(),old=dayKey(Date.now())-6*DAY,A=L.filter(c=>c.at>=old||c.id===st.exoId),B=L.filter(c=>!A.includes(c));
+ const body=L.length?`<ol class="xtl"><li class="xc xnew"><div class="xn"><i class="xdot"></i><button type="button" class="xopen" data-exonew><strong>New chat</strong><small>Ask EXO something new</small></button></div></li>
+ ${A.map(exoRow).join('')}${B.length?`<li class="xc xold"><div class="xn"><i class="xdot">${B.length}</i><button type="button" class="xopen" data-exoold aria-expanded="${!!st.exoOld}"><strong>Older chats</strong><small>${st.exoOld?'Tap to hide':'Tap to show'}</small></button></div></li>${st.exoOld?B.map(exoRow).join(''):''}`:''}<li class="xc xend"><div class="xn"><span>Start of your history</span></div></li></ol>
+ ${st.exoDel==='all'?`<div class="xsure all" role="alert"><span>Delete all ${L.length} chat${L.length>1?'s':''}? You can't undo this.</span><button type="button" class="btn b-navy" data-exodelyes="all">Delete all</button><button type="button" class="btn b-ghost" data-exodelno>Keep</button></div>`:`<button type="button" class="btn b-ghost xall" data-exodel="all">${ic('trash',18)} Delete all history</button>`}`
+ :`<div class="card xempty"><strong>No history yet</strong><p class="muted">Questions you ask EXO will show here.</p><button type="button" class="btn b-navy" data-exonew>Ask EXO</button></div>`;
+ return shell('exo',`${backLink('exo','Back to EXO')}<header class="xhead"><div><h1>History</h1><p>Your chats with EXO</p></div></header>${body}
+ <p class="tiny muted xnote">Saved only on this device, and cleared when you log out. EXO never saves messages about stress, safety or feelings.</p>`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-exoopenc],[data-exodel],[data-exodelyes],[data-exodelno],[data-exonew],[data-exoold]');if(!t)return;const d=t.dataset,again=(f)=>{const y=scrollY;render();window.scrollTo(0,y);if(f)document.querySelector(f)?.focus({preventScroll:true})};
+ if(d.exoopenc)exoOpen(d.exoopenc);
+ else if(d.exonew!==undefined){exoNew();location.hash='exo'}
+ else if(d.exoold!==undefined){st.exoOld=!st.exoOld;again('[data-exoold]')}
+ else if(d.exodel){st.exoDel=d.exodel;again('[data-exodelno]')}
+ else if(d.exodelno!==undefined){st.exoDel=null;again()}
+ else if(d.exodelyes){const id=d.exodelyes;store.set('exoh',id==='all'?[]:exoLog().filter(c=>c.id!==id));if(id==='all'||id===st.exoId)exoNew();st.exoDel=null;again();toast(id==='all'?'All history deleted.':'Chat deleted.')}});
 
 /* ---------- Page, floating button and profile card ---------- */
 const exoMark=(s=34)=>`<span class="xmark" aria-hidden="true">${logo(true,s,false)}</span>`;
 function exoPage(){
- return shell('exo',`${backLink(st.exoFrom||'home','Back')}<header class="xhead">${exoMark(46)}<div><h1>EXO</h1><p>Your study helper</p></div></header>
+ return shell('exo',`${backLink(st.exoFrom||'home','Back')}<header class="xhead">${exoMark(46)}<div><h1>EXO</h1><p>Your study helper</p></div>${exoHistBtn()}</header>
  <div class="xchips" role="group" aria-label="Quick questions">${['How am I studying?','What should I study today?','Important questions','Study tips'].map(q=>exoAskB(q)).join('')}</div>
  <div class="hthread xthread" id="xthread" aria-live="polite">${st.exo.map(exoMsg).join('')||`<div class="hmsg bot">${EXO_HELP}</div>`}</div>
  <form id="xf" class="xask" novalidate><input class="in" id="xq" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="${EXO_CODES?'Ask a doubt or type a code':'Ask a doubt'}" aria-label="Ask EXO"><button class="btn b-navy" aria-label="Send">${ic('send',20)}</button></form>
- <p class="tiny muted xnote">EXO answers from ExpoVidya notes. Check with your textbook or teacher. Your chat is not saved.</p>`)}
+ <p class="tiny muted xnote">EXO answers from ExpoVidya notes. Check with your textbook or teacher. History stays only on this device.</p>`)}
 const EXO_ON=/^(home|subjects|science|maths|social|english|kannada|papers|profile|profile-(goals|saved|friends|account))$/;
 const exoFab=()=>{const h=location.hash.slice(1)||'home';return !DEG()&&EXO_ON.test(h)?`<a href="#exo" class="xfab" data-exofrom="${h}" aria-label="Ask EXO, your study helper">${exoMark(32)}<span>Ask EXO</span></a>`:''};
 function exoCard(){if(DEG())return'';const R=exoData().R;
