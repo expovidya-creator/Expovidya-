@@ -2805,8 +2805,8 @@ function exoSteps(D){
 /* ---------- Reading the question ---------- */
 const EXO_SUBJ=[['science',/\b(science|physics|chemistry|biology)\b/i],['maths',/\b(maths?|mathematics)\b/i],['social',/\b(social( science| studies)?|history|geography|civics|economics|sociology)\b/i],['english',/\benglish\b/i]];
 const exoSubj=q=>(EXO_SUBJ.find(x=>x[1].test(q))||[null])[0];
-/* A code has a dash and a number (SCI-CH1), or follows the word "code". */
-function exoCodeIn(q){const t=q.trim(),m=t.match(/^code[\s:]+([a-z0-9-]{4,24})$/i)||t.match(/^([a-z]{2,}[a-z0-9]*(?:-[a-z0-9]+)+)$/i);return m&&(/^code/i.test(t)||/\d/.test(m[1]))?m[1].toUpperCase():null}
+/* A code is two letters and two numbers, or has a dash and a number, or follows the word "code". The code itself is never shown back on screen. */
+function exoCodeIn(q){const t=q.trim(),m=t.match(/^code[\s:]+([a-z0-9-]{4,24})$/i)||t.match(/^((?!ch)[a-z]{2}\d{2})$/i)||t.match(/^([a-z]{2,}[a-z0-9]*(?:-[a-z0-9]+)+)$/i);return m&&(/^code/i.test(t)||/\d/.test(m[1]))?m[1].toUpperCase():null}
 const EXO_RX={
  danger:/\b(kill(ing)? myself|suicid\w*|end (my|this) life|want to die|wanna die|hurt(ing)? myself|harm(ing)? myself|self.?harm|cut(ting)? myself|(don.?t|do not) want to live|no reason to live|better off dead)\b/i,
  abuse:/\b((beats?|hits?|beating|hitting|hurts?|hurting|abus\w+|touch(es|ed|ing)?|harass\w*|bully\w*|bullies|threaten\w*|blackmail\w*) me|being (bullied|abused|harassed))\b/i,
@@ -2884,8 +2884,8 @@ async function exoCode(c){
  const{data,error}=await sb.rpc('exo_open_code',{p_code:c});
  if(error){const m=String(error.message||'');if(/too_many/.test(m))return `<strong>Too many wrong codes.</strong><p>Please wait an hour and try again.</p>`;
   if(error.code==='PGRST202'||/could not find the function/i.test(m))return `<strong>Question codes are not switched on yet.</strong><p>They are coming soon. You can still ask me for important questions by chapter.</p>`;throw error}
- if(!data||!data.questions?.length)return `<strong>I don't know the code ${esc(c)}.</strong><p>Check the spelling with the person who gave it to you. It may also have ended.</p>`;
- return `<strong>${esc(data.title||c)}</strong><p class="small muted">Code ${esc(c)} · ${data.questions.length} question${data.questions.length>1?'s':''}</p><div class="xq">${data.questions.map(x=>exoQ(x.q,x.a,x.m)).join('')}</div>`}
+ if(!data||!data.questions?.length)return `<strong>I don't know that code.</strong><p>Check the spelling with the person who gave it to you. It may also have ended.</p>`;
+ return `<strong>${esc(data.title||'Your questions')}</strong><p class="small muted">${data.questions.length} question${data.questions.length>1?'s':''}</p><div class="xq">${data.questions.map(x=>exoQ(x.q,x.a,x.m)).join('')}</div>`}
 /* Hints about question codes stay hidden until the owner adds codes: then set this to true. Typing a code works either way. */
 const EXO_CODES=false;
 const EXO_HELP=`<strong>Hi, I'm EXO, your study helper.</strong><p>You can ask me:</p><ul><li>a doubt, like “Why is the small intestine long?”</li><li>“How am I studying?” for your EXO Score</li><li>“What should I study today?”</li><li>“Important questions on electricity”</li>${EXO_CODES?'<li>or type a question code</li>':''}</ul>`;
@@ -2911,7 +2911,7 @@ async function exoAnswer(q,only){
  return{h:`<strong>I couldn't find this in ExpoVidya notes.</strong><p>Try the main word from the topic, like “refraction” or “Non-cooperation movement”. I only answer from your Class 10 notes.</p><div class="xchips">${exoAskB('Important questions','Important questions')}${exoAskB('What can you do','What can you do?')}</div>`}}
 function exoAsk(q,only){q=q.trim().slice(0,400);if(!q)return;const x={q,wait:true};st.exo.push(x);if(st.exo.length>30)st.exo.shift();exoPaint();
  exoAnswer(q,only).then(a=>Object.assign(x,a)).catch(()=>{x.h="<p>I couldn't open that right now. Check your internet and try again.</p>"}).finally(()=>{x.wait=false;exoPaint()})}
-const exoMsg=x=>x.r?hqaHtml({k:x.r[0].e.s,q:x.q,r:x.r})+(x.near?'<p class="tiny muted" style="margin:0">This is the closest part of the chapter notes. It may not be the full answer.</p>':''):`<div class="hmsg me">${esc(x.q)}</div><div class="hmsg bot">${x.wait?'Looking…':x.h}</div>`;
+const exoMsg=x=>x.r?hqaHtml({k:x.r[0].e.s,q:x.q,r:x.r})+(x.near?'<p class="tiny muted" style="margin:0">This is the closest part of the chapter notes. It may not be the full answer.</p>':''):`<div class="hmsg me">${exoCodeIn(x.q)?'Question code':esc(x.q)}</div><div class="hmsg bot">${x.wait?'Looking…':x.h}</div>`;
 function exoPaint(){const t=document.getElementById('xthread');if(!t)return;t.innerHTML=st.exo.map(exoMsg).join('');const me=t.querySelectorAll('.hmsg.me'),l=me[me.length-1];
  if(l)window.scrollTo({top:l.getBoundingClientRect().top+scrollY-84,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
