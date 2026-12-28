@@ -571,6 +571,15 @@ body.deg .reel .rlink[data-sch]{display:none}
 .mtile .badge{position:absolute;top:8px;right:10px}
 .mlist{padding:4px 16px}.mlist>a,.mlist>.toggle{display:flex;justify-content:space-between;align-items:center;min-height:52px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.mlist>a:last-child{border-bottom:0}
 @media(min-width:600px){.mtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Red Pen card */
+.rpc{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#C8102E;color:#fff;border-radius:22px;padding:18px 20px;text-decoration:none;overflow:hidden;box-shadow:0 12px 26px -14px rgba(200,16,46,.75);min-width:0}
+.rpt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.rpt strong{font:600 24px/1.15 Poppins,sans-serif}.rps{font-size:15px;line-height:1.4}
+.rpn{background:#fff;color:#A60D26;font-size:13px;font-weight:700;border-radius:99px;padding:2px 11px}.rpb{background:#fff;color:#111215;font:600 15px/1 Poppins,sans-serif;border-radius:99px;padding:14px 18px;margin-top:8px}
+.rpc svg{width:132px;flex:none;margin:0 -8px 0 0}.rpc:focus-visible{outline:3px solid #111215;outline-offset:3px}
+.rpk{fill:none;stroke:#C8102E;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:rpk .35s .35s both}.k2{animation-delay:.75s}.k3{animation-delay:1.15s}.rpm{transform-box:fill-box;transform-origin:center;animation:rpm .35s 1.6s both}
+@keyframes rpk{from{stroke-dashoffset:1;opacity:0}}@keyframes rpm{from{transform:scale(1.7);opacity:0}}
+@media(max-width:360px){.rpc svg{width:104px}}@media(min-width:901px){.rpc{padding:20px 28px}.rpc svg{width:138px;margin-right:6px}}
+@media(prefers-reduced-motion:reduce){.rpk,.rpm{animation:none}}
 </style>
 <link rel="stylesheet" href="exo.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -617,8 +626,10 @@ function sbToUser(u){const m=u.user_metadata||{};return{name:m.name||m.full_name
 async function cloudLoad(u){
  const owner=(()=>{try{return JSON.parse(localStorage.getItem('ev-owner'))}catch(_){return null}})();
  if(owner&&owner!==u.id)wipeLocal();
+ const rp=()=>{try{return JSON.parse(localStorage.getItem('ev-redpen'))}catch(_){return null}},rpL=rp(); // Red Pen saves on its own page, so keep the newer copy
  const {data,error}=await sb.from('user_data').select('key,value');if(error)throw error;
- if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}})}
+ if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}});
+  if(rpL&&(rpL.t||0)>((rp()||{}).t||0)){try{localStorage.setItem('ev-redpen',JSON.stringify(rpL))}catch(_){}setTimeout(()=>cloudPush('redpen',rpL),2500)}}
  else{sbUid=u.id;Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>{const key=k.slice(3);if(!LOCAL_ONLY.includes(key)){try{pend[key]=JSON.parse(localStorage.getItem(k))}catch(_){}}});await cloudFlush()}
  localStorage.setItem('ev-owner',JSON.stringify(u.id));
 }
@@ -1017,6 +1028,7 @@ function home(){
  <div class="row desk"><a class="btn b-ghost" href="#help">Ask a doubt</a><a class="btn b-navy" href="#subjects">Open subjects</a></div>
  <div class="mob">${hCount()}</div></div>
  <a href="#help" class="mob card mrow"><span class="mric">${ic('help',20)}</span><span style="flex:1"><strong style="display:block">Ask a doubt</strong><span class="small muted">Stuck on something? Ask a teacher</span></span><span class="muted" aria-hidden="true">›</span></a>
+ ${redCard()}
  ${learnCard()}
  ${instCard()}
  <div class="grid g2">
@@ -1368,12 +1380,16 @@ function initKan(){
  const R=[1,1.25,1.5,.75];let ri=0;sp.addEventListener('click',()=>{ri=(ri+1)%R.length;a.playbackRate=R[ri];sp.textContent=R[ri]+'×'});
  sk.addEventListener('input',()=>{seeking=true;cur.textContent=kFmt(sk.value)});sk.addEventListener('change',()=>{a.currentTime=+sk.value;seeking=false});
 }
+/* Red Pen: highlighted card on Home and Previous papers */
+function redCard(){return `<a href="red-pen.html?app=1" class="rpc"><span class="rpt"><span class="rpn">New</span><strong>Red Pen</strong><span class="rps">Be the teacher. Learn how to get full marks.</span><span class="rpb">Start marking ›</span></span>
+ <svg viewBox="8 0 134 140" aria-hidden="true"><g transform="rotate(7 75 65)"><rect x="22" y="8" width="108" height="122" rx="5" fill="#fff"/><path d="M42 8v122" stroke="#F0A3AD" stroke-width="2"/><path d="M22 38h108M22 62h108M22 86h108M22 110h108" stroke="#C9DDF0" stroke-width="1.5"/><path d="M50 31q8-7 15 0t15 0 9-1M50 55q7-7 13 0t13 0 13 0M50 79q8-7 15 0t11-1" fill="none" stroke="#1B3A8C" stroke-width="2.6" stroke-linecap="round"/><path class="rpk" d="M100 30l5 6 11-13" pathLength="1"/><path class="rpk k2" d="M100 54l5 6 11-13" pathLength="1"/><path class="rpk k3" d="M100 78l5 6 11-13" pathLength="1"/><g class="rpm"><circle cx="106" cy="107" r="17" fill="#fff" stroke="#C8102E" stroke-width="3"/><text x="106" y="112.5" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="15" fill="#C8102E">3/3</text></g></g></svg></a>`}
 function papers(){
  const pb='min-height:40px;padding:0 12px;font-size:13px';
  const years=[...new Set(PAPERS.map(p=>p.y))];
  const row=p=>`<div class="li" style="background:var(--card)"><span style="min-width:0;display:flex;gap:10px;align-items:flex-start"><span class="dotc" style="background:${SCOL(p.k)};flex:none;margin-top:6px"></span><span style="min-width:0"><strong>${esc(p.s)}</strong><span class="tiny muted" style="display:block">Code ${p.c} · ${p.d} · ${p.m} marks</span></span></span><span class="row" style="gap:6px;flex:none"><a class="btn b-navy" href="#read-paper-${p.f}" style="${pb}">Open</a>${saveBtn('paper-'+p.f,'Save','b-ghost',true)}</span></div>`;
  const isOpen=(k,def)=>k in PAPOPEN?PAPOPEN[k]:def;
  return shell('papers',`<div class="top"><div><span class="muted small">Class 10 board · SSLC</span><h1>Previous year papers</h1></div></div>
+ ${redCard()}
  <section class="card"><p class="muted small" style="margin-bottom:14px">Real KSEAB board question papers, arranged year by year. Tap a year to open it, then tap Exam 1 (March/April) or Exam 2 (May). Save a paper to find it in Profile → Saved. Step-by-step solutions are coming soon.</p>
  ${years.map((y,yi)=>{const yp=PAPERS.filter(p=>p.y===y),exs=[...new Set(yp.map(p=>p.e))];return `<details class="pyr" data-pk="y${y}"${isOpen('y'+y,false)?' open':''}><summary><span class="pyr-t">SSLC ${y}</span><span class="pyr-n">${yp.length} paper${yp.length>1?'s':''}</span><span class="pyr-c" aria-hidden="true"></span></summary><div class="pyr-b">
  ${exs.map(e=>{const ep=yp.filter(p=>p.e===e);return `<details class="pex" data-pk="y${y}e${e}"${isOpen('y'+y+'e'+e,false)?' open':''}><summary><span><strong>Exam ${e}</strong> <span class="muted">· ${PAPER_EXAM[e]||''} ${y}</span></span><span class="pyr-n">${ep.length}</span><span class="pyr-c" aria-hidden="true"></span></summary><div class="list">${ep.map(row).join('')}</div></details>`}).join('')}
