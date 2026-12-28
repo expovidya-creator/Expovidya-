@@ -160,12 +160,30 @@ for cid in sorted(SCI_NAMES, key=lambda x: (not x.startswith('ch'), int(re.sub(r
         if kind == 'qa': add('science', num, name, 'qa', 'Chapters', h3 or h2, a, b, 'science-summary', pdfs)
         else: add('science', num, name, 'p', 'Chapters', h3 or h2, '', a, 'science-summary', pdfs)
 
-# ---- Social Science: Chapter 1 Notes + Lesson (no PDF yet)
-for f, tab, href in [('ch1-notes', 'Notes', 'social-notes'), ('ch1-chapter', 'Lesson', 'social-summary')]:
-    for kind, h2, h3, a, b in blocks(open(f'content/social/{f}.html', encoding='utf-8').read()):
-        sec = h3 or h2
-        if kind == 'qa': add('social', 1, 'The Advent of Europeans to India', 'qa', tab, h2, re.sub(r'^\d+\.\s*', '', a), b, href, [])
-        else: add('social', 1, 'The Advent of Europeans to India', 'p', tab, sec, '', a, href, [])
+# ---- Social Science: all 33 chapters, Notes + Lesson
+def js_eval(code):
+    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+SUBCH = re.search(r"^ social:\{.*?chapters:(\[.*?\]),\n", idx, re.S | re.M).group(1)
+SOC_NAMES = js_eval('process.stdout.write(JSON.stringify(' + SUBCH + '))')
+SOC_PDF = dict(re.findall(r"(ch\d+):'([^']+)'", re.search(r"const SOC=.*?pdf:\{(.*?)\}", idx, re.S).group(1)))
+sfull = [pdf_pages(f'downloads/social/ExpoVidya-Social-Part{i}-Full-Notes.pdf') for i in (1, 2)]
+for num, name in enumerate(SOC_NAMES, 1):
+    part = 1 if num <= 16 else 2
+    pdfs = [(f'Chapter {num} PDF', pdf_pages(f"downloads/social/ExpoVidya-Social-{SOC_PDF['ch%d' % num]}.pdf")), (f'Part {part} full notes', sfull[part - 1])]
+    for f, tab, href in [('notes', 'Notes', 'social-notes'), ('chapter', 'Lesson', 'social-summary')]:
+        for kind, h2, h3, a, b in blocks(open(f'content/social/ch{num}-{f}.html', encoding='utf-8').read()):
+            sec = h3 or h2
+            if kind == 'qa': add('social', num, name, 'qa', tab, h2, re.sub(r'^\d+\.\s*', '', a), b, href, pdfs)
+            else: add('social', num, name, 'p', tab, sec, '', a, href, pdfs)
+
+# ---- English: 20 lessons from english/data.js and part1.js (story in short, questions with answers)
+ENG_IDS = json.loads(re.search(r'const ENG=\{ids:(\[.*?\])', idx).group(1))
+ENG = js_eval("""const fs=require('fs'),vm=require('vm');const s=['data.js','part1.js'].map(f=>fs.readFileSync('english/'+f,'utf8')).join('\\n')+';globalThis.O={LES,PAPERS}';
+const c=vm.createContext({window:{}});vm.runInContext(s,c);process.stdout.write(JSON.stringify(c.O))""")
+for num, lid in enumerate(ENG_IDS, 1):
+    L = ENG['LES'][lid]
+    for t in L['sum']: add('english', num, L['t'], 'p', 'Lessons', 'Story in short' if L['k'] != 'Poem' else 'Poem in short', '', t, 'english-notes', [])
+    for yr, m, q, a in L['qs']: add('english', num, L['t'], 'qa', 'Lessons', 'Questions and answers', q, a, 'english-notes', [])
 
 # ---- Maths: all 14 chapters from maths/ch/chN.js (notes, memory tricks, worked examples, every exercise solution)
 def strip(t): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', t)).strip()
@@ -186,6 +204,19 @@ for e in entries:
     for k in ('q', 'a', 'sec'):
         e[k] = html.unescape(e[k]).replace(' ', ' ')
 os.makedirs('content/help', exist_ok=True)
+# ---- Important questions (EXO): the marked exam questions in our notes, and English questions with the papers they came in
+imp = []
+clean = lambda t: html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', t))).strip()
+for subj, n in (('science', 13), ('social', 33)):
+    for c in range(1, n + 1):
+        for m, body in re.findall(r'<p><span class="m">(\d+)M</span>(.*?)</p>', open(f'content/{subj}/ch{c}-notes.html', encoding='utf-8').read(), re.S):
+            q, _, a = clean(body).partition('→')
+            imp.append({'s': subj, 'ch': c, 'm': int(m), 'q': q.strip(), 'a': a.strip()})
+for num, lid in enumerate(ENG_IDS, 1):
+    for yr, m, q, a in ENG['LES'][lid]['qs']:
+        imp.append({'s': 'english', 'ch': num, 'm': m, 'q': q, 'a': a, 'y': [ENG['PAPERS'][x] for x in (yr or '') if x in ENG['PAPERS']]})
+json.dump({'v': 1, 'items': imp}, open('content/help/important.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(len(imp), 'important questions')
 json.dump({'v': 1, 'items': entries}, open('content/help/index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 print(len(entries), Counter((e['s'], e['k']) for e in entries), sum(1 for e in entries if e.get('pg')), 'with pages')

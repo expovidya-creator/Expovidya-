@@ -572,6 +572,7 @@ body.deg .reel .rlink[data-sch]{display:none}
 .mlist{padding:4px 16px}.mlist>a,.mlist>.toggle{display:flex;justify-content:space-between;align-items:center;min-height:52px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.mlist>a:last-child{border-bottom:0}
 @media(min-width:600px){.mtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="exo.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
@@ -977,7 +978,7 @@ function shell(active,body){
   <button class="btn b-ghost" data-tt>${ic(isDark()?'sun':'moon',18)} Dark mode: ${isDark()?'On':'Off'}</button>
   <a href="#logout" class="btn b-ghost">${ic('out',18)} Log out</a></aside>
  <div><header class="mtop"><a href="#home" style="text-decoration:none">${logo(true,26)}</a><div class="row" style="gap:6px">${DEG()?'':`<a href="#notifications" class="thm ib" aria-label="Notifications${notifCount()?', '+notifCount()+' new':''}">${ic('bell',20)}${notifCount()?`<span class="badge">${notifCount()}</span>`:''}</a><a href="#friends" class="thm" aria-label="Friends">${ic('users',20)}</a>`}</div></header>
- <main class="main" id="main">${body}</main></div>
+ <main class="main" id="main">${body}</main>${exoFab()}</div>
  <nav class="bnav" aria-label="Main">${bnavFor().map(n=>`<a href="#${n[0]}" class="${n[0]===active||(n[0]==='more'&&MORE_ON.test(active))?'on':''}"${n[0]===active?' aria-current="page"':''}>${ic(n[2],22)}${n[1]}</a>`).join('')}</nav></div>`;
 }
 /* Phone home: exam countdown chip (the laptop shows it in the sidebar). */
@@ -1440,7 +1441,7 @@ function terms(){
  if(st.user)return shell('help',`${backLink('help','Help')}<article class="card terms">${termsBody()}</article>`);
  return `<div class="wrap" style="max-width:780px;padding:28px 18px 60px"><a href="#top" style="text-decoration:none">${logo(true,28)}</a><div style="margin-top:18px">${backLink('top','Back')}</div><article class="card terms" style="margin-top:12px">${termsBody()}</article></div>`}
 /* ---------- Help: Academic questions (instant answers from our notes) + Student helpline ---------- */
-const HSUB=[['science','Science'],['maths','Maths'],['social','Social Science']];
+const HSUB=[['science','Science'],['maths','Maths'],['social','Social Science'],['english','English']];
 st.hsub=store.get('hsub','science');st.hqa=[];
 function help(tab='academic'){
  const tabs=`<nav class="ltabs" aria-label="Help sections"><a href="#help" class="${tab==='academic'?'on':''}">Academic questions</a><a href="#help-line" class="${tab==='line'?'on':''}">Student helpline</a></nav>`;
@@ -1451,7 +1452,7 @@ function help(tab='academic'){
   <h2 style="font-size:22px;margin:12px 0 8px">Student helpline</h2>
   <p class="muted" style="max-width:46ch;margin:0 auto 18px">Soon you'll be able to talk to us about the app, exam stress, study plans and anything else that worries you.</p>
   <a class="btn b-navy" href="#help">Ask a subject question</a></section>`);
- const k=st.hsub,name=HSUB.find(x=>x[0]===k)[1],cov=k==='science'?'all 13 chapters':'Chapter 1 so far';
+ const k=st.hsub,name=HSUB.find(x=>x[0]===k)[1],cov='all '+SUB[k].chapters.length+(k==='english'?' lessons':' chapters');
  return shell('help',top+tabs+instCard(1)+`<section class="card"><h2 style="font-size:20px;margin-bottom:4px">Ask a subject question</h2>
   <p class="small muted" style="margin-bottom:12px">1. Pick the subject. 2. Type your doubt. You get the answer straight away from ExpoVidya notes and lessons, with the page where it is.</p>
   <div class="chips hchips" role="group" aria-label="Subject">${HSUB.map(([v,l])=>`<button data-hsub="${v}" class="${v===k?'on':''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>
@@ -1466,7 +1467,7 @@ function help(tab='academic'){
  <details><summary>Where are my saved notes?</summary><p>Tap <strong>Save</strong> on any chapter, PDF, paper or audio lesson. Everything you save is kept in Profile → Saved and opens inside ExpoVidya, even without internet.</p></details></section>
  ${contactCard()}`);
 }
-const HEX={science:'Why is the small intestine long?',maths:'How do you find the HCF using prime factors?',social:'Who discovered the sea route to India?'};
+const HEX={science:'Why is the small intestine long?',maths:'How do you find the HCF using prime factors?',social:'Who discovered the sea route to India?',english:'Why did Swami find his father’s proposition frightful?'};
 const HSTOP=new Set('a an the is are was were be been being of to in on at for by with from and or as it its this that these those what which who whom whose why how when where do does did can could should would will shall may might must explain define describe write give state name mention list tell me about i we you he she they their there here than then also any some into out up down over under between both each other such only own same so too very just not no yes please answer question meant mean called term'.split(' '));
 const hstem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>5&&w.endsWith('ing')?w.slice(0,-3):w.length>4&&w.endsWith('ed')?w.slice(0,-2):w.length>4&&w.endsWith('es')&&!w.endsWith('ses')?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
 const htok=t=>(String(t).replace(/√/g,' root ').toLowerCase().normalize('NFKD').replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).match(/[a-z0-9]+/g)||[]).filter(w=>!HSTOP.has(w)&&(w.length>1||/\d/.test(w))).map(hstem);
@@ -1489,7 +1490,7 @@ const hsrc=e=>{const subj=SUB[e.s]?.name||'';const pg=(e.pg||[]).map(p=>p[0]+' p
 function hqaHtml(x){const me=`<div class="hmsg me">${esc(x.q)}</div>`;
  if(x.wait)return me+`<div class="hmsg bot"><span class="rspin" style="position:static;display:inline-block;width:18px;height:18px;border-width:2px;vertical-align:middle"></span> Looking in the notes…</div>`;
  if(x.err)return me+`<div class="hmsg bot">Couldn't open the notes right now. Check your internet and try again.</div>`;
- if(!x.r.length)return me+`<div class="hmsg bot"><strong>I couldn't find this in our ${esc(SUB[x.k].name)} notes yet.</strong><p class="small muted" style="margin-top:4px">Try other words, or add the chapter name. ${x.k==='science'?'':'For '+esc(SUB[x.k].name)+' only Chapter 1 is ready so far.'}</p></div>`;
+ if(!x.r.length)return me+`<div class="hmsg bot"><strong>I couldn't find this in our ${esc(SUB[x.k].name)} notes yet.</strong><p class="small muted" style="margin-top:4px">Try other words, or add the chapter name.</p></div>`;
  const [b,...more]=x.r,e=b.e;
  return me+`<div class="hmsg bot">${e.k==='qa'?`<span class="tiny muted" style="display:block;margin-bottom:4px">From the notes: “${esc(e.q)}”</span>`:e.sec?`<strong class="small" style="display:block;margin-bottom:4px">${esc(e.sec)}</strong>`:''}<div class="hans">${(e.k==='p'&&e._sec?hsecText(e):esc(e.a)).replace(/\s•\s/g,'\n• ')}</div>
   <p class="hsrc">(${hsrc(e)})</p><a class="tiny" href="#${e.h}" data-hch="${e.s}:${(e.ch||1)-1}" style="font-weight:600">Open ${esc(SUB[e.s].name)} ${esc(e.tab)} ›</a>
@@ -1591,7 +1592,7 @@ function profSaved(){const L=st.saved.map(x=>({...x,I:savedInfo(x.k)})).filter(x
 function profOverview(P){
  const d=myData(),cf=certs(d),av=avgTest(d),taken=Object.values(st.tests).reduce((a,r)=>a+r.taken,0);
  const stat=(v,l,col,icn)=>`<div class="pstat" style="--c:${col}"><span class="pic">${ic(icn,22,'#fff')}</span><div><div class="pv">${v}</div><div class="small">${l}</div></div></div>`;
- return `<div class="row between"><h2 style="font-size:20px">My stats</h2><button class="btn b-ghost" data-editprof>${ic('user',18)} Edit profile</button></div>
+ return `${exoCard()}<div class="row between"><h2 style="font-size:20px">My stats</h2><button class="btn b-ghost" data-editprof>${ic('user',18)} Edit profile</button></div>
  <form id="epf" class="card" ${st.editOpen?'':'hidden'} novalidate><h2 style="font-size:20px;margin-bottom:14px">Edit profile</h2>
   <p class="small" style="font-weight:500;margin-bottom:8px">Profile picture</p>
   <div class="row" style="margin-bottom:16px">${AVC.map((c,i)=>`<button type="button" class="avpick ${!P.photo&&P.avatar===i?'on':''}" data-av="${i}" style="background:${c}" aria-label="Avatar colour ${i+1}">${esc((st.user?.name||'S')[0])}</button>`).join('')}
@@ -2472,7 +2473,7 @@ function watch(id){const v=vidInfo(id),from=render.prev&&/^chat-/.test(render.pr
   <div class="row" style="margin-top:12px">${v.yt?`<a class="btn b-ghost" href="${esc(v.link)}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<a class="btn b-ghost" href="#${v.reel.k}-notes" data-sch="${v.reel.k}:${v.reel.ch}">Open chapter: ${esc(SUB[v.reel.k].chapters[v.reel.ch])}</a>`}<a class="btn b-navy" href="#mini">More in Mini</a></div>
  </section>`)}
 /* ---------- Router ---------- */
-const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more'];
+const APP=['home','subjects','mini','friends','notifications','papers','stream','help','profile','kannada','more','exo'];
 /* ---------- Swipe right to go back (phones): drag the page past half the screen and let go ---------- */
 (function(){
  let sx=0,sy=0,dx=0,t0=0,on=false,eng=false,pg=null,href=null,ind=null;
@@ -2536,13 +2537,13 @@ function render(){
  else if(/^chat-/.test(h))html=chat(h.slice(5));
  else if(/^study-/.test(h))html=study(h.slice(6));
  else if(/^watch-/.test(h))html=watch(h.slice(6));
- else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more}[h]();
+ else if(APP.includes(h))html={home,subjects,mini,friends,notifications,papers,stream,help,profile,kannada,more,exo:exoPage}[h]();
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
  stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;
  initShelf();initReels();loadEvn();initKan();initPdf();
  if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
- document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h.replace('-',' ')));
+ document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h==='exo'?'EXO':h.replace('-',' ')));
  if(scrollTop&&!render.keep)window.scrollTo(0,0);
  render.keep=false;
  if(!scrollTop)document.getElementById(h)?.scrollIntoView();
@@ -2761,6 +2762,176 @@ document.addEventListener('submit',e=>{
  if(f.id==='pwf'){if(!$('#pw-o').value){$('#pw-e').textContent='Enter your current password.';return}if($('#pw-n').value.length<6){$('#pw-e').textContent='New password needs at least 6 characters.';return}
   if(sb){const o=$('#pw-o').value,n=$('#pw-n').value;(async()=>{const r=await sb.auth.signInWithPassword({email:st.user.email,password:o});if(r.error){$('#pw-e').textContent='Current password is wrong.';return}const {error}=await sb.auth.updateUser({password:n});if(error){$('#pw-e').textContent=niceErr(error);return}f.reset();$('#pw-e').textContent='';toast('Password changed.')})();return}f.reset();$('#pw-e').textContent='';toast('Password changed. (Prototype)');return}
 });
+/* ================= EXO – ExpoVidya's study helper (styles in exo.css) =================
+   No paid AI: every answer comes from ExpoVidya's own notes, the student's saved progress and fixed rules.
+   Design: docs/superpowers/specs/2026-12-27-exo-helper-design.md · Checks: tools/check_exo.py */
+st.exo=[];
+
+/* ---------- EXO Score: one formula, out of 100 ----------
+   45% tests + 25% chapters + 20% regularity + 10% practice. Change the weights here (they must add up to 1). */
+const EXO_W={tests:.45,chapters:.25,regular:.20,practice:.10};
+const EXO_STUDY=/^(test|chapter|game|plan|study|doubt)$/; // activities that count as a study day
+/* subs: [{k,total,done:[chapter index],tests:[% oldest→newest],tested:[chapter index],perCh:bool}] · days: study days in the last 14 */
+function exoCalc(subs,days){
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const withT=subs.filter(s=>s.tests.length),done=subs.reduce((a,s)=>a+s.done.length,0),total=subs.reduce((a,s)=>a+s.total,0);
+ const fin=subs.filter(s=>s.perCh).flatMap(s=>s.done.map(c=>s.tested.includes(c)));
+ const p={tests:avg(withT.map(s=>avg(s.tests.slice(-3)))),chapters:total?done/total*100:0,regular:Math.min(days,14)/14*100,practice:fin.length?fin.filter(Boolean).length/fin.length*100:0};
+ const score=Object.keys(EXO_W).reduce((a,k)=>a+EXO_W[k]*p[k],0);
+ return{ready:withT.length>0,score:Math.round(score),parts:Object.fromEntries(Object.entries(p).map(([k,v])=>[k,Math.round(v)])),raw:p,done,total,days:Math.min(days,14)}}
+function exoData(){
+ const subs=Object.keys(SUB).map(k=>{const total=SUB[k].chapters.length,done=[...Array(total).keys()].filter(i=>st.done[k+'-'+i]);
+  const h=st.sqd[k]?st.sqd[k].h.slice().sort((a,b)=>a.at-b.at):null,t=st.tests[k];
+  return h?{k,total,done,tests:h.length?h.map(sqPct):t?[t.last*20]:[],tested:[...new Set(h.map(x=>x.ci))],perCh:true,h}:{k,total,done,tests:t?[t.last*20]:[],tested:[],perCh:false,h:[]}});
+ const from=dayKey(Date.now())-13*DAY,days=new Set(st.log.filter(e=>EXO_STUDY.test(e.type)&&e.at>=from).map(e=>dayKey(e.at))).size;
+ return{subs,days,R:exoCalc(subs,days)}}
+/* Weakest tested chapters: average of the last 3 tests in that chapter, lowest first. */
+function exoWeak(subs){const out=[];subs.filter(s=>s.perCh).forEach(s=>s.tested.forEach(ci=>{const l=s.h.filter(x=>x.ci===ci).slice(-3),p=Math.round(l.reduce((a,x)=>a+sqPct(x),0)/l.length);out.push({k:s.k,ci,p})}));return out.sort((a,b)=>a.p-b.p)}
+const exoCh=(k,ci)=>`${SUB[k].name} Ch ${ci+1}, ${SUB[k].chapters[ci]}`;
+/* Three next steps, ordered by how many score points the student is missing in each part. */
+function exoSteps(D){
+ const{subs,days,R}=D,S=[],lost=k=>EXO_W[k]*(100-R.raw[k]),weak=exoWeak(subs).filter(w=>w.p<80);
+ if(!R.ready){const s=subs.find(x=>x.perCh&&x.done.length);S.push({n:999,t:s?`Take your first test: ${exoCh(s.k,s.done[0])}.`:'Finish one chapter, tap Mark done, then take its test.',h:s?s.k+'-tests':'subjects',b:s?'Open tests':'Open subjects'})}
+ else if(weak.length)S.push({n:lost('tests'),t:`Revise ${exoCh(weak[0].k,weak[0].ci)}, then test again. Your average there is ${weak[0].p}%.`,h:weak[0].k+(weak[0].k==='maths'?'-notes':'-summary'),c:weak[0].k+':'+weak[0].ci,b:'Revise'});
+ else if(R.raw.tests<90)S.push({n:lost('tests'),t:'Take one more test in the subject you find hardest. Your tests are your biggest marks builder.',h:'subjects',b:'Pick a subject'});
+ const un=subs.filter(s=>s.perCh).map(s=>[s,s.done.find(c=>!s.tested.includes(c))]).find(x=>x[1]!==undefined);
+ if(un&&R.ready)S.push({n:lost('practice'),t:`You finished ${exoCh(un[0].k,un[1])} but have not tested it. Take its test.`,h:un[0].k+'-tests',b:'Open tests'});
+ const low=subs.filter(s=>s.done.length<s.total).sort((a,b)=>a.done.length/a.total-b.done.length/b.total)[0];
+ if(low){const ci=[...Array(low.total).keys()].find(i=>!low.done.includes(i)),dl=daysLeft(),left=R.total-R.done;
+  S.push({n:lost('chapters'),t:`Study ${exoCh(low.k,ci)} next.${dl>0?` You have ${left} chapters left and ${dl} days to the exam${left/dl>1?', so cover the high-mark chapters first':`: about ${Math.max(1,Math.ceil(left/dl*7))} a week`}.`:''}`,h:low.k+'-notes',c:low.k+':'+ci,b:'Open chapter'})}
+ if(days<11)S.push({n:lost('regular'),t:`You studied on ${days} of the last 14 days. Try 30 minutes a day, 5 days this week.`,h:'profile-goals',b:'Set a goal'});
+ return S.sort((a,b)=>b.n-a.n).slice(0,3)}
+
+/* ---------- Reading the question ---------- */
+const EXO_SUBJ=[['science',/\b(science|physics|chemistry|biology)\b/i],['maths',/\b(maths?|mathematics)\b/i],['social',/\b(social( science| studies)?|history|geography|civics|economics|sociology)\b/i],['english',/\benglish\b/i]];
+const exoSubj=q=>(EXO_SUBJ.find(x=>x[1].test(q))||[null])[0];
+/* A code has a dash and a number (SCI-CH1), or follows the word "code". */
+function exoCodeIn(q){const t=q.trim(),m=t.match(/^code[\s:]+([a-z0-9-]{4,24})$/i)||t.match(/^([a-z]{2,}[a-z0-9]*(?:-[a-z0-9]+)+)$/i);return m&&(/^code/i.test(t)||/\d/.test(m[1]))?m[1].toUpperCase():null}
+const EXO_RX={
+ danger:/\b(kill(ing)? myself|suicid\w*|end (my|this) life|want to die|wanna die|hurt(ing)? myself|harm(ing)? myself|self.?harm|cut(ting)? myself|(don.?t|do not) want to live|no reason to live|better off dead)\b/i,
+ abuse:/\b((beats?|hits?|beating|hitting|hurts?|hurting|abus\w+|touch(es|ed|ing)?|harass\w*|bully\w*|bullies|threaten\w*|blackmail\w*) me|being (bullied|abused|harassed))\b/i,
+ stress:/\b(i am|i.?m|im|i feel|feeling|i have|i get|i keep|i want to|makes me|making me)\b.{0,24}\b(stress(ed)?|anxious|anxiety|scared|afraid|worried|(?:exam|much|in|of) tension|depress(ed|ion)|crying|hopeless|give up|giving up|panic\w*|lonely|sad)\b/i,
+ imp:/\b(important|imp|expected|likely|exam|model)\b.*\b(questions?|qs|q)\b|\bquestions?\b.*\b(for|in) (the )?exams?\b/i,
+ score:/\b(how am i (studying|doing|performing|learning)|how.?s my (study|progress)|how is my (study|progress|performance|preparation)|my (exo )?(score|progress|performance|report|level|marks|weak\w*)|analy[sz]e (me|my)|exo score|weak (chapters?|topics?|subjects?))\b/i,
+ steps:/\b(suggest\w*|what (should|can|do) i (study|do|read|learn|revise)|(improve|increase|boost) (my|in)\b|how (can|do|to|should) (i )?improve|study plan|get better|score more|more marks)/i,
+ tips:/\b(tips?|tricks for (study|exam)\w*|how (do|can|should|to) (i )?(study|prepare|revise|remember|memori[sz]e|concentrate|focus|write (good |better |long )?answers?|manage (my )?time)|exam (preparation|prep)|study (easily|easy|better))\b/i,
+ hello:/^\s*(hi+|hello|hey|namaste|namaskara|good (morning|afternoon|evening)|help|who are you|what can you do|thanks?( you)?|ok(ay)?)\b[\s!.?]*(exo)?[\s!.?]*$/i};
+const EXO_FILL=/\b(important|imp|expected|likely|exams?|model|questions?|qs|give|show|me|please|for|from|about|on|of|the|in|and|sslc|class|10th?|chapters?|ch|topics?|lesson|answers?|board|with|some|all|want|need|i|mark|marks|will|come|comes|coming|what|which|are|is|there|asked|tell|my|have|can|you|be|to|a)\b/gi;
+/* Which chapter does the student mean? → {k,ci} · {k} (subject only) · null */
+function exoTopic(q){
+ const k=exoSubj(q),n=q.match(/\b(?:ch(?:apter)?|lesson|unit)\.?\s*(\d{1,2})\b/i);
+ if(n){const ci=+n[1]-1;return k?(SUB[k].chapters[ci]?{k,ci}:{k}):{num:+n[1]}}
+ let w=q.replace(/\b(first|second|1st|2nd) world war\b/gi,'world war');if(k)w=w.replace(EXO_SUBJ.find(x=>x[0]===k)[1],' ');w=w.replace(EXO_FILL,' ');const W=[...new Set(htok(w))];if(!W.length)return k?{k}:null;
+ const all=Object.keys(SUB).filter(x=>!k||x===k).flatMap(x=>SUB[x].chapters.map((c,ci)=>({k:x,ci,t:new Set(htok(c))}))),df=t=>all.filter(c=>c.t.has(t)).length;
+ const best=all.map(c=>({...c,s:W.filter(t=>c.t.has(t)).reduce((a,t)=>a+1/df(t),0),m:W.filter(t=>c.t.has(t)).length/W.length})).filter(c=>c.m>=.5).sort((a,b)=>b.s-a.s||a.t.size-b.t.size)[0];
+ if(best)return{k:best.k,ci:best.ci};
+ // no chapter name matches: the chapter whose notes talk about these words the most ("heart" → Life processes)
+ const sum={};(k?[k]:Object.keys(HIX||{})).forEach(x=>HIX[x].forEach(e=>{if(!W.every(t=>e._tf[t]))return;const id=x+':'+e.ch;sum[id]=(sum[id]||0)+1}));
+ const top=Object.entries(sum).sort((a,b)=>b[1]-a[1])[0];if(top){const[x,c]=top[0].split(':');return{k:x,ci:c-1}}
+ return k?{k}:{none:1}}
+/* Notes search over all subjects (or one), best match first. On top of hixSearch: common words are dropped, a matching section heading
+   or a real explanation goes first, and words that only sit far apart in one long passage do not count as an answer. */
+const EXO_WEAK=/\b(works?|working|happens?|happening|meaning|study|learn|know|understand|difference|differences|simple|simply|easy|easily|words?|short|want|need|please|sir|madam|exo)\b/gi;
+function exoNear(e,Q){const T=htok(e.sec+' '+e.q+' '+e.a),H=Q.filter(w=>T.includes(w));if(H.length<2)return true;
+ if(e.k==='p'&&Q.length<3)return e.a.split(/[.;|]\s/).some(x=>{const t=htok(e.sec+' '+x);return H.every(w=>t.includes(w))});
+ for(let i=0;i<T.length;i++)if(H.includes(T[i])){const seen=new Set();for(let j=i;j<Math.min(T.length,i+6+3*H.length);j++){if(H.includes(T[j]))seen.add(T[j]);if(seen.size===H.length)return true}}return false}
+/* A line that starts by defining the words: "Refraction: …", "Acids – …", "Budget = …". */
+function exoDef(e,Q){const m=e.a.match(/^(.{2,60}?)(:| –| =| is | are | means )/);if(!m||m[1].includes('|'))return false;const T=[...new Set(htok(m[1]))];return T.length>0&&T.length<=Q.length+1&&Q.every(w=>T.includes(w))}
+function exoFind(q0,k,min=.6){const q=q0.replace(EXO_WEAK,' '),why=/^\s*(explain|describe|why|how|define|what (is|are|do you mean))\b/i.test(q0),Q=[...new Set(htok(q))];if(!Q.length)return[];
+ // short questions: the chapter that uses these words most is the likely home ("heart" is in Life processes, not playing cards)
+ const share={};let tot=0;if(Q.length<3)(k?[k]:Object.keys(HIX||{})).forEach(x=>HIX[x].forEach(e=>{if(Q.every(w=>e._tf[w])){share[x+':'+e.ch]=(share[x+':'+e.ch]||0)+1;tot++}}));Object.keys(share).forEach(c=>share[c]/=tot);
+ return (k?[k]:Object.keys(HIX||{})).flatMap(x=>{const cand=hixSearch(x,q),have=new Set(cand.map(c=>c.e));
+   if(why){const seen=new Set();HIX[x].forEach(e=>{if(e.k!=='p'||have.has(e))return;const h=[...new Set(htok(e.sec))],isSec=h.length&&h.length<=Q.length+1&&!seen.has(e.ch+e.sec)&&Q.every(w=>h.includes(w));if(!isSec&&!exoDef(e,Q))return;if(isSec)seen.add(e.ch+e.sec);cand.push({e,s:0,cov:1})})}
+   return cand.map(y=>{const h=new Set(htok(y.e.sec)),sec=why&&y.e.k==='p'?Math.max(h.size&&Q.every(w=>h.has(w))?Q.length/h.size:0,exoDef(y.e,Q)?1.1:0):0,thin=why&&y.e.k==='qa'&&(/_{3}|^(\d+\.\s*)?(which|who|when|where|name)\b/i.test(y.e.q)||y.e.a.length<60),row=why&&y.e.k==='p'&&/ \| /.test(y.e.a);
+    return{...y,n:y.cov*(y.e.k==='qa'?(thin?.8:1.08):row?.8:1)+y.s/(y.s+40)+sec*.7+(Q.length<3?.8*(share[x+':'+y.e.ch]||0):0)}})})
+  .filter(y=>y.cov>=min&&exoNear(y.e,Q)).sort((a,b)=>b.n-a.n).slice(0,3)}
+let EXI=null;
+const exoImp=()=>EXI?Promise.resolve(EXI):fetch('content/help/important.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>EXI=j.items);
+
+/* ---------- Answers (each returns HTML; everything typed or loaded is escaped) ---------- */
+const exoGo=(h,t,c)=>`<a class="btn b-ghost xgo" href="#${h}"${c?` data-hch="${c}"`:''}>${esc(t)} ›</a>`;
+const exoAskB=(q,t)=>`<button type="button" class="xchip" data-exoq="${esc(q)}">${esc(t||q)}</button>`;
+const EXO_PART={tests:'Tests',chapters:'Chapters done',regular:'Regularity',practice:'Practice'};
+function exoStepsHtml(D,title='Do these next'){return `<h3>${title}</h3><ol class="xsteps">${exoSteps(D).map(s=>`<li><span>${esc(s.t)}</span>${exoGo(s.h,s.b,s.c)}</li>`).join('')}</ol>`}
+function exoScoreHtml(){
+ const D=exoData(),R=D.R,P=prof(),weak=exoWeak(D.subs).filter(w=>w.p<80).slice(0,3),n=esc((st.user?.name||'there').split(' ')[0]);
+ const bars=Object.keys(EXO_W).map(k=>`<div class="xbar"><span>${EXO_PART[k]} <small>${{tests:'average of your last 3 tests in each subject',chapters:R.done+' of '+R.total,regular:R.days+' of the last 14 days',practice:'finished chapters you also tested'}[k]}</small></span><b>${R.parts[k]}%</b><div class="bar"><i style="width:${R.parts[k]}%;background:var(--ink)"></i></div></div>`).join('');
+ if(!R.ready)return `<strong>I can't give you a fair score yet, ${n}.</strong><p>You haven't taken a test. Take one, then ask me again.</p>${bars}${exoStepsHtml(D)}`;
+ const best=Object.keys(EXO_W).sort((a,b)=>R.raw[b]-R.raw[a])[0],say=R.score>=80?'You are studying very well.':R.score>=60?'You are on a good track.':R.score>=40?'You have a base. Now build on it.':'You are at the start. Small steps every day will lift this.';
+ const ts=D.subs.filter(s=>s.tests.length).map(s=>{const l=s.tests.slice(-3);return[s.k,Math.round(l.reduce((a,b)=>a+b,0)/l.length)]});
+ return `<div class="xscore"><b>${R.score}</b><span>out of 100<br><strong>EXO Score</strong></span></div><p>${say} Your strongest part is <strong>${EXO_PART[best].toLowerCase()}</strong>.</p>${bars}
+ <details class="xhow"><summary>How is this calculated?</summary><p>${Object.keys(EXO_W).map(k=>`${Math.round(EXO_W[k]*100)}% × ${EXO_PART[k].toLowerCase()} (${R.parts[k]})`).join(' + ')} = <strong>${R.score}</strong></p><p>It shows how you are studying. It does not predict your board marks.</p></details>
+ <h3>Your tests</h3><p>${ts.map(([k,p])=>`${SUB[k].name} <strong>${p}%</strong>`).join(' · ')}${P.target?`. Your goal is ${+P.target}%.`:''}</p>
+ ${weak.length?`<h3>Weak chapters</h3><ul>${weak.map(w=>`<li>${esc(exoCh(w.k,w.ci))}: <strong>${w.p}%</strong></li>`).join('')}</ul>`:''}${exoStepsHtml(D)}`}
+function exoTipsHtml(q){
+ const w=/write|answer/i.test(q),r=/remember|memori/i.test(q);
+ const T=r?['Read a small part, close the book, and say it aloud from memory.','Make a short trick or story for lists and dates. ExpoVidya lessons have one for most topics.','Come back to it after 1 day, 3 days and 7 days.','Draw it: a diagram or a table is easier to recall than a paragraph.']
+  :w?['Match the length to the marks: 1 mark is one line, 2 marks is two clear points, 3 marks is three points.','Write in points and underline the key words.','Add a labelled diagram in Science and every step in Maths. Steps can earn marks even if the final answer is wrong.','Keep the last 10 minutes to check question numbers and missed parts.']
+  :['Study in blocks of 25 minutes with a 5-minute break.','Start with your weakest chapter while your mind is fresh.','After each chapter, take its test the same day.','Solve one previous paper a week with a timer, then check your mistakes.','Sleep well before the exam. A tired mind forgets.'];
+ return `<strong>${r?'To remember better':w?'To write better answers':'Study tips'}</strong><ul>${T.map(t=>`<li>${t}</li>`).join('')}</ul>${exoStepsHtml(exoData(),'And for you')}<div class="row" style="gap:8px">${exoGo('papers','Previous papers')}</div>`}
+function exoImpHtml(t){
+ if(!t||t.none||t.num)return `${t?.none?"<p>I couldn't match that topic to a chapter.</p>":''}<strong>Which subject${t?.num?` for chapter ${t.num}`:''}?</strong><div class="xchips">${Object.keys(SUB).map(k=>exoAskB(`Important questions ${SUB[k].name}${t?.num?' chapter '+t.num:''}`,SUB[k].name)).join('')}</div>`;
+ const s=SUB[t.k];
+ if(t.ci===undefined)return `<strong>${esc(s.name)}: which chapter?</strong><div class="xchips">${s.chapters.map((c,i)=>exoAskB(`Important questions ${s.name} chapter ${i+1}`,`${i+1}. ${c}`)).join('')}</div>`;
+ const L=EXI.filter(x=>x.s===t.k&&x.ch===t.ci+1),head=`<strong>${esc(exoCh(t.k,t.ci))}</strong>`;
+ if(L.length){const eng=t.k==='english';return `${head}<p class="small muted">${eng?'Lesson questions. Where a paper is named, the question came in that board paper.':'Marked as important in ExpoVidya notes. They are for practice, so study the whole chapter too.'}</p><div class="xq">${L.map(x=>exoQ(x.q,x.a,x.m,(x.y||[]).join(', '),`${t.k}|${t.ci+1}`)).join('')}</div>`}
+ const M=(HIX?.[t.k]||[]).filter(e=>e.ch===t.ci+1&&e.k==='qa'),step=Math.max(1,Math.floor(M.length/8)),pick=M.filter((_,i)=>i%step===0).slice(0,8);
+ return `${head}<p class="small muted">There is no marked list for ${esc(s.name)} yet. These are textbook questions from this chapter, with solutions.</p><div class="xq">${pick.map(e=>exoQ(e.q,e.a,0,e.sec)).join('')}</div>`}
+function exoQ(q,a,m,note,find){const top=`<span>${m?`<b class="xm">${+m} mark${m>1?'s':''}</b> `:''}${esc(q)}${note?` <small class="muted">${esc(note)}</small>`:''}</span>`;
+ return a?`<details><summary>${top}</summary><p class="hans">${esc(a)}</p></details>`:`<div class="xqn">${top}${find?`<button type="button" class="xchip" data-exofind="${esc(find)}" data-q="${esc(q)}">Look in the notes</button>`:''}</div>`}
+async function exoCode(c){
+ if(!sb||!sbUid)return `<strong>Please sign in to use a code.</strong><p>Codes work only with your ExpoVidya account and the internet.</p>`;
+ const{data,error}=await sb.rpc('exo_open_code',{p_code:c});
+ if(error){const m=String(error.message||'');if(/too_many/.test(m))return `<strong>Too many wrong codes.</strong><p>Please wait an hour and try again.</p>`;
+  if(error.code==='PGRST202'||/could not find the function/i.test(m))return `<strong>Question codes are not switched on yet.</strong><p>They are coming soon. You can still ask me for important questions by chapter.</p>`;throw error}
+ if(!data||!data.questions?.length)return `<strong>I don't know the code ${esc(c)}.</strong><p>Check the spelling with the person who gave it to you. It may also have ended.</p>`;
+ return `<strong>${esc(data.title||c)}</strong><p class="small muted">Code ${esc(c)} · ${data.questions.length} question${data.questions.length>1?'s':''}</p><div class="xq">${data.questions.map(x=>exoQ(x.q,x.a,x.m)).join('')}</div>`}
+/* Hints about question codes stay hidden until the owner adds codes: then set this to true. Typing a code works either way. */
+const EXO_CODES=false;
+const EXO_HELP=`<strong>Hi, I'm EXO, your study helper.</strong><p>You can ask me:</p><ul><li>a doubt, like “Why is the small intestine long?”</li><li>“How am I studying?” for your EXO Score</li><li>“What should I study today?”</li><li>“Important questions on electricity”</li>${EXO_CODES?'<li>or type a question code</li>':''}</ul>`;
+const EXO_CARE=`<strong>I'm really glad you told me. You matter, and you don't have to handle this alone.</strong><p>I'm a study helper, so I can't give you the support you deserve. Please talk to a person now: a parent, a teacher, or any adult you trust. Stay near them.</p><p>You can also call, free, from anywhere in India:</p><p class="xcall"><a class="btn b-navy" href="tel:14416">Tele-MANAS 14416</a> <a class="btn b-navy" href="tel:1098">Childline 1098</a> <a class="btn b-ghost" href="tel:112">Emergency 112</a></p><p>If you are in danger right now, call 112 or go to an adult near you.</p>`;
+const EXO_SAFE=`<strong>I'm sorry this is happening. It is not your fault.</strong><p>Please tell an adult you trust today, like a parent or a teacher. You can call Childline free on 1098, or 112 if you are in danger now.</p><p class="xcall"><a class="btn b-navy" href="tel:1098">Childline 1098</a> <a class="btn b-ghost" href="tel:112">Emergency 112</a></p><p class="small muted">If it is someone in ExpoVidya chat, open the chat to block or report them.</p>`;
+const exoStress=()=>`<strong>That sounds hard. Many students feel this before exams.</strong><p>Put the book down for five minutes, drink some water and breathe slowly. Then do one small thing, like one page or one question.</p><p>Tell someone at home or a teacher how you feel. If it stays heavy, Tele-MANAS (14416) is a free helpline where you can talk to someone.</p><div class="xchips">${exoAskB('What should I study today?','Give me one small step')}</div>`;
+
+/* Order matters: safety first, then codes, then what the student wants. */
+async function exoAnswer(q,only){
+ if(only){await hixLoad();const[k,ch]=only.split('|'),L=HIX[k].filter(e=>e.ch===+ch);L._idf=HIX[k]._idf;L._avg=HIX[k]._avg;HIX.one=L;const r=hixSearch('one',q);delete HIX.one;return r.length?{r,near:1}:{h:`<p>I couldn't find a clear answer to this in the chapter notes. Please read the chapter or ask your teacher.</p>${exoGo(k+(k==='maths'?'-notes':'-summary'),'Open the chapter',k+':'+(ch-1))}`}}
+ if(EXO_RX.danger.test(q))return{h:EXO_CARE};
+ if(EXO_RX.abuse.test(q))return{h:EXO_SAFE};
+ const c=exoCodeIn(q);if(c)return{h:await exoCode(c)};
+ if(EXO_RX.hello.test(q))return{h:/thank|^\s*ok/i.test(q)?'<p>Happy to help. Ask me anything from your subjects.</p>':EXO_HELP};
+ if(/[\u0C80-\u0CFF]/.test(q)&&!/[a-z]{3}/i.test(q))return{h:'<p class="kn">ಸದ್ಯಕ್ಕೆ ನನಗೆ ಇಂಗ್ಲಿಷ್ ಪ್ರಶ್ನೆಗಳು ಮಾತ್ರ ಅರ್ಥವಾಗುತ್ತವೆ.</p><p>For now I understand questions in English only.</p>'};
+ if(EXO_RX.score.test(q)&&!/improve|increase|boost/i.test(q))return{h:exoScoreHtml()};
+ if(EXO_RX.imp.test(q)){await Promise.all([hixLoad(),exoImp()]);return{h:exoImpHtml(exoTopic(q))}}
+ if(EXO_RX.stress.test(q))return{h:exoStress()};
+ if(EXO_RX.steps.test(q))return{h:exoStepsHtml(exoData(),'Your next 3 steps')};
+ if(EXO_RX.tips.test(q))return{h:exoTipsHtml(q)};
+ if(/^\s*(who|what)('?s| is| are)\b.*\b(now|right now|currently|latest|these days)\b/i.test(q))return{h:"<p>I don't know today's news. My answers come from your Class 10 notes, so please check a newspaper or ask your teacher.</p>"};
+ await hixLoad();const k=exoSubj(q),r=exoFind(q,k);if(r.length){logAct('doubt','Asked EXO a '+SUB[r[0].e.s].name+' question');return{r}}
+ return{h:`<strong>I couldn't find this in ExpoVidya notes.</strong><p>Try the main word from the topic, like “refraction” or “Non-cooperation movement”. I only answer from your Class 10 notes.</p><div class="xchips">${exoAskB('Important questions','Important questions')}${exoAskB('What can you do','What can you do?')}</div>`}}
+function exoAsk(q,only){q=q.trim().slice(0,400);if(!q)return;const x={q,wait:true};st.exo.push(x);if(st.exo.length>30)st.exo.shift();exoPaint();
+ exoAnswer(q,only).then(a=>Object.assign(x,a)).catch(()=>{x.h="<p>I couldn't open that right now. Check your internet and try again.</p>"}).finally(()=>{x.wait=false;exoPaint()})}
+const exoMsg=x=>x.r?hqaHtml({k:x.r[0].e.s,q:x.q,r:x.r})+(x.near?'<p class="tiny muted" style="margin:0">This is the closest part of the chapter notes. It may not be the full answer.</p>':''):`<div class="hmsg me">${esc(x.q)}</div><div class="hmsg bot">${x.wait?'Looking…':x.h}</div>`;
+function exoPaint(){const t=document.getElementById('xthread');if(!t)return;t.innerHTML=st.exo.map(exoMsg).join('');const me=t.querySelectorAll('.hmsg.me'),l=me[me.length-1];
+ if(l)window.scrollTo({top:l.getBoundingClientRect().top+scrollY-84,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+
+/* ---------- Page, floating button and profile card ---------- */
+const exoMark=(s=34)=>`<span class="xmark" aria-hidden="true">${logo(true,s,false)}</span>`;
+function exoPage(){
+ return shell('exo',`${backLink(st.exoFrom||'home','Back')}<header class="xhead">${exoMark(46)}<div><h1>EXO</h1><p>Your study helper</p></div></header>
+ <div class="xchips" role="group" aria-label="Quick questions">${['How am I studying?','What should I study today?','Important questions','Study tips'].map(q=>exoAskB(q)).join('')}</div>
+ <div class="hthread xthread" id="xthread" aria-live="polite">${st.exo.map(exoMsg).join('')||`<div class="hmsg bot">${EXO_HELP}</div>`}</div>
+ <form id="xf" class="xask" novalidate><input class="in" id="xq" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="${EXO_CODES?'Ask a doubt or type a code':'Ask a doubt'}" aria-label="Ask EXO"><button class="btn b-navy" aria-label="Send">${ic('send',20)}</button></form>
+ <p class="tiny muted xnote">EXO answers from ExpoVidya notes. Check with your textbook or teacher. Your chat is not saved.</p>`)}
+const EXO_ON=/^(home|subjects|science|maths|social|english|kannada|papers|profile|profile-(goals|saved|friends|account))$/;
+const exoFab=()=>{const h=location.hash.slice(1)||'home';return !DEG()&&EXO_ON.test(h)?`<a href="#exo" class="xfab" data-exofrom="${h}" aria-label="Ask EXO, your study helper">${exoMark(32)}<span>Ask EXO</span></a>`:''};
+function exoCard(){if(DEG())return'';const R=exoData().R;
+ return `<section class="card xcard">${exoMark(40)}<div style="flex:1;min-width:0"><strong style="font-size:17px">${R.ready?`EXO Score: ${R.score} out of 100`:'Get your EXO Score'}</strong><p class="small muted">${R.ready?'See what is strong, what is weak and what to do next.':'Take one test and EXO will show how you are studying.'}</p></div><button type="button" class="btn b-navy" data-exoopen="How am I studying?">${R.ready?'See details':'Ask EXO'}</button></section>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-exoq],[data-exofind],[data-exoopen],[data-exofrom]');if(!t)return;const d=t.dataset;
+ if(d.exofrom)st.exoFrom=d.exofrom;
+ else if(d.exoopen){st.exoFrom=location.hash.slice(1)||'home';location.hash='exo';setTimeout(()=>exoAsk(d.exoopen),60)}
+ else if(d.exofind)exoAsk(d.q,d.exofind);else exoAsk(d.exoq)});
+document.addEventListener('submit',e=>{if(e.target.id!=='xf')return;e.preventDefault();const i=document.getElementById('xq'),q=i.value;i.value='';exoAsk(q)});
 if(sb)cloudStart();else render();
 }
 </script>
