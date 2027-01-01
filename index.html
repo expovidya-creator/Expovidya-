@@ -374,7 +374,7 @@ mark{background:color-mix(in srgb,#E5A823 40%,transparent);color:inherit;border-
 .nav a,.bnav a{touch-action:manipulation}
 .rscene{position:absolute;inset:0;width:100%;height:100%}
 .rprog{position:absolute;top:12px;left:14px;right:14px;height:4px;background:rgba(255,255,255,.3);border-radius:4px;z-index:3}.rprog i{display:block;height:100%;width:100%;background:#fff;border-radius:4px;transform:scaleX(0);transform-origin:left;will-change:transform}
-.rcap{position:absolute;left:16px;right:76px;bottom:132px;z-index:3;font:700 clamp(18px,2.2vh,22px)/1.35 Poppins;text-shadow:0 2px 10px rgba(0,0,0,.5)}.rcap span{opacity:.35;transition:opacity .25s}.rcap span.on{opacity:1}
+.rcap{margin-bottom:6px;font:700 clamp(18px,2.2vh,22px)/1.35 Poppins;text-shadow:0 2px 10px rgba(0,0,0,.5)}.rcap span{opacity:.35;transition:opacity .25s}.rcap span.on{opacity:1}
 .rmeta{position:absolute;left:16px;right:80px;bottom:20px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.rmeta h2{font-size:19px}.rlink{color:#fff;font-size:13px;opacity:.9}
 .rrail{position:absolute;right:8px;bottom:110px;display:flex;flex-direction:column;gap:14px;z-index:3}
 .rrail button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px;min-width:56px;min-height:56px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}.rrail button.on svg{fill:#E4572E;stroke:#E4572E}.rrail button[data-like].on svg{fill:#FFC83D;stroke:#FFC83D;filter:drop-shadow(0 0 8px rgba(255,200,61,.9))}.rrail button[data-like].on svg path:first-child{fill:none}.rrail button[data-like].pop svg{animation:bpop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes bpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
@@ -2177,7 +2177,7 @@ const REELS=[
   <circle cx="95" cy="85" r="7" fill="#fff"/><text x="110" y="78" font-size="16" fill="#fff" font-family="Inter" font-weight="600">Portugal</text>
   <circle cx="270" cy="330" r="7" fill="#FFE08A"/><text x="226" y="318" font-size="16" fill="#FFE08A" font-family="Inter" font-weight="600">Calicut</text>
   <text class="a-pop" x="262" y="170" text-anchor="middle" font-size="50" font-weight="700" fill="#fff" font-family="Poppins" style="animation-delay:9.2s">1498</text>`},
- {id:'eye',k:'science',title:'Your eye sees things upside down',ch:6,bg:['#122B3A','#2C7361'],caps:['Light from an object enters your eye.','The lens bends the light and focuses it…','…on the retina — but the image is upside down!','Your brain flips it, so you see it the right way up.'],
+ {id:'eye',k:'science',title:'Your eye sees things upside down',ch:9,bg:['#122B3A','#2C7361'],caps:['Light from an object enters your eye.','The lens bends the light and focuses it…','…on the retina — but the image is upside down!','Your brain flips it, so you see it the right way up.'],
   svg:`<g transform="translate(40 260)"><rect x="-8" y="40" width="16" height="50" fill="#8B5A2B"/><path d="M0 -30l34 70H-34z" fill="#5FD0AE"/></g>
   <g fill="none" stroke="#E8F6F1" stroke-width="3"><ellipse cx="212" cy="300" rx="95" ry="90"/></g><ellipse cx="138" cy="300" rx="14" ry="44" fill="#9EE6D0" opacity=".9"/>
   <path d="M296 230a95 90 0 0 1 0 140" fill="none" stroke="#E4572E" stroke-width="6"/><text x="262" y="414" font-size="15" fill="#FFB49A" font-family="Inter" font-weight="600">retina</text><text x="122" y="370" font-size="15" fill="#9EE6D0" font-family="Inter" font-weight="600">lens</text>
@@ -2280,8 +2280,7 @@ function reelsRound(rd){
   <div class="rprog"><i></i></div>
   <button class="rsound" data-sound aria-pressed="${st.sound}" aria-label="${st.sound?'Turn sound off':'Turn sound on'}">${ic(st.sound?'vol':'mute',22,'#fff')}</button>
   <svg class="rscene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${r.svg}</svg>
-  <div class="rcap" aria-live="off"></div>
-  <div class="rmeta"><span class="pill" style="background:#fff;color:#111215">${SUB[r.k].name}</span><h2>${r.title}</h2><a href="#${r.k}-notes" data-sch="${r.k}:${r.ch}" class="rlink">Open chapter: ${SUB[r.k].chapters[r.ch]} ›</a></div>
+  <div class="rmeta"><div class="rcap" aria-live="off"></div><span class="pill" style="background:#fff;color:#111215">${SUB[r.k].name}</span><h2>${r.title}</h2><a href="#${r.k}-notes" data-sch="${r.k}:${r.ch}" class="rlink">Open chapter: ${SUB[r.k].chapters[r.ch]} ›</a></div>
   <div class="rrail"><button data-like="${r.id}" class="${st.likes[r.id]?'on':''}" aria-pressed="${!!st.likes[r.id]}" aria-label="Like">${ic('bulb',26,'#fff')}<span>${st.likes[r.id]?'Liked':'Like'}</span></button>
    <button data-save="${r.id}" class="${st.saves[r.id]?'on':''}" aria-pressed="${!!st.saves[r.id]}" aria-label="Save">${ic('bookmark',26,'#fff')}<span>${st.saves[r.id]?'Saved':'Save'}</span></button>
    <button data-rshare="${r.id}" aria-label="Share">${ic('share',26,'#fff')}<span>Share</span></button></div>

@@ -79,6 +79,8 @@ body.land .rph{transform:rotate(90deg)}
 body.land .bnav,body.land .side{display:none}body.land .app{grid-template-columns:minmax(0,1fr)}body.land .mtop{position:static}body.land .main{padding-bottom:84px}
 body.land .rotb:not([hidden]){display:grid;bottom:16px;right:16px}body.land .xfab{bottom:16px;right:80px}
 /* iPhone: turn the page itself */
-body.rot{position:fixed;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);overflow:hidden}
+body.rot{position:fixed;inset:0;overflow:hidden}
+body.rot.turn{inset:auto;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+body.turn .sheet,body.turn .shs,body.turn .pc-bg>*{max-height:92vw;overflow-y:auto}
 body.rot #app{height:100%;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}body.rot .app{min-height:100%}
 @media(prefers-reduced-motion:reduce){.rotb.hint .rph{animation:none}}
