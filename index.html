@@ -627,6 +627,7 @@ function sbToUser(u){const m=u.user_metadata||{};return{name:m.name||m.full_name
 async function cloudLoad(u){
  const owner=(()=>{try{return JSON.parse(localStorage.getItem('ev-owner'))}catch(_){return null}})();
  if(owner&&owner!==u.id)wipeLocal();
+ if(owner!==u.id)Object.keys(localStorage).filter(k=>k.startsWith('ev-time-')).forEach(k=>localStorage.removeItem(k)); // study time never passes to another student
  const rp=()=>{try{return JSON.parse(localStorage.getItem('ev-redpen'))}catch(_){return null}},rpL=rp(),tk=window.evTime?'ev-'+evTime.own():'',tL=tk&&localStorage.getItem(tk); // only this device writes its study time, so its copy is the newest. Red Pen saves on its own page, so keep the newer copy
  const {data,error}=await sb.from('user_data').select('key,value');if(error)throw error;
  if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}});
@@ -2530,7 +2531,7 @@ function render(){
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
- if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){window.evTime?.flush();cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
+ if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){window.evTime?.stop();cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
  const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social|english)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
  const inApp=needAuth||h==='pick'||h==='project';
  if(inApp&&!st.user){history.replaceState(null,'','#signin');h='signin'}
