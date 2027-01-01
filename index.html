@@ -1303,7 +1303,8 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)ret
   else if(d.ev==='eng-test'&&d.n>0){const s5=Math.round(Math.min(d.s,d.n)/d.n*5),x=st.tests.english||{taken:0,best:0,last:0};x.taken++;x.last=s5;if(s5>=x.best)x.bestAt=Date.now();x.best=Math.max(x.best,s5);st.tests.english=x;store.set('tests',st.tests);logAct('test','English test · '+String(d.u).slice(0,30)+': '+d.s+'/'+d.n);if(s5>=4)toast('Great score! Your English certificate is in Profile.')}
   return}
  if(d.ev==='stream-res'&&d.ch){store.set('streamRes',{ch:String(d.ch).slice(0,2),name:String(d.name||'').slice(0,40),top:(d.top||[]).slice(0,3),games:d.games||{},lang:d.lang==='kn'?'kn':'en',at:+d.at||Date.now()});logAct('stream','Stream guide: you are '+String(d.name||'')+(d.top&&d.top[0]?' · best match '+d.top[0].n:''));return}
- if(d.ev==='sci-games-h'){sciGamesView.h=Math.max(600,Math.ceil(d.h)+8);const f=document.getElementById('sgf');if(f)f.style.height=sciGamesView.h+'px'}
+ if(d.ev==='sci-games-h'){sciGamesView.h=Math.max(320,Math.ceil(d.h)+2);const f=document.getElementById('sgf');if(f)f.style.height=sciGamesView.h+'px'}
+ if(d.ev==='sci-games-top'){const f=document.getElementById('sgf');if(f){const b=f.getBoundingClientRect(),y=window.evRot?.turned()?innerWidth-b.right:b.top;if(y<0)window.scrollBy(0,y-90)}}
  if(d.ev==='sci-game'){logAct('game',d.text);try{store.set('sci-games',JSON.parse(localStorage.getItem('ev-sci-games')))}catch(_){}}});
 function gameView(k){
  const g=GAMES[k];

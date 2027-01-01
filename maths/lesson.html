@@ -166,7 +166,7 @@ const N=Math.min(14,Math.max(1,parseInt(P.get('ch'))||1)),V=P.get('v')==='sol'?'
 const inFrame=window.parent!==window;
 const NAMES=['Real Numbers','Polynomials','Pair of Linear Equations in Two Variables','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Some Applications of Trigonometry','Circles','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let lastH=0;const sendH=()=>{if(!inFrame)return;requestAnimationFrame(()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-lastH)>2){lastH=h;try{parent.postMessage({ev:'maths-h',h},location.origin)}catch(e){}}})};
+let lastH=0;const sendH=()=>{if(!inFrame)return;requestAnimationFrame(()=>{const h=document.body.offsetHeight;if(Math.abs(h-lastH)>2){lastH=h;try{parent.postMessage({ev:'maths-h',h},location.origin)}catch(e){}}})};
 new ResizeObserver(sendH).observe(document.body);
 function goCh(n,v){if(inFrame){try{parent.postMessage({ev:'maths-ch',ch:n-1,v},location.origin);return}catch(e){}}const q=new URLSearchParams({ch:n});if(v==='sol')q.set('v','sol');if(T)q.set('t',T);location.search=q.toString()}
 
