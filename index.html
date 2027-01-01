@@ -28,6 +28,7 @@ var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(+
 <meta name="application-name" content="ExpoVidya">
 <script src="pwa.js"></script>
 <script src="study-time.js"></script>
+<script src="rotate.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -1296,7 +1297,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)ret
  if(typeof d.ev==='string'&&d.ev.startsWith('eng-')){const f=document.getElementById('enf');if(!f||e.source!==f.contentWindow)return;
   if(d.ev==='eng-h'){const h=Math.max(320,Math.ceil(d.h)+6);f.style.height=h+'px';engView.h[f.src.split('#')[1]]=h}
   else if(d.ev==='eng-go')engGo(d.h);
-  else if(d.ev==='eng-top'){const y=f.getBoundingClientRect().top;if(y<0)window.scrollBy(0,y-90)}
+  else if(d.ev==='eng-top'){const b=f.getBoundingClientRect(),y=window.evRot?.turned()?innerWidth-b.right:b.top;if(y<0)window.scrollBy(0,y-90)}
   else if(d.ev==='eng-save'){try{store.set('eng',JSON.parse(localStorage.getItem('ev-eng')))}catch(_){}}
   else if(d.ev==='eng-test'&&d.n>0){const s5=Math.round(Math.min(d.s,d.n)/d.n*5),x=st.tests.english||{taken:0,best:0,last:0};x.taken++;x.last=s5;if(s5>=x.best)x.bestAt=Date.now();x.best=Math.max(x.best,s5);st.tests.english=x;store.set('tests',st.tests);logAct('test','English test · '+String(d.u).slice(0,30)+': '+d.s+'/'+d.n);if(s5>=4)toast('Great score! Your English certificate is in Profile.')}
   return}
@@ -2508,7 +2509,7 @@ const APP=['home','subjects','mini','friends','notifications','papers','stream',
   if(anim){p.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';p.style.transform='translateX(0)';if(i){i.style.transition='opacity .2s,transform .2s';i.style.opacity='0';i.style.transform='scale(.6)'}
    setTimeout(()=>{p.style.transition='';p.style.transform='';p.classList.remove('swpage');i&&i.remove()},230)}
   else{p.style.transition='';p.style.transform='';p.classList.remove('swpage');i&&i.remove()}}
- document.addEventListener('touchstart',e=>{on=false;eng=false;if(e.touches.length!==1||document.querySelector('.pc-bg'))return;
+ document.addEventListener('touchstart',e=>{on=false;eng=false;if(window.evRot?.turned()||e.touches.length!==1||document.querySelector('.pc-bg'))return;
   const t=e.touches[0];if(blocked(e.target))return;href=backHref();if(!href)return;
   sx=t.clientX;sy=t.clientY;dx=0;t0=performance.now();on=true},{passive:true});
  document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
@@ -2561,6 +2562,7 @@ function render(){
  else {html=landing();scrollTop=!["features","how","available","faq","install"].includes(h)}
  stopReels();kanStop();closeShare(true);document.body.dataset.page=h;render.prev=render.cur;render.cur=h;
  $('#app').innerHTML=html;
+ window.evRot?.sync(st.user?h:'');
  initShelf();initReels();loadEvn();initKan();initPdf();
  if(st.user)warmMini();else if(RBOX){stopReels();RBOX.remove();RBOX=null;warmMini.on=0}
  document.title=h==='top'||!h?'ExpoVidya':'ExpoVidya · '+(SUB[h]?.name||(/^kannada-/.test(h)?(KAN.find(l=>'kannada-'+l.id===h)?.en||'Kannada'):h==='kannada'?'Kannada':h==='exo'?'EXO':h==='exo-history'?'EXO history':h.replace('-',' ')));
@@ -2570,6 +2572,7 @@ function render(){
  {const cb=document.getElementById('cb');if(cb)cb.scrollTop=cb.scrollHeight}
  {const on=document.querySelector('.ltabs a.on');if(on){const n=on.parentElement;n.scrollLeft=on.offsetLeft-n.clientWidth/2+on.clientWidth/2}}
 }
+window.evRot?.start({redraw:h=>{if(/^read-/.test(h))initPdf()}}); // fit PDF pages to the new width
 const rerender=()=>{render.keep=true;render()};
 window.addEventListener('hashchange',render);
 /* Analytics: tell Google Tag Manager about each in-app page (the part after #). Runs after render() so redirects are settled; sign-in tokens are never sent. */

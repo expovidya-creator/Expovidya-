@@ -64,3 +64,21 @@
 .xthread .xdays ul{grid-column:1/-1;list-style:none;padding:0;margin:0}.xdays ul li{margin:2px 0!important;color:var(--muted)}
 @media(max-width:520px){.xrep table.xadv,.xadv tbody{display:block}.xadv thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .xadv tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.xadv th,.xadv td{display:block;border:0!important;padding:2px 0!important}.xadv tbody th{font-size:15px}.xadv td:nth-child(2)::before{content:'Why: ';font-weight:600}.xadv td:nth-child(3)::before{content:'Tip: ';font-weight:600}}
+
+/* Turn-screen button on opened subjects (rotate.js) */
+.rotb{display:none;position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:29;width:52px;height:52px;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer;padding:0}
+.rotb.up,.rott.up{bottom:calc(144px + env(safe-area-inset-bottom))}
+.rott{display:none;position:fixed;right:76px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:29;height:52px;align-items:center;pointer-events:none;color:var(--ink);font:600 14px/1.2 Inter,sans-serif}
+.rott.on::before{content:'';position:absolute;inset:6px -14px 6px -16px;z-index:-1;border-radius:20px 0 0 20px;background:var(--card);border:1px solid var(--line);border-right:0}
+@media(any-pointer:coarse) and (orientation:portrait){.rotb:not([hidden]){display:grid}.rott.on{display:flex}}
+@media(min-width:901px){.rotb{bottom:24px}.rott{bottom:24px}.rotb.up,.rott.up{bottom:94px}}
+.rph{transform-box:fill-box;transform-origin:center}.rotb.hint .rph{animation:rph 1.5s ease-in-out .5s 3}
+@keyframes rph{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(90deg)}100%{transform:rotate(0)}}
+body.land .rph{transform:rotate(90deg)}
+/* sideways: the whole height is for reading, so the bars go */
+body.land .bnav,body.land .side{display:none}body.land .app{grid-template-columns:minmax(0,1fr)}body.land .mtop{position:static}body.land .main{padding-bottom:84px}
+body.land .rotb:not([hidden]){display:grid;bottom:16px;right:16px}body.land .xfab{bottom:16px;right:80px}
+/* iPhone: turn the page itself */
+body.rot{position:fixed;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);overflow:hidden}
+body.rot #app{height:100%;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}body.rot .app{min-height:100%}
+@media(prefers-reduced-motion:reduce){.rotb.hint .rph{animation:none}}
