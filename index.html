@@ -27,6 +27,7 @@ var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(+
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="application-name" content="ExpoVidya">
 <script src="pwa.js"></script>
+<script src="study-time.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -615,7 +616,7 @@ async function googleGo(b){if(!GOOGLE_ON){try{const j=await (await fetch(SB_URL+
  if(b)b.disabled=true;wantPick();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE(),queryParams:{prompt:'select_account'}}});if(error){if(b)b.disabled=false;toast(niceErr(error))}}
 const sb=(/(\.github\.io|expovidya\.com)$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 if(sb)fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>{GOOGLE_ON=!!j?.external?.google}).catch(()=>{});
-const LOCAL_ONLY=['exoh','user','rem-s','owner'],KEEP_ON_DEVICE=['theme','sound','snd','msnd','rem-s'];
+const LOCAL_ONLY=['exoh','user','rem-s','owner','dev'],KEEP_ON_DEVICE=['dev','theme','sound','snd','msnd','rem-s'];
 const SITE=()=>location.origin+location.pathname;
 let sbUid=null,pT=null;const pend={};
 function cloudPush(k,v){if(!sb||!sbUid||LOCAL_ONLY.includes(k))return;pend[k]=v;clearTimeout(pT);pT=setTimeout(cloudFlush,700)}
@@ -626,10 +627,11 @@ function sbToUser(u){const m=u.user_metadata||{};return{name:m.name||m.full_name
 async function cloudLoad(u){
  const owner=(()=>{try{return JSON.parse(localStorage.getItem('ev-owner'))}catch(_){return null}})();
  if(owner&&owner!==u.id)wipeLocal();
- const rp=()=>{try{return JSON.parse(localStorage.getItem('ev-redpen'))}catch(_){return null}},rpL=rp(); // Red Pen saves on its own page, so keep the newer copy
+ const rp=()=>{try{return JSON.parse(localStorage.getItem('ev-redpen'))}catch(_){return null}},rpL=rp(),tk=window.evTime?'ev-'+evTime.own():'',tL=tk&&localStorage.getItem(tk); // only this device writes its study time, so its copy is the newest. Red Pen saves on its own page, so keep the newer copy
  const {data,error}=await sb.from('user_data').select('key,value');if(error)throw error;
  if(data.length){wipeLocal();data.forEach(r=>{try{localStorage.setItem('ev-'+r.key,JSON.stringify(r.value))}catch(_){}});
-  if(rpL&&(rpL.t||0)>((rp()||{}).t||0)){try{localStorage.setItem('ev-redpen',JSON.stringify(rpL))}catch(_){}setTimeout(()=>cloudPush('redpen',rpL),2500)}}
+  if(rpL&&(rpL.t||0)>((rp()||{}).t||0)){try{localStorage.setItem('ev-redpen',JSON.stringify(rpL))}catch(_){}setTimeout(()=>cloudPush('redpen',rpL),2500)}
+  if(tL){try{localStorage.setItem(tk,tL)}catch(_){}}}
  else{sbUid=u.id;Object.keys(localStorage).filter(k=>k.startsWith('ev-')).forEach(k=>{const key=k.slice(3);if(!LOCAL_ONLY.includes(key)){try{pend[key]=JSON.parse(localStorage.getItem(k))}catch(_){}}});await cloudFlush()}
  localStorage.setItem('ev-owner',JSON.stringify(u.id));
 }
@@ -1449,7 +1451,7 @@ function termsBody(){const h=(t)=>`<h2 style="font-size:19px;margin:22px 0 6px">
  ${h('3. Friends and chat rules')}${ul(['Only add people you know from school or class.','Never share your phone number, home address, passwords or photos of other people.','No bullying, rude or scary messages, adult content, spam, selling, cheating in exams or sharing exam papers that have not been released.','Use Report or Block inside a chat if someone makes you uncomfortable. Our team reviews every report. We may remove messages and suspend or delete accounts that break these rules.'])}
  ${h('4. Copyright')}${p('<strong>© 2026 ExpoVidya. All rights reserved.</strong> All notes, lessons, explanations, memory tricks, diagrams, drawings, videos, audio lessons, posters, tests, games, the ExpoVidya name and logo and the design of the app belong to ExpoVidya or the people who made them for us, and are protected by the Copyright Act, 1957 and other laws.')}
  ${ul(['You may use them for your own personal study inside the app.','You may not copy, download with other tools, screenshot to share in bulk, re-upload, print to sell, translate, or share our content on other apps, websites, YouTube or social media without our written permission.','Saved notes stay inside ExpoVidya (Profile → Saved). They are for your own study on your own device.','Previous year question papers belong to the Karnataka School Examination and Assessment Board (KSEAB) and are shown for practice only. Chapter names follow the Karnataka Textbook Society (KTBS) textbooks, which belong to their owners.','Think something here uses your work without permission? Email us at '+SUPPORT+' and we will check it and remove it if needed.'])}
- ${h('5. Privacy — what we keep')}${ul(['Your name, email, username, class, board and the profile photo you choose.','Your study progress, test scores, badges and saved items, so they sync across your devices.','Your friends list and chat messages, and any reports you make or that are made about you.','We do not sell your data. We do not show your city. Your school is hidden on your profile card unless you switch it on in Settings.','We may use analytics tools to count page visits and improve the app.','Deleting your account removes your profile, progress, friends and chats.'])}
+ ${h('5. Privacy — what we keep')}${ul(['Your name, email, username, class, board and the profile photo you choose.','Your study progress, test scores, badges and saved items, so they sync across your devices.','How long you spend on each subject and page in the app, for the last 60 days. Only you can see it, in your EXO report.','Your friends list and chat messages, and any reports you make or that are made about you.','We do not sell your data. We do not show your city. Your school is hidden on your profile card unless you switch it on in Settings.','We may use analytics tools to count page visits and improve the app.','Deleting your account removes your profile, progress, friends and chats.'])}
  ${h('6. Fair use of the app')}${p('Do not try to break, overload or hack ExpoVidya, read other students’ data, or use bots. We may update, change or stop parts of the app, and we may update these terms. If we make big changes we will tell you in the app.')}
  ${h('7. Contact')}${p('Questions, reports or copyright requests: <a href="mailto:'+SUPPORT+'">'+SUPPORT+'</a>')}
  <p class="tiny muted" style="margin-top:22px">© 2026 ExpoVidya. All rights reserved.</p>`}
@@ -2528,7 +2530,7 @@ function render(){
  if(!render.init){render.init=1;if(h==='top'||h===''){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}}
  if((h==='signin'||h==='signup')&&!st.otherAcc){const to=st.user?'home':null;if(to){h=to;history.replaceState(null,'','#'+to)}}
  if(h==='parents'||h==='parent'||/^p-/.test(h)){h=st.user?'home':'top';history.replaceState(null,'','#'+h)}
- if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
+ if(h==='logout'){if(st.user)store.set('rem-s',{name:st.user.name,email:st.user.email});if(sb){window.evTime?.flush();cloudFlush().then(()=>pushOff(true)).finally(()=>sb.auth.signOut());sbUid=null;wipeLocal()}st.exo=[];st.exoId=null;try{localStorage.removeItem('ev-exoh')}catch(_){}st.user=null;store.set('user',null);toast('You have logged out.');history.replaceState(null,'','#top');h='top'}
  const needAuth=APP.includes(h)||SUB[h]||/^(science|maths|social|english)-(notes|summary|videos|tests|games)$/.test(h)||/^(chat|study|cert|profile|kannada|help|read|watch)-/.test(h);
  const inApp=needAuth||h==='pick'||h==='project';
  if(inApp&&!st.user){history.replaceState(null,'','#signin');h='signin'}
@@ -2904,7 +2906,7 @@ async function exoCode(c){
  return `<strong>${esc(data.title||'Your questions')}</strong><p class="small muted">${data.questions.length} question${data.questions.length>1?'s':''}</p><div class="xq">${data.questions.map(x=>exoQ(x.q,x.a,x.m)).join('')}</div>`}
 /* Hints about question codes stay hidden until the owner adds codes: then set this to true. Typing a code works either way. */
 const EXO_CODES=false;
-const EXO_HELP=`<strong>Hi, I'm EXO, your study helper.</strong><p>You can ask me:</p><ul><li>a doubt, like “Why is the small intestine long?”</li><li>“How am I studying?” for your EXO Score</li><li>“What should I study today?”</li><li>“Important questions on electricity”</li>${EXO_CODES?'<li>or type a question code</li>':''}</ul>`;
+const EXO_HELP=`<strong>Hi, I'm EXO, your study helper.</strong><p>You can ask me:</p><ul><li>a doubt, like “Why is the small intestine long?”</li><li>“How am I studying?” for your weekly report</li><li>“My EXO score” for your score out of 100</li><li>“What should I study today?”</li><li>“Important questions on electricity”</li>${EXO_CODES?'<li>or type a question code</li>':''}</ul>`;
 const EXO_CARE=`<strong>I'm really glad you told me. You matter, and you don't have to handle this alone.</strong><p>I'm a study helper, so I can't give you the support you deserve. Please talk to a person now: a parent, a teacher, or any adult you trust. Stay near them.</p><p>You can also call, free, from anywhere in India:</p><p class="xcall"><a class="btn b-navy" href="tel:14416">Tele-MANAS 14416</a> <a class="btn b-navy" href="tel:1098">Childline 1098</a> <a class="btn b-ghost" href="tel:112">Emergency 112</a></p><p>If you are in danger right now, call 112 or go to an adult near you.</p>`;
 const EXO_SAFE=`<strong>I'm sorry this is happening. It is not your fault.</strong><p>Please tell an adult you trust today, like a parent or a teacher. You can call Childline free on 1098, or 112 if you are in danger now.</p><p class="xcall"><a class="btn b-navy" href="tel:1098">Childline 1098</a> <a class="btn b-ghost" href="tel:112">Emergency 112</a></p><p class="small muted">If it is someone in ExpoVidya chat, open the chat to block or report them.</p>`;
 const exoStress=()=>`<strong>That sounds hard. Many students feel this before exams.</strong><p>Put the book down for five minutes, drink some water and breathe slowly. Then do one small thing, like one page or one question.</p><p>Tell someone at home or a teacher how you feel. If it stays heavy, Tele-MANAS (14416) is a free helpline where you can talk to someone.</p><div class="xchips">${exoAskB('What should I study today?','Give me one small step')}</div>`;
@@ -2917,6 +2919,7 @@ async function exoAnswer(q,only,quiet){
  const c=exoCodeIn(q);if(c)return{h:await exoCode(c)};
  if(EXO_RX.hello.test(q))return{h:/thank|^\s*ok/i.test(q)?'<p>Happy to help. Ask me anything from your subjects.</p>':EXO_HELP};
  if(/[\u0C80-\u0CFF]/.test(q)&&!/[a-z]{3}/i.test(q))return{h:'<p class="kn">ಸದ್ಯಕ್ಕೆ ನನಗೆ ಇಂಗ್ಲಿಷ್ ಪ್ರಶ್ನೆಗಳು ಮಾತ್ರ ಅರ್ಥವಾಗುತ್ತವೆ.</p><p>For now I understand questions in English only.</p>'};
+ if(EXO_REPORT.test(q)&&!/improve|increase|boost/i.test(q))return{h:exoReportHtml(),keep:1,tag:'Report'};
  if(EXO_RX.score.test(q)&&!/improve|increase|boost/i.test(q))return{h:exoScoreHtml(),keep:1,tag:'My score'};
  if(EXO_RX.imp.test(q)){await Promise.all([hixLoad(),exoImp()]);const t=exoTopic(q);return{h:exoImpHtml(t),tag:t&&t.k||'Exam questions'}}
  if(EXO_RX.stress.test(q))return{h:exoStress()};
@@ -2930,6 +2933,73 @@ function exoAsk(q,only){q=q.trim().slice(0,400);if(!q)return;const x={q,only,at:
 const exoMsg=x=>x.r?hqaHtml({k:x.r[0].e.s,q:x.q,r:x.r})+(x.near?'<p class="tiny muted" style="margin:0">This is the closest part of the chapter notes. It may not be the full answer.</p>':''):`<div class="hmsg me">${exoCodeIn(x.q)?'Question code':esc(x.q)}</div><div class="hmsg bot">${x.wait?'Looking…':x.h}${x.old?`<p class="tiny muted">Answer from ${exoDay(x.old)}, ${exoTime(x.old)}. Ask again for today's.</p>`:''}</div>`;
 function exoPaint(){const t=document.getElementById('xthread');if(!t)return;t.innerHTML=st.exo.map(exoMsg).join('');const me=t.querySelectorAll('.hmsg.me'),l=me[me.length-1];
  if(l)window.scrollTo({top:l.getBoundingClientRect().top+scrollY-84,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+
+/* ---------- Weekly report: study timer (study-time.js) + tests, chapters and games already saved ----------
+   This week = last 7 days with today; last week = the 7 days before. Checks: tools/check_report.py */
+function timeKey(){if(!st.user||DEG())return null;const h=render.cur||'',m=h.match(/^(science|maths|social|english)(?:-([a-z]+))?$/);
+ if(m)return m[1]+'|'+(m[2]||'open');
+ if(/^kannada/.test(h))return'kannada|audio';
+ const r=h.match(/^read-(sci|soc)-/);if(r)return(r[1]==='sci'?'science':'social')+'|pdf';
+ const X=[[/^(papers|read-)/,'papers'],[/^(mini$|watch-)/,'mini'],[/^study-/,'room'],[/^(friends|notifications|chat-)/,'friends'],[/^exo/,'exo'],[/^help/,'help'],[/^stream$/,'stream'],[/^(profile|cert-|terms)/,'profile'],[/^(home|more|subjects)$/,'home']].find(x=>x[0].test(h));
+ return X?'|'+X[1]:null}
+const TIME_PAGE={papers:'Previous papers',redpen:'Red Pen',mini:'Mini',room:'Study room',friends:'Friends and chat',exo:'EXO',help:'Help',stream:'Stream guide',profile:'Profile',home:'Home'};
+function timeLabel(key){const[k,t]=key.split('|');if(!k)return TIME_PAGE[t]||'Other';if(k==='kannada')return'Kannada audio lessons';
+ const o=OPTS.find(x=>x[0]===t);return(SUB[k]?SUB[k].name:'Other')+': '+(t==='open'?'chapter list':t==='pdf'?'PDF notes':o?optFor(k,o)[1]:'other')}
+const secTxt=s=>s<=0?'0 min':s<60?'under 1 min':fmtMins(Math.round(s/60)).trim();
+const avgOf=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+function weekData(now=Date.now()){
+ const T=window.evTime?evTime.read():{d:{},h:{}},d0=new Date(now),at=i=>+new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-i),stampOf=t=>{const d=new Date(t);return String(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())};
+ const D=exoData(),study=k=>/^[a-z]+\|/.test(k)||/^\|(papers|redpen|exo|room|help)$/.test(k);
+ const span=(a,b)=>{const pages={},hrs=[0,0,0,0];for(let i=a;i<b;i++){const k=stampOf(at(i));Object.entries(T.d[k]||{}).forEach(([p,s])=>pages[p]=(pages[p]||0)+s);(T.h[k]||[]).forEach((s,j)=>hrs[j]+=s)}
+  const sum=f=>Object.entries(pages).filter(([p])=>f(p)).reduce((x,[,s])=>x+s,0);return{pages,hrs,study:sum(study),other:sum(p=>!study(p)),sub:k=>sum(p=>p.startsWith(k+'|'))}};
+ const W=span(0,7),L=span(7,14),inW=t=>t>=at(6)&&t<at(-1),inL=t=>t>=at(13)&&t<at(6);
+ // English tests are saved only in the activity list, as "English test · Unit: 7/10"
+ const eng=st.log.map(e=>{const m=e.type==='test'&&/^English test/.test(e.text)&&e.text.match(/(\d+)\/(\d+)\s*$/);return m&&+m[2]?{at:e.at,p:Math.min(100,Math.round(m[1]/m[2]*100))}:null}).filter(Boolean);
+ const subs=D.subs.map(s=>{const t=s.k==='english'?eng:s.h.map(x=>({at:x.at,p:sqPct(x)}));
+  return{k:s.k,name:SUB[s.k].name,read:Math.round(s.done.length/s.total*100),done:s.done.length,total:s.total,now:W.sub(s.k),was:L.sub(s.k),tNow:t.filter(x=>inW(x.at)).map(x=>x.p),tWas:t.filter(x=>inL(x.at)).map(x=>x.p),avg:avgOf(s.tests.slice(-3))}});
+ if(W.sub('kannada')+L.sub('kannada')>0)subs.push({k:'kannada',name:'Kannada',read:null,now:W.sub('kannada'),was:L.sub('kannada'),tNow:[],tWas:[],avg:null});
+ const log=st.log.filter(e=>EXO_STUDY.test(e.type)&&inW(e.at));
+ const days=[...Array(7).keys()].reverse().map(i=>{const t=at(i),e=at(i-1),p=T.d[stampOf(t)]||{},pg=Object.entries(p).filter(([k,s])=>study(k)&&s>=30).sort((a,b)=>b[1]-a[1]);
+  return{at:t,sec:Object.entries(p).filter(([k])=>study(k)).reduce((a,[,s])=>a+s,0),pages:pg,log:log.filter(x=>x.at>=t&&x.at<e)}});
+ const first=Object.keys(T.d).sort()[0];
+ return{D,W,L,subs,days,log,first,studied:days.filter(x=>x.sec>=300||x.log.length).length,tests:subs.flatMap(s=>s.tNow),games:log.filter(e=>e.type==='game').length,
+  full:!!first&&first<=stampOf(at(13)),any:!!first&&first<stampOf(at(6))}}
+/* What to improve: fixed rules, most useful first, five at most. */
+function weekAdvice(R){const{D,W,subs}=R,A=[],go=(h,t,c)=>({h,b:t,c}),main=subs.filter(s=>s.read!==null);
+ exoWeak(D.subs).filter(w=>w.p<80).slice(0,2).forEach(w=>A.push({w:exoCh(w.k,w.ci),y:`Your test average here is ${w.p}%.`,t:w.p<50?'Read the chapter again slowly. Close it, write the main points from memory, then take the test.':'Look at the questions you got wrong, revise only those parts, then test again the same day.',...go(w.k+(w.k==='maths'?'-notes':'-summary'),'Revise',w.k+':'+w.ci)}));
+ const dn=main.filter(s=>s.tNow.length&&s.tWas.length&&avgOf(s.tWas)-avgOf(s.tNow)>=10).sort((a,b)=>(avgOf(b.tWas)-avgOf(b.tNow))-(avgOf(a.tWas)-avgOf(a.tNow)))[0];
+ if(dn)A.push({w:dn.name+' marks',y:`They went from ${avgOf(dn.tWas)}% to ${avgOf(dn.tNow)}%.`,t:'Slow down. Read each question twice and check your answers before you finish.',...go(dn.k+'-tests','Open tests')});
+ const un=D.subs.filter(s=>s.perCh).map(s=>[s,s.done.find(c=>!s.tested.includes(c))]).find(x=>x[1]!==undefined);
+ if(!D.R.ready)A.push({w:'Take your first test',y:'EXO needs one test to see what you remember.',t:'Pick a chapter you have read. One test takes about 10 minutes.',...go(un?un[0].k+'-tests':'subjects',un?'Open tests':'Open subjects')});
+ else if(un)A.push({w:exoCh(un[0].k,un[1]),y:'You finished this chapter but never tested it.',t:'Take its test. Testing yourself helps you remember more than reading again.',...go(un[0].k+'-tests','Open tests')});
+ if(W.study>=3600){const lo=main.filter(s=>s.done<s.total&&s.now<W.study*.1).sort((a,b)=>a.now-b.now)[0];
+  if(lo)A.push({w:'More time for '+lo.name,y:`Only ${secTxt(lo.now)} of your ${secTxt(W.study)} went here.`,t:`Start your day with 20 minutes of ${lo.name}, before the subjects you like more.`,...go(lo.k,'Open '+lo.name)})}
+ if(W.other>W.study&&W.other>=1800)A.push({w:'Study first',y:`You spent ${secTxt(W.other)} outside study pages, like Mini and Friends.`,t:'Finish 25 minutes of study, then open Mini as your break.',...go('subjects','Open subjects')});
+ if(R.studied<5)A.push({w:'Study on more days',y:`You studied on ${R.studied} of the last 7 days.`,t:'Keep one fixed time each day, even 20 minutes. Small daily study beats one long day.',...go('profile-goals','Set a goal')});
+ if(D.R.ready&&!R.tests.length)A.push({w:'Test yourself this week',y:'You took no tests in the last 7 days.',t:'After each chapter, take its test the same day.',...go('subjects','Pick a subject')});
+ if(!A.length)A.push({w:'Keep going',y:'Your time, tests and chapters all look good.',t:'Solve one previous paper with a timer this week, then check it with Red Pen.',...go('papers','Open papers')});
+ return A.slice(0,5)}
+function exoReportHtml(){
+ const R=weekData(),{W,L,subs,D}=R,n=esc((st.user?.name||'there').split(' ')[0]),dt=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'}),pl=(x,w)=>`${x} ${w}${x===1?'':'s'}`;
+ const ranked=subs.filter(s=>s.avg!==null).sort((a,b)=>b.avg-a.avg),top=ranked[0],low=ranked[ranked.length-1],PART=['in the morning','in the afternoon','in the evening','at night'],hi=W.hrs.indexOf(Math.max(...W.hrs)),ta=avgOf(R.tests);
+ const S=[`${n}, you ${W.study>=60?`studied for <strong>${secTxt(W.study)}</strong>`:'were active'} on <strong>${pl(R.studied,'day')}</strong> out of 7.`,
+  R.tests.length?`You took ${pl(R.tests.length,'test')}, with an average of <strong>${ta}%</strong>${R.games?`, and played ${pl(R.games,'game')}`:''}.`:`You took no tests this week${R.games?`, but played ${pl(R.games,'game')}`:''}.`,
+  top?(low!==top&&low.avg<top.avg?`Your strongest subject is <strong>${esc(top.name)}</strong> (${top.avg}%). <strong>${esc(low.name)}</strong> (${low.avg}%) needs more work.`:`Your average in ${esc(top.name)} is <strong>${top.avg}%</strong>.`):'',
+  W.study>=600?`You study most ${PART[hi]}.`:'',D.R.ready?`Your EXO Score is <strong>${D.R.score} out of 100</strong>.`:''].filter(Boolean).join(' ');
+ const marks=s=>{if(s.read===null)return'';const a=avgOf(s.tNow),b=avgOf(s.tWas);return a!==null?`Tests: ${b!==null?b+'% → ':''}${a}%`:s.avg!==null?`No test this week. Average ${s.avg}%`:'No test yet'};
+ const cmp=s=>{if(!R.any)return'<small>Starts next week</small>';const d=Math.round(s.now/60)-Math.round(s.was/60);return `${secTxt(s.was)} → ${secTxt(s.now)}<small class="${d>0?'up':d<0?'dn':''}">${d>0?'▲ '+fmtMins(d).trim()+' more':d<0?'▼ '+fmtMins(-d).trim()+' less':'Same'}</small>`};
+ const pages=Object.entries(W.pages).filter(([,s])=>s>=30).sort((a,b)=>b[1]-a[1]),max=pages.length?pages[0][1]:1,pr=([k,s])=>`<li><span>${esc(timeLabel(k))}</span><b>${secTxt(s)}</b><span class="bar"><i style="width:${Math.max(3,Math.round(s/max*100))}%;background:${SUBC[k.split('|')[0]]||'#6B4FD8'}"></i></span></li>`;
+ const day=x=>{const bits=x.pages.slice(0,3).map(([k,s])=>esc(timeLabel(k))+' '+secTxt(s)).concat(x.log.slice().reverse().slice(0,3).map(e=>esc(String(e.text||'').slice(0,90)))),more=Math.max(0,x.pages.length-3)+Math.max(0,x.log.length-3);
+  return `<li class="${bits.length?'':'off'}"><strong>${new Date(x.at).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</strong><b>${x.sec?secTxt(x.sec):bits.length?'':'No study'}</b>${bits.length?`<ul>${bits.map(b=>`<li>${b}</li>`).join('')}${more?`<li>and ${more} more</li>`:''}</ul>`:''}</li>`};
+ const note=!R.first?'EXO has just started timing your study, so time will show from now on.':!R.full?`EXO started timing your study on ${dt(new Date(+R.first.slice(0,4),+R.first.slice(4,6)-1,+R.first.slice(6)))}, so ${R.any?'last week is not complete':'there is no last week to compare yet'}.`:'';
+ return `<div class="xrep"><strong class="xrt">Your weekly report</strong><p class="small muted">${dt(R.days[0].at)} to ${dt(R.days[6].at)}</p><p>${S}</p>
+ <h3>Your subjects</h3><table><thead><tr><th scope="col">Subject</th><th scope="col">Read</th><th scope="col">Last week → this week</th><th scope="col">Time spent</th></tr></thead><tbody>${subs.map(s=>`<tr><th scope="row">${esc(s.name)}<small>${marks(s)}</small></th><td>${s.read===null?'Audio':s.read+'%'}</td><td>${cmp(s)}</td><td>${secTxt(s.now)}</td></tr>`).join('')}</tbody></table>
+ <p class="small muted">Read is the share of chapters you marked done. Time spent is this week.${note?' '+note:''}</p>
+ <h3>What to improve</h3><table class="xadv"><thead><tr><th scope="col">Improve</th><th scope="col">Why</th><th scope="col">Tip</th></tr></thead><tbody>${weekAdvice(R).map(a=>`<tr><th scope="row">${esc(a.w)}</th><td>${esc(a.y)}</td><td>${esc(a.t)}${exoGo(a.h,a.b,a.c)}</td></tr>`).join('')}</tbody></table>
+ ${pages.length?`<h3>Time on each page</h3><ul class="xpg">${pages.slice(0,6).map(pr).join('')}</ul>${pages.length>6?`<details class="xhow"><summary>Show ${pages.length-6} more</summary><ul class="xpg">${pages.slice(6).map(pr).join('')}</ul></details>`:''}`:''}
+ <h3>Day by day</h3><ol class="xdays">${R.days.map(day).join('')}</ol></div>`}
+const EXO_REPORT=/^\W*report\W*$|\b(how am i (studying|doing|performing|learning)|how (is|are|.?s) my (study|studies|studying|progress|preparation|performance)|how did i (study|do|perform)\b(?!.*\bexperiment)|(my|give( me)?|show( me)?|send( me)?|weekly|week.?s?|study|progress) (a |the |my |full |this |last |week.?s? |weekly |study |progress )*report\b(?! (writing|format))|report (of|for|on) (my|this week|last week|the week)|what (is|are|were) my\b.{0,20}\bmarks|my (\w+ )?marks|my (study |subject )?(time ?line|timings?|study time)|how (much|many|long)\b(?!.*\b(have to|need|should|must|can|could)\b).{0,40}\bi\b.{0,20}\b(spen[dt]|spending|stud(y|ied|ying)|read|used?)\b|where (did|does|is) my time|what (did|have) i (been )?(stud\w+|read\w*)|analy[sz]e (me|my))/i;
+if(window.evTime)evTime.start({key:timeKey,push:cloudPush,playing:()=>[...document.querySelectorAll('.reel')].some(r=>r._ps===1)||(/^watch-/.test(render.cur||'')&&document.activeElement?.tagName==='IFRAME')});
 
 /* ---------- History: kept on this device only (key ev-exoh is in LOCAL_ONLY), cleared on log out ----------
    [{id, at, items:[{q, only, at, tag, h?}]}], newest first. h is kept only for answers that change with time (score, next steps, tips);
@@ -2975,14 +3045,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-exoopenc],
 const exoMark=(s=34)=>`<span class="xmark" aria-hidden="true">${logo(true,s,false)}</span>`;
 function exoPage(){
  return shell('exo',`${backLink(st.exoFrom||'home','Back')}<header class="xhead">${exoMark(46)}<div><h1>EXO</h1><p>Your study helper</p></div>${exoHistBtn()}</header>
- <div class="xchips" role="group" aria-label="Quick questions">${['How am I studying?','What should I study today?','Important questions','Study tips'].map(q=>exoAskB(q)).join('')}</div>
+ <div class="xchips" role="group" aria-label="Quick questions">${['My weekly report','My EXO score','What should I study today?','Important questions','Study tips'].map(q=>exoAskB(q)).join('')}</div>
  <div class="hthread xthread" id="xthread" aria-live="polite">${st.exo.map(exoMsg).join('')||`<div class="hmsg bot">${EXO_HELP}</div>`}</div>
  <form id="xf" class="xask" novalidate><input class="in" id="xq" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="${EXO_CODES?'Ask a doubt or type a code':'Ask a doubt'}" aria-label="Ask EXO"><button class="btn b-navy" aria-label="Send">${ic('send',20)}</button></form>
  <p class="tiny muted xnote">EXO answers from ExpoVidya notes. Check with your textbook or teacher. History stays only on this device.</p>`)}
 const EXO_ON=/^(home|subjects|science|maths|social|english|kannada|papers|profile|profile-(goals|saved|friends|account))$/;
 const exoFab=()=>{const h=location.hash.slice(1)||'home';return !DEG()&&EXO_ON.test(h)?`<a href="#exo" class="xfab" data-exofrom="${h}" aria-label="Ask EXO, your study helper">${exoMark(32)}<span>Ask EXO</span></a>`:''};
 function exoCard(){if(DEG())return'';const R=exoData().R;
- return `<section class="card xcard">${exoMark(40)}<div style="flex:1;min-width:0"><strong style="font-size:17px">${R.ready?`EXO Score: ${R.score} out of 100`:'Get your EXO Score'}</strong><p class="small muted">${R.ready?'See what is strong, what is weak and what to do next.':'Take one test and EXO will show how you are studying.'}</p></div><button type="button" class="btn b-navy" data-exoopen="How am I studying?">${R.ready?'See details':'Ask EXO'}</button></section>`}
+ return `<section class="card xcard">${exoMark(40)}<div style="flex:1;min-width:0"><strong style="font-size:17px">${R.ready?`EXO Score: ${R.score} out of 100`:'Get your EXO Score'}</strong><p class="small muted">${R.ready?'See what is strong, what is weak and what to do next.':'Take one test and EXO will show how you are studying.'}</p></div><button type="button" class="btn b-navy" data-exoopen="My EXO score">${R.ready?'See details':'Ask EXO'}</button></section>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-exoq],[data-exofind],[data-exoopen],[data-exofrom]');if(!t)return;const d=t.dataset;
  if(d.exofrom)st.exoFrom=d.exofrom;
  else if(d.exoopen){st.exoFrom=location.hash.slice(1)||'home';location.hash='exo';setTimeout(()=>exoAsk(d.exoopen),60)}

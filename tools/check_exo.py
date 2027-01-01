@@ -34,10 +34,10 @@ def main():
             go(p, h); ok(p.locator('.xfab').count() == want, f'Ask EXO button on #{h}: {want}')
         go(p, 'papers'); p.click('.xfab'); p.wait_for_timeout(400)
         ok(p.evaluate('location.hash') == '#exo' and p.get_attribute('main [data-swback]', 'href') == '#papers', 'opens EXO, Back returns to papers')
-        ok("can't give you a fair score" in ask(p, 'How am I studying?'), 'new student: no score without a test')
+        ok("can't give you a fair score" in ask(p, 'My EXO score'), 'new student: no score without a test')
         p.evaluate(SEED); p.reload(); p.wait_for_timeout(2500)
         # by hand: tests avg(80,40,60)=60; chapters 4/80=5; days 0,1,3,5,9 = 5/14; practice 2 of 4 = 50 → 27+1.25+7.14+5 = 40.4
-        t = ask(p, 'How am I studying?')
+        t = ask(p, 'My EXO score')
         ok(t.startswith('40\n'), 'seeded student scores 40'); ok('Science Ch 2' in t and '50%' in t, 'weak chapter named')
         if SHOT: p.screenshot(path=f'{SHOT}/score.png', full_page=True)
         ok(p.locator('.xsteps li').count() == 3, 'three next steps')
