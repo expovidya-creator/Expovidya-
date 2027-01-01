@@ -106,11 +106,10 @@
   /* ---- Theme colour (phone status bar) follows the app's light/dark theme ---- */
   function syncTheme() {
     var m = d.querySelector('meta[name="theme-color"]:not([media])'); if (!m || !d.body) return;
-    var t = root.dataset.theme, dark = t ? t === 'dark' : (w.matchMedia && w.matchMedia('(prefers-color-scheme: dark)').matches);
+    var dark = root.dataset.theme === 'dark'; // light unless switched on
     m.setAttribute('content', dark ? '#111215' : '#FAF6EE');
   }
   try { new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }) } catch (e) {}
-  if (w.matchMedia) { try { w.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme) } catch (e) {} }
 
   /* ---- Launch screen (only when opened as an installed app) ---- */
   function splashOff() {

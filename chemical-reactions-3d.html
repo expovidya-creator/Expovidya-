@@ -11,13 +11,14 @@ if(window.top===window.self)(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.s
 <title>3D Chemical Reactions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('ev-theme'))==='dark')document.documentElement.dataset.theme='dark'}catch(_){}</script>
 <style>
 /* VOICE: calm, clear science teacher; few hues, the atoms supply the colour
    IDEA: a ball-and-stick molecular model kit on a lab bench
    PICTURE: big live 3D canvas where atoms of the reactants slide into the products
    COLOUR and TYPE: ExpoVidya charcoal #111215 + silver #C9CED6 on white; CPK atom colours as accents; Poppins + Inter
    LAYOUT: brand bar, reaction chips, picture first, then equation + atom-count proof + notes */
-:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111215);--ink:light-dark(#1A1C20,#ECEEF1);--mute:light-dark(#555B66,#A3A9B3);--line:light-dark(#DCDFE4,#2C3038);--panel:light-dark(#F5F6F8,#1A1C21);--bench:light-dark(#EEF0F3,#17191E);--chip:light-dark(#FFFFFF,#1F2228);--acc:light-dark(#111215,#C9CED6);--accInk:light-dark(#FFFFFF,#111215);--ok:light-dark(#1E7A4C,#6FD3A0)}
+:root{color-scheme:light;--bg:light-dark(#FFFFFF,#111215);--ink:light-dark(#1A1C20,#ECEEF1);--mute:light-dark(#555B66,#A3A9B3);--line:light-dark(#DCDFE4,#2C3038);--panel:light-dark(#F5F6F8,#1A1C21);--bench:light-dark(#EEF0F3,#17191E);--chip:light-dark(#FFFFFF,#1F2228);--acc:light-dark(#111215,#C9CED6);--accInk:light-dark(#FFFFFF,#111215);--ok:light-dark(#1E7A4C,#6FD3A0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}

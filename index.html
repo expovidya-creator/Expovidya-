@@ -43,7 +43,7 @@ var n=0,t=setInterval(function(){if(!secret()){clearInterval(t);load()}else if(+
    PICTURE: the subject cards and the live study plan are the picture; landing hero shows the app itself.
    COLOUR and TYPE: soft cream, charcoal and silver (matches the logo); one fixed colour per subject; Poppins headings, Inter body.
    LAYOUT: laptop = left sidebar; phone = top bar + bottom tabs. Same pages, same links. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#FAF6EE,#111215);--off:light-dark(#F3EEE3,#17191D);--lg:light-dark(#1A1C20,#C9CED6);--lgw:light-dark(#6B7280,#C9CED6);
 --card:light-dark(#FDF8EF,#1C1F24);--ink:light-dark(#111215,#EEF0F2);
 --muted:light-dark(#454A52,#C4C8CE);--line:light-dark(#DDD6C8,#3A3F47);--soft:light-dark(#EEE8DC,#2A2E35);
@@ -830,9 +830,9 @@ const prog=k=>{const c=SUB[k].chapters.length,d=Object.keys(st.done).filter(x=>x
 
 /* ---------- Landing ---------- */
 /* ---------- Theme ---------- */
-const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+/* Light is the default. Dark only when the student switches it on (not copied from the phone). */
 function setTheme(t){document.documentElement.dataset.theme=t;store.set('theme',t)}
-function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':!!(mq&&mq.matches)}
+function isDark(){return document.documentElement.dataset.theme==='dark'}
 {const t=store.get('theme',null);if(t)document.documentElement.dataset.theme=t}
 const thmBtn=()=>`<button class="thm" data-tt aria-label="${isDark()?'Turn dark mode off':'Turn dark mode on'}" title="${isDark()?'Dark mode: On':'Dark mode: Off'}">${ic(isDark()?'sun':'moon',20)}</button>`;
 
